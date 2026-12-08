@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Atom, Zap, Clock, Sun, Compass, ArrowRight, Sparkles } from 'lucide-react';
+import { Atom, Zap, Clock, Sun, Compass, Target, ArrowRight, Sparkles } from 'lucide-react';
 import { experimentsData, getSubjectCounts } from '../data/experiments';
 import { useReducedMotion } from '../core3d/hooks/useReducedMotion';
 import { useQuality } from '../core3d/hooks/useQuality';
@@ -11,6 +11,7 @@ const iconMap = {
   Zap,
   Clock,
   Compass,
+  Target,
 };
 
 const physicsExperiments = experimentsData.filter((e) => e.subject === 'Physics');

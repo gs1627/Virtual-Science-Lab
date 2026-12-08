@@ -15,25 +15,21 @@ import {
   Compass,
   Filter,
   Dna,
+  Target,
 } from 'lucide-react';
 import { experimentsData, allExperimentsData } from '../data/experiments';
 import { useReducedMotion } from '../core3d/hooks/useReducedMotion';
 import { useQuality } from '../core3d/hooks/useQuality';
 import { getMotionTransition } from '../core3d/motion';
 
-// Per-experiment lazy splits so only the opened experiment loads (and 3D chunks only load for 3D labs)
-const ReflectionOfLightExperiment = lazy(() =>
-  import('../components/experiments/reflection/ReflectionOfLightExperiment')
-);
-const OhmsLawExperiment = lazy(() =>
-  import('../components/experiments/physics/OhmsLawExperiment')
-);
-const SimplePendulumExperiment = lazy(() =>
-  import('../components/experiments/physics/SimplePendulumExperiment')
-);
-const RefractionExperiment = lazy(() =>
-  import('../components/experiments/physics/RefractionExperiment')
-);
+// Phase 3 Physics 3D feature modules (each internally falls back to Legacy* when !canRender3D)
+const ReflectionOfLightExperiment = lazy(() => import('../features/physics/reflection/index'));
+const OhmsLawExperiment = lazy(() => import('../features/physics/ohms-law/index'));
+const SimplePendulumExperiment = lazy(() => import('../features/physics/pendulum/index'));
+const RefractionExperiment = lazy(() => import('../features/physics/refraction/index'));
+const ProjectileExperiment = lazy(() => import('../features/physics/projectile/index'));
+
+// Chemistry modules (Phase 4 3D migration; rendered inside .legacy-surface for now)
 const AcidsBasesExperiment = lazy(() =>
   import('../components/experiments/chemistry/AcidsBasesExperiment')
 );
@@ -47,6 +43,14 @@ const PhysicalChemicalChangesExperiment = lazy(() =>
   import('../components/experiments/chemistry/PhysicalChemicalChangesExperiment')
 );
 
+const MIGRATED_AURORA_IDS = new Set([
+  'reflection-of-light',
+  'ohms-law',
+  'simple-pendulum',
+  'refraction-of-light',
+  'projectile-motion',
+]);
+
 const iconMap = {
   Sun,
   Zap,
@@ -58,6 +62,7 @@ const iconMap = {
   Sparkles,
   Atom,
   Dna,
+  Target,
 };
 
 function ExperimentLoader() {
@@ -110,6 +115,7 @@ export default function ExperimentPage() {
       ? 'var(--accent-chemistry)'
       : 'var(--accent-biology)';
   const Icon = iconMap[experiment.icon] || Atom;
+  const isMigrated = MIGRATED_AURORA_IDS.has(experiment.id);
 
   const renderExperimentComponent = () => {
     switch (experiment.id) {
@@ -121,6 +127,8 @@ export default function ExperimentPage() {
         return <SimplePendulumExperiment />;
       case 'refraction-of-light':
         return <RefractionExperiment />;
+      case 'projectile-motion':
+        return <ProjectileExperiment />;
       case 'acids-and-bases':
         return <AcidsBasesExperiment />;
       case 'reaction-rate':
@@ -136,7 +144,6 @@ export default function ExperimentPage() {
 
   return (
     <div className="space-y-4 pb-8 w-full">
-      {/* Back button & Status */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <button
           onClick={() => navigate(-1)}
@@ -169,7 +176,6 @@ export default function ExperimentPage() {
         </span>
       </div>
 
-      {/* Hero banner */}
       <motion.div
         initial={{ opacity: 0, y: reducedMotion || isLowPower ? 0 : 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -215,7 +221,7 @@ export default function ExperimentPage() {
                     color: 'var(--aurora-text)',
                   }}
                 >
-                  Interactive Module
+                  {isMigrated ? 'Aurora 3D Module' : 'Interactive Module'}
                 </span>
               </div>
 
@@ -258,10 +264,13 @@ export default function ExperimentPage() {
         </div>
       </motion.div>
 
-      {/* EXPERIMENT SIMULATION WORKSPACE (legacy light scope until migrated) */}
       <section className="space-y-2 pt-0.5">
         <Suspense fallback={<ExperimentLoader />}>
-          <div className="legacy-surface">{renderExperimentComponent()}</div>
+          {isMigrated ? (
+            renderExperimentComponent()
+          ) : (
+            <div className="legacy-surface">{renderExperimentComponent()}</div>
+          )}
         </Suspense>
       </section>
     </div>

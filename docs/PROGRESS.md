@@ -70,3 +70,26 @@
 ### Phase 2 Verification
 - `npm run lint` (`oxlint`): **0 warnings, 0 errors** (80 files).
 - `npm run build` (`vite build`): **Passed** (`7.18s`); initial shell `90.24 kB` gzip; all experiment chunks `2.71 kB` – `16.16 kB` gzip.
+
+---
+
+## Phase 3: Physics Lab 3D (Completed)
+
+- **Reflection 3D (`src/features/physics/reflection/`):** Moved onto `LabCanvas`/`LabStage`/`CameraRig` with Student/Top-Down/Cinematic presets (`1/2/3`), draggable laser (Shift 5° snap), bevelled brass mirror, angle arcs, coplanar plane, intro beats, cause→effect captions, Slow-mo/Explain toggle, Predict-first prompt, and 2D Classic fallback.
+- **Ohm's Law 3D (`src/features/physics/ohms-law/`):** 3D breadboard circuit with battery, resistor, glowing bulb, interactive knife switch, damped needle Ammeter & Voltmeter, `InstancedMesh` charge beads along `CatmullRomCurve3` (speed ∝ I, density ∝ V), docked `OhmsGraph`, intro beats, Predict-first, and `LegacyOhmsLawExperiment` fallback.
+- **Simple Pendulum 3D (`src/features/physics/pendulum/`):** RK4 nonlinear ODE integration (`stepPendulumRK4`), 3D stand + bob with ring-buffer motion trail, Earth/Moon/Mars/Jupiter gravity selector, Recharts Period vs Length graph, intro beats, Predict-first, and `LegacySimplePendulumExperiment` fallback.
+- **Refraction 3D (`src/features/physics/refraction/`):** Snell's Law + Total Internal Reflection 3D optical block, High-mode-only dispersion rays, and `LegacyRefractionExperiment` fallback.
+- **Projectile Motion 3D (`src/features/physics/projectile/`):** New 3D launcher cannon on grid floor, predicted parabola, range/max-height/time-of-flight readouts, target challenge, added to `src/data/experiments.js` and `PhysicsLab.jsx`.
+
+### Phase 3 Verification & Bundle Sizes
+- `node src/features/physics/modelSanity.mjs`: **ALL PHYSICS MODEL SANITY CHECKS PASSED** (`θi=θr`, `V=IR`, `T=2π√(L/g)`, RK4 swing, Snell's law + TIR, 45° projectile range).
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (96 files).
+- `npm run build` (`vite build`): **Passed**:
+  - Initial shell (`index-*.js`): `284.57 kB` (**`90.43 kB` gzip**, budget `≤ 250 KB` gzip).
+  - `reflection`: `47.14 kB` (**`11.34 kB` gzip**).
+  - `ohms-law`: `40.48 kB` (**`12.52 kB` gzip**).
+  - `pendulum`: `35.23 kB` (**`11.26 kB` gzip**).
+  - `refraction`: `13.04 kB` (**`4.22 kB` gzip**).
+  - `projectile`: `12.76 kB` (**`4.16 kB` gzip**).
+  - Shared 3D chunks: `LabStage` (`11.88 kB` gzip), `three` (`202.60 kB` gzip), `r3f` (`53.78 kB` gzip), `drei` (`7.07 kB` gzip).
+- **Cut / Skipped:** `@react-three/postprocessing` omitted (procedural additive glow used instead; Low mode uses `frameloop="demand"` and no postprocessing). Runtime browser FPS / visual QA deferred to manual testing.

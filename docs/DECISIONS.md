@@ -30,3 +30,12 @@ Decisions made when resolving ambiguities toward lighter, more offline-friendly,
    - Wrapped experiments in Phase 1B: `reflection-of-light`, `ohms-law`, `simple-pendulum`, `refraction-of-light`, `acids-and-bases`, `reaction-rate`, `separation-of-mixtures`, `physical-chemical-changes`.
 8. **Zero-`three` Dashboard Fallback:**
    - `HeroSection.jsx` lazy-imports `Hero3DCluster.jsx` only after `requestIdleCallback` and only when `!isLowPower && !classic2DMode && webgl2 && !saveData && !slowConnection && inView && tabVisible`; otherwise renders an inline SVG/CSS poster so Low-Power and slow connections never download `three`, `r3f`, or `drei` on `/`.
+
+---
+
+## Phase 3
+9. **Procedural Additive Glow over `@react-three/postprocessing`:**
+   - Kept `@react-three/postprocessing` uninstalled in Phase 3 to avoid React 19 peer dependency conflicts and ~150+ KB extra vendor weight; used additive-blended glow meshes in High/Balanced and flat emissive cylinders in Low-Power mode (with zero postprocessing in Low mode).
+10. **Remaining `.legacy-surface` Experiments:**
+   - All 5 Physics experiments (`reflection-of-light`, `ohms-law`, `simple-pendulum`, `refraction-of-light`, `projectile-motion`) now render natively in Aurora Observatory/Daylight tokens and only fall back to `.legacy-surface` + `Legacy*` 2D components when WebGL2 is unavailable or 2D Classic mode is enabled.
+   - Chemistry experiments (`acids-and-bases`, `reaction-rate`, `separation-of-mixtures`, `physical-chemical-changes`) remain in `.legacy-surface` until Phase 4.

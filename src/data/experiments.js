@@ -33,6 +33,17 @@ export const experimentsData = [
     color: 'physics',
     featured: true,
   },
+  {
+    id: 'projectile-motion',
+    title: 'Projectile Motion',
+    subject: 'Physics',
+    difficulty: 'Intermediate',
+    estimatedTime: '15-20 mins',
+    description: 'Launch projectiles in 3D to explore parabolic trajectories, complementary angles, and horizontal range.',
+    icon: 'Target',
+    color: 'physics',
+    featured: true,
+  },
   // CHEMISTRY EXPERIMENTS
   {
     id: 'acids-and-bases',
