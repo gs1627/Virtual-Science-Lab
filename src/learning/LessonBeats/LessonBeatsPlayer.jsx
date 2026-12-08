@@ -12,6 +12,8 @@ export default function LessonBeatsPlayer({
   experimentId,
   beats = [],
   onBeatAction,
+  onBeatCaption,
+  accent = 'var(--accent-physics)',
   autoPlay = true,
 }) {
   const reducedMotion = useReducedMotion();
@@ -49,6 +51,9 @@ export default function LessonBeatsPlayer({
     if (onBeatAction && current.action) {
       onBeatAction(current.action);
     }
+    if (onBeatCaption && current.caption) {
+      onBeatCaption(current.caption);
+    }
 
     const duration = reducedMotion || isLowPower ? 650 : current.duration || 1000;
     const timer = setTimeout(() => {
@@ -60,7 +65,7 @@ export default function LessonBeatsPlayer({
     }, duration);
 
     return () => clearTimeout(timer);
-  }, [isPlaying, beatIdx, beats, onBeatAction, finishIntro, reducedMotion, isLowPower]);
+  }, [isPlaying, beatIdx, beats, onBeatAction, onBeatCaption, finishIntro, reducedMotion, isLowPower]);
 
   if (!beats || beats.length === 0) return null;
 
@@ -74,7 +79,7 @@ export default function LessonBeatsPlayer({
           setBeatIdx(0);
           setIsPlaying(true);
         }}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-semibold transition-colors cursor-pointer"
         style={{
           backgroundColor: 'var(--aurora-pill-bg)',
           borderColor: 'var(--aurora-border)',
@@ -82,7 +87,7 @@ export default function LessonBeatsPlayer({
         }}
         title="Replay guided 3D intro sequence"
       >
-        <RotateCcw className="w-3.5 h-3.5" style={{ color: 'var(--accent-physics)' }} />
+        <RotateCcw className="w-3.5 h-3.5" style={{ color: accent }} />
         <span>Replay Intro</span>
       </button>
     );
@@ -91,25 +96,26 @@ export default function LessonBeatsPlayer({
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0, y: -8 }}
+        initial={{ opacity: 0, y: reducedMotion || isLowPower ? 0 : -8 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
+        exit={{ opacity: 0, y: reducedMotion || isLowPower ? 0 : -8 }}
+        transition={{ duration: reducedMotion || isLowPower ? 0.12 : 0.22 }}
         className="aurora-glass rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 border"
-        style={{ borderColor: 'var(--accent-physics)' }}
+        style={{ borderColor: accent }}
         role="status"
         aria-live="polite"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div
             className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}
+            style={{ backgroundColor: accent, color: '#070B14' }}
           >
             {isPlaying ? <Sparkles className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
           </div>
           <div className="min-w-0">
             <span
               className="text-[10px] font-bold uppercase tracking-wider block"
-              style={{ color: 'var(--accent-physics)' }}
+              style={{ color: accent }}
             >
               Lesson Beat {beatIdx + 1} / {beats.length}
             </span>
@@ -122,7 +128,7 @@ export default function LessonBeatsPlayer({
         <button
           type="button"
           onClick={finishIntro}
-          className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[32px] rounded-lg text-xs font-bold shrink-0 cursor-pointer border"
+          className="inline-flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-lg text-xs font-bold shrink-0 cursor-pointer border"
           style={{
             backgroundColor: 'var(--aurora-bg)',
             borderColor: 'var(--aurora-border)',

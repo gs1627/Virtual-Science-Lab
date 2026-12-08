@@ -17,6 +17,11 @@ export const useQualityStore = create(
       autoResolvedTier: initialDetection.tier,
       webgl2: initialDetection.webgl2,
       webgl: initialDetection.webgl,
+      hardwareRenderer: initialDetection.renderer,
+      deviceMemory: initialDetection.deviceMemory,
+      hardwareConcurrency: initialDetection.hardwareConcurrency,
+      saveData: initialDetection.saveData,
+      effectiveType: initialDetection.effectiveType,
       hardwareReasons: initialDetection.reasons,
       classic2DMode: false,
 

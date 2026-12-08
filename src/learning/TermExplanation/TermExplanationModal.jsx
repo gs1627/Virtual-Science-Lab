@@ -1,11 +1,15 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, BookOpen, Lightbulb, CheckCircle2 } from 'lucide-react';
 import { normalizeTermsMap, normalizeAppsList } from '../schema';
 import { reflectionConfig } from '../configs/reflectionConfig';
+import { useModalFocusTrap } from '../useModalFocusTrap';
 
 export default function TermExplanationModal({
-  activeTermKey,
+  activeTermKey = null,
+  isOpen = false,
+  term: directTerm = null,
+  config = null,
   onClose,
   terms = null,
   applications = null,
@@ -16,36 +20,44 @@ export default function TermExplanationModal({
 }) {
   const [activeTab, setActiveTab] = useState('term'); // 'term' | 'laws' | 'applications'
   const [selectedTermKey, setSelectedTermKey] = useState(null);
+  const dialogRef = useRef(null);
 
   const normalizedTerms = useMemo(() => {
-    if (terms) return normalizeTermsMap(terms);
+    const src = terms || config?.terms;
+    if (src) return normalizeTermsMap(src);
     return reflectionConfig.terms;
-  }, [terms]);
+  }, [terms, config]);
 
   const normalizedApps = useMemo(() => {
-    if (applications) return normalizeAppsList(applications);
+    const src = applications || config?.applications;
+    if (src) return normalizeAppsList(src);
     return reflectionConfig.applications;
-  }, [applications]);
+  }, [applications, config]);
 
   const activeLaws = useMemo(() => {
-    if (laws && laws.length > 0) return laws;
+    const src = (laws && laws.length > 0 ? laws : null) || config?.laws;
+    if (src && src.length > 0) return src;
     return reflectionConfig.laws;
-  }, [laws]);
+  }, [laws, config]);
 
-  if (!activeTermKey) return null;
+  const modalOpen = Boolean(activeTermKey || isOpen || directTerm);
+
+  const handleClose = useCallback(() => {
+    setSelectedTermKey(null);
+    setActiveTab('term');
+    onClose?.();
+  }, [onClose]);
+
+  useModalFocusTrap(modalOpen, handleClose, dialogRef);
+
+  if (!modalOpen) return null;
 
   const termKeys = Object.keys(normalizedTerms);
   const effectiveKey =
     (selectedTermKey && normalizedTerms[selectedTermKey] ? selectedTermKey : null) ||
-    (normalizedTerms[activeTermKey] ? activeTermKey : null) ||
+    (activeTermKey && normalizedTerms[activeTermKey] ? activeTermKey : null) ||
     termKeys[0];
-  const term = normalizedTerms[effectiveKey] || {};
-
-  const handleClose = () => {
-    setSelectedTermKey(null);
-    setActiveTab('term');
-    onClose();
-  };
+  const term = directTerm && !selectedTermKey ? directTerm : normalizedTerms[effectiveKey] || {};
 
   return (
     <AnimatePresence>
@@ -61,6 +73,11 @@ export default function TermExplanationModal({
 
         {/* Modal Window */}
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={title || config?.title || 'Scientific Concept Glossary'}
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.94, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 10 }}

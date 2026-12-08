@@ -55,6 +55,31 @@ body {
   box-shadow: var(--aurora-shadow);
 }
 
+/* Global Visible Keyboard Focus Ring (WCAG 2.4.7) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-physics);
+  outline-offset: 2px;
+}
+
+/* High Contrast Classroom / Projector Override across UI & 3D Overlays */
+[data-contrast='high'] .aurora-card,
+[data-contrast='high'] .aurora-glass {
+  border-width: 2px;
+  border-color: var(--aurora-border);
+}
+
+[data-contrast='high'] [class*='bg-slate-950'],
+[data-contrast='high'] [class*='bg-slate-900'] {
+  background-color: #020617 !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  color: #ffffff !important;
+}
+
 /* Light readability scope for legacy 2D/unmigrated experiments inside Observatory dark shell */
 .legacy-surface {
   background-color: #F8FAFC;

@@ -9,7 +9,11 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
+import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
+
+const CELL_PRESET_KEYS = { 1: 'overview', 2: 'top', 3: 'side' };
 
 const CELL_BEATS = [
   { at: 0, duration: 850, action: 'overview', caption: 'Cut-away eukaryotic cell ready on the Biology stage.' },
@@ -27,6 +31,12 @@ export default function CellExplorerExperiment() {
   const [selectedOrg, setSelectedOrg] = useState(null);
   const [activePreset, setActivePreset] = useState('overview');
   const [presetTrigger, setPresetTrigger] = useState(0);
+
+  const selectCellPreset = useCallback((p) => {
+    setActivePreset(p);
+    setPresetTrigger((n) => n + 1);
+  }, []);
+  useCameraPresetKeys(CELL_PRESET_KEYS, selectCellPreset);
 
   const [quizActive, setQuizActive] = useState(false);
   const [quizIdx, setQuizIdx] = useState(0);
@@ -431,6 +441,10 @@ export default function CellExplorerExperiment() {
           />
         </div>
       </div>
+
+      <LiveReadoutRegion
+        message={`${cellType === 'plant' ? 'Plant' : 'Animal'} cell active (${organelles.length} organelles)${selectedOrg ? `, selected: ${selectedOrg.name}` : ''}`}
+      />
     </div>
   );
 }

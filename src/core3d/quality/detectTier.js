@@ -34,11 +34,6 @@ export function detectHardwareTier() {
   const reasons = [];
   const { webgl2, webgl, renderer } = getWebGLInfo();
 
-  if (!webgl2) {
-    reasons.push(webgl ? 'WebGL1 only' : 'No WebGL');
-    return { tier: 'low', webgl2, webgl, renderer, reasons };
-  }
-
   const nav = typeof navigator !== 'undefined' ? navigator : {};
   const memory = Number(nav.deviceMemory || 0);
   const cores = Number(nav.hardwareConcurrency || 0);
@@ -49,6 +44,21 @@ export function detectHardwareTier() {
   const saveData = Boolean(conn?.saveData);
   const effectiveType = String(conn?.effectiveType || '');
   const isSlowNet = saveData || effectiveType === 'slow-2g' || effectiveType === '2g' || effectiveType === '3g';
+
+  if (!webgl2) {
+    reasons.push(webgl ? 'WebGL1 only' : 'No WebGL');
+    return {
+      tier: 'low',
+      webgl2,
+      webgl,
+      renderer,
+      deviceMemory: memory || null,
+      hardwareConcurrency: cores || null,
+      saveData,
+      effectiveType: effectiveType || null,
+      reasons,
+    };
+  }
 
   const rendererLower = renderer.toLowerCase();
   const isSoftwareOrLowGpu =
@@ -69,15 +79,25 @@ export function detectHardwareTier() {
     reasons.push(`Few CPU cores (${cores})`);
   }
 
+  const meta = {
+    webgl2,
+    webgl,
+    renderer,
+    deviceMemory: memory || null,
+    hardwareConcurrency: cores || null,
+    saveData,
+    effectiveType: effectiveType || null,
+  };
+
   if (isSlowNet || isSoftwareOrLowGpu || (memory > 0 && memory <= 2) || (cores > 0 && cores <= 2)) {
-    return { tier: 'low', webgl2, webgl, renderer, reasons };
+    return { tier: 'low', ...meta, reasons };
   }
 
   if (isMobile || (memory > 0 && memory <= 4) || (cores > 0 && cores <= 4)) {
     reasons.push('Mid-range device');
-    return { tier: 'balanced', webgl2, webgl, renderer, reasons };
+    return { tier: 'balanced', ...meta, reasons };
   }
 
   reasons.push('Desktop/High capability');
-  return { tier: 'high', webgl2, webgl, renderer, reasons };
+  return { tier: 'high', ...meta, reasons };
 }

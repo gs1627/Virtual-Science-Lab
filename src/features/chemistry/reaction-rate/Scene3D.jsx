@@ -54,7 +54,10 @@ function CollisionChamber({ vessel, position = [0, 2.55, -0.55] }) {
     const mesh = meshRef.current;
     if (!mesh) return;
     const arr = particlesRef.current;
-    const dt = reducedMotion ? 0 : Math.min(0.04, delta) * speedFactor * (vessel.isRunning ? 1.4 : 0.85);
+    const dt =
+      reducedMotion || (isLowPower && !vessel.isRunning)
+        ? 0
+        : Math.min(0.04, delta) * speedFactor * (vessel.isRunning ? 1.4 : 0.85);
     let collided = false;
 
     for (let i = 0; i < arr.length; i += 1) {
@@ -91,7 +94,7 @@ function CollisionChamber({ vessel, position = [0, 2.55, -0.55] }) {
       flashRef.current.material.opacity = flashTimerRef.current * 2.4;
     }
 
-    if (isLowPower && !reducedMotion) invalidate();
+    if (isLowPower && !reducedMotion && vessel.isRunning) invalidate();
   });
 
   return (

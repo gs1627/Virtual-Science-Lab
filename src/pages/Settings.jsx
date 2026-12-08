@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   User,
   Bell,
@@ -9,10 +9,29 @@ import {
   Palette,
   Accessibility,
   RotateCcw,
+  Cpu,
+  Copy,
+  Trash2,
 } from 'lucide-react';
 import { useQualityStore } from '../core3d/quality/qualityStore';
 import { GRAPHICS_MODE_OPTIONS, QUALITY_PRESETS } from '../core3d/quality/presets';
 import { useQuality } from '../core3d/hooks/useQuality';
+import { usePwaStore } from '../app/pwa/pwaState';
+
+function estimateLocalStorageKB() {
+  if (typeof window === 'undefined' || !window.localStorage) return '0.0 KB (0 keys)';
+  try {
+    let bytes = 0;
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i) || '';
+      const v = window.localStorage.getItem(k) || '';
+      bytes += (k.length + v.length) * 2;
+    }
+    return `${(bytes / 1024).toFixed(1)} KB (${window.localStorage.length} keys)`;
+  } catch {
+    return 'Unavailable';
+  }
+}
 
 const THEME_OPTIONS = [
   { id: 'observatory', label: 'Observatory (Dark)', desc: 'Calm deep-ink studio stage (default)' },
@@ -52,12 +71,25 @@ function AuroraSwitch({ checked, onChange, label }) {
 
 export default function Settings() {
   const [saved, setSaved] = useState(false);
+  const [diagCopied, setDiagCopied] = useState(false);
+  const [confirmClearData, setConfirmClearData] = useState(false);
+  const [storageVersion, setStorageVersion] = useState(0);
 
   const graphicsMode = useQualityStore((s) => s.graphicsMode);
   const setGraphicsMode = useQualityStore((s) => s.setGraphicsMode);
   const classic2DMode = useQualityStore((s) => s.classic2DMode);
   const setClassic2DMode = useQualityStore((s) => s.setClassic2DMode);
+  const autoResolvedTier = useQualityStore((s) => s.autoResolvedTier);
+  const hardwareRenderer = useQualityStore((s) => s.hardwareRenderer);
+  const deviceMemory = useQualityStore((s) => s.deviceMemory);
+  const hardwareConcurrency = useQualityStore((s) => s.hardwareConcurrency);
+  const saveData = useQualityStore((s) => s.saveData);
+  const effectiveType = useQualityStore((s) => s.effectiveType);
   const hardwareReasons = useQualityStore((s) => s.hardwareReasons);
+
+  const isOnline = usePwaStore((s) => s.isOnline);
+  const offlineStatus = usePwaStore((s) => s.offlineStatus);
+  const swStatusText = usePwaStore((s) => s.swStatusText);
 
   const themePreference = useQualityStore((s) => s.themePreference);
   const setThemePreference = useQualityStore((s) => s.setThemePreference);
@@ -79,6 +111,44 @@ export default function Settings() {
 
   const { tier, webgl2 } = useQuality();
   const activePreset = QUALITY_PRESETS[tier];
+  const localStorageUsage = useMemo(() => {
+    void storageVersion;
+    return estimateLocalStorageKB();
+  }, [storageVersion]);
+
+  const handleCopyDiagnostics = async () => {
+    const lines = [
+      'Aurora Science Lab — System Check Diagnostics',
+      `Detected Tier: ${autoResolvedTier} (reasons: ${hardwareReasons.join(', ') || 'none'})`,
+      `Active Graphics Mode: ${graphicsMode} -> ${tier}${classic2DMode ? ' (2D Classic active)' : ''}`,
+      `WebGL2 Supported: ${webgl2 ? 'Yes' : 'No'}`,
+      `GPU Renderer: ${hardwareRenderer || 'Masked / unavailable'}`,
+      `Device Memory: ${deviceMemory ? `${deviceMemory} GB` : 'Not reported'}`,
+      `CPU Cores (hardwareConcurrency): ${hardwareConcurrency || 'Not reported'}`,
+      `Network: ${isOnline ? 'Online' : 'Offline'}${effectiveType ? ` (${effectiveType})` : ''}${saveData ? ' [Save-Data ON]' : ''}`,
+      `Offline Ready State: ${offlineStatus} (${swStatusText})`,
+      `Local Storage Usage: ${localStorageUsage}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(lines);
+      setDiagCopied(true);
+      setTimeout(() => setDiagCopied(false), 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  const handleClearAllSavedData = () => {
+    try {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    } catch {
+      // Ignore storage failure
+    }
+    resetPreferences();
+    setConfirmClearData(false);
+    setStorageVersion((v) => v + 1);
+  };
 
   const handleSave = () => {
     setSaved(true);
@@ -471,6 +541,153 @@ export default function Settings() {
             />
           </div>
         ))}
+      </div>
+
+      {/* System Check Panel (For Teachers & Support) */}
+      <div className="aurora-card rounded-2xl p-6 space-y-4">
+        <div
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b"
+          style={{ borderColor: 'var(--aurora-border)' }}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className="w-9 h-9 rounded-xl border flex items-center justify-center"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--sem-info)',
+              }}
+            >
+              <Cpu className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold" style={{ color: 'var(--aurora-text)' }}>
+                System Check &amp; Classroom Diagnostics
+              </h2>
+              <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+                Hardware capabilities, offline cache status, and local browser storage
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCopyDiagnostics}
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+            style={{
+              backgroundColor: 'var(--aurora-pill-bg)',
+              borderColor: 'var(--aurora-border)',
+              color: 'var(--aurora-text)',
+            }}
+          >
+            {diagCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{diagCopied ? 'Diagnostics Copied!' : 'Copy Diagnostics'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          {[
+            {
+              label: 'Detected Quality Tier',
+              value: `${autoResolvedTier.toUpperCase()} (${hardwareReasons.join('; ') || 'Default'})`,
+            },
+            {
+              label: 'WebGL2 Support',
+              value: webgl2 ? 'Yes — Hardware 3D Ready' : 'No — Using 2D Fallback',
+            },
+            {
+              label: 'GPU Renderer String',
+              value: hardwareRenderer || 'Masked by browser privacy settings',
+            },
+            {
+              label: 'Device Memory / CPU Threads',
+              value: `${deviceMemory ? `${deviceMemory} GB RAM` : 'RAM hidden'} • ${
+                hardwareConcurrency ? `${hardwareConcurrency} logical cores` : 'Cores hidden'
+              }`,
+            },
+            {
+              label: 'Offline Ready State',
+              value: `${offlineStatus.toUpperCase()} — ${swStatusText}`,
+            },
+            {
+              label: 'Network & Data Saver',
+              value: `${isOnline ? 'Online' : 'Offline'}${effectiveType ? ` (${effectiveType})` : ''}${
+                saveData ? ' • Save-Data ON' : ''
+              }`,
+            },
+            {
+              label: 'Local Storage Usage',
+              value: localStorageUsage,
+            },
+          ].map((row) => (
+            <div
+              key={row.label}
+              className="p-3 rounded-xl border space-y-1"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+              }}
+            >
+              <span className="text-[11px] font-semibold block" style={{ color: 'var(--aurora-text-muted)' }}>
+                {row.label}
+              </span>
+              <span
+                className="text-xs font-bold block break-words"
+                style={{ fontFamily: 'var(--font-mono)', color: 'var(--aurora-text)' }}
+              >
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        <div
+          className="pt-3 border-t flex flex-wrap items-center justify-between gap-3"
+          style={{ borderColor: 'var(--aurora-border)' }}
+        >
+          <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+            Resetting saved data clears all Notebook notes, completed reports, tour state, and settings on this PC.
+          </p>
+
+          {!confirmClearData ? (
+            <button
+              type="button"
+              onClick={() => setConfirmClearData(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor: 'rgba(248, 113, 113, 0.12)',
+                borderColor: 'var(--sem-danger)',
+                color: 'var(--sem-danger)',
+              }}
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Clear All Saved Data</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmClearData(false)}
+                className="px-3 py-2 min-h-[44px] rounded-xl border text-xs font-semibold cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--aurora-pill-bg)',
+                  borderColor: 'var(--aurora-border)',
+                  color: 'var(--aurora-text)',
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleClearAllSavedData}
+                className="px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold text-slate-950 cursor-pointer"
+                style={{ backgroundColor: 'var(--sem-danger)' }}
+              >
+                Confirm Wipe All Data
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

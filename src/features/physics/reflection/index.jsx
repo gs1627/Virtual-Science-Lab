@@ -25,6 +25,7 @@ import ResetConfirmationModal from '../../../learning/ResetConfirmationModal';
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 function LegacyReflection2DFallback({ angle, laserPower, targetHit }) {
@@ -681,6 +682,10 @@ export default function ReflectionExperiment3D() {
           </div>
         )}
       </div>
+
+      <LiveReadoutRegion
+        message={`Incident angle ${angle} degrees, reflected angle ${angle} degrees${targetHit ? ', Target sensor hit!' : ''}`}
+      />
     </div>
   );
 }

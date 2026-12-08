@@ -1,9 +1,12 @@
+import { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Award, CheckCircle2, Sparkles, RotateCcw, X, Printer } from 'lucide-react';
+import { useModalFocusTrap } from '../useModalFocusTrap';
 
 export default function CompletionReportModal({
   isOpen,
   onClose,
+  config = null,
   reportBuilder = null,
   reportState = null,
   experimentTitle,
@@ -15,17 +18,21 @@ export default function CompletionReportModal({
   onRetry,
   onSwitchFreeMode,
 }) {
+  const dialogRef = useRef(null);
+  useModalFocusTrap(isOpen, onClose, dialogRef);
+
   if (!isOpen) return null;
 
+  const builderFn = reportBuilder || config?.reportBuilder;
   const built =
-    typeof reportBuilder === 'function' ? reportBuilder(reportState || {}) : null;
+    typeof builderFn === 'function' && reportState ? builderFn(reportState) : null;
 
-  const finalTitle = built?.experimentTitle || experimentTitle;
-  const finalPrinciples = built?.principles || principles;
-  const finalFormulas = built?.formulas || formulas;
-  const finalMeasurements = built?.measurementsCount ?? measurementsCount;
-  const finalScore = built?.score || score;
-  const finalApp = built?.realWorldApp ?? realWorldApp;
+  const finalTitle = experimentTitle || built?.experimentTitle || config?.title || 'Lab Mastery';
+  const finalPrinciples = principles.length > 0 ? principles : built?.principles || [];
+  const finalFormulas = formulas.length > 0 ? formulas : built?.formulas || [];
+  const finalMeasurements = measurementsCount || built?.measurementsCount || 0;
+  const finalScore = score || built?.score || { correct: 4, total: 4 };
+  const finalApp = realWorldApp || built?.realWorldApp || '';
 
   const percentage = Math.round((finalScore.correct / Math.max(1, finalScore.total)) * 100);
 
@@ -41,6 +48,11 @@ export default function CompletionReportModal({
         />
 
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={finalTitle}
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.92, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.92, y: 15 }}

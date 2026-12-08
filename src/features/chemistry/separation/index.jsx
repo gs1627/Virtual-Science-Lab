@@ -22,6 +22,7 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const LegacySeparationExperiment = lazy(() =>
@@ -394,6 +395,10 @@ export default function SeparationExperiment3D() {
         isOpen={isResetConfirmOpen}
         onClose={() => setIsResetConfirmOpen(false)}
         onConfirm={handleReset}
+      />
+
+      <LiveReadoutRegion
+        message={`Separation stage: ${stage}, progress ${stagesCompleted} of 3 complete.`}
       />
     </div>
   );

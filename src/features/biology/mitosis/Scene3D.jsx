@@ -22,17 +22,34 @@ const CHROMOSOME_ROWS = [
 
 function SpindleFibers({ poleX, opacity, rowPositions }) {
   const geoRef = useRef();
+  const bufferRef = useRef(new Float32Array(48));
 
   useEffect(() => {
-    if (!geoRef.current) return;
-    const pts = [];
-    rowPositions.forEach(([cx, cy, cz]) => {
-      pts.push(-poleX, 0.85, 0, -cx, 0.85 + cy, cz);
-      pts.push(poleX, 0.85, 0, cx, 0.85 + cy, cz);
+    const geo = geoRef.current;
+    if (!geo) return;
+    if (!geo.attributes.position) {
+      geo.setAttribute('position', new THREE.BufferAttribute(bufferRef.current, 3));
+    }
+    const arr = bufferRef.current;
+    rowPositions.forEach(([cx, cy, cz], idx) => {
+      const base = idx * 12;
+      // Left spindle fiber (-poleX -> -cx)
+      arr[base] = -poleX;
+      arr[base + 1] = 0.85;
+      arr[base + 2] = 0;
+      arr[base + 3] = -cx;
+      arr[base + 4] = 0.85 + cy;
+      arr[base + 5] = cz;
+      // Right spindle fiber (+poleX -> +cx)
+      arr[base + 6] = poleX;
+      arr[base + 7] = 0.85;
+      arr[base + 8] = 0;
+      arr[base + 9] = cx;
+      arr[base + 10] = 0.85 + cy;
+      arr[base + 11] = cz;
     });
-    const arr = new Float32Array(pts);
-    geoRef.current.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    geoRef.current.computeBoundingSphere();
+    geo.attributes.position.needsUpdate = true;
+    geo.computeBoundingSphere();
   }, [poleX, rowPositions]);
 
   if (opacity <= 0.02) return null;

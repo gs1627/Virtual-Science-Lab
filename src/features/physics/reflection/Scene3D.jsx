@@ -1,4 +1,4 @@
-import { useRef, useMemo, useState, useCallback } from 'react';
+import { useRef, useMemo, useState, useCallback, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -71,6 +71,8 @@ function AngleArc({ startDeg, endDeg, radius = 1.25, color = '#5EEAD4', originY 
     return new THREE.BufferGeometry().setFromPoints(pts);
   }, [startDeg, endDeg, radius, originY]);
 
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
   return (
     <line geometry={geometry}>
       <lineBasicMaterial color={color} />
@@ -113,17 +115,22 @@ function ReflectionBenchContent({
       const r = (deg * Math.PI) / 180;
       const r1 = 2.85;
       const r2 = deg % 30 === 0 ? 3.15 : 3.0;
+      const pts = [
+        new THREE.Vector3(r1 * Math.sin(r), originY + 0.01, r1 * Math.cos(r) * 0.35),
+        new THREE.Vector3(r2 * Math.sin(r), originY + 0.01, r2 * Math.cos(r) * 0.35),
+      ];
       lines.push({
         deg,
         major: deg % 30 === 0,
-        pts: [
-          new THREE.Vector3(r1 * Math.sin(r), originY + 0.01, r1 * Math.cos(r) * 0.35),
-          new THREE.Vector3(r2 * Math.sin(r), originY + 0.01, r2 * Math.cos(r) * 0.35),
-        ],
+        geometry: new THREE.BufferGeometry().setFromPoints(pts),
       });
     }
     return lines;
   }, []);
+
+  useEffect(() => () => {
+    protractorTicks.forEach((tk) => tk.geometry.dispose());
+  }, [protractorTicks]);
 
   const handlePlanePointerMove = useCallback(
     (e) => {
@@ -201,7 +208,7 @@ function ReflectionBenchContent({
           {protractorTicks.map((tk) => (
             <line
               key={tk.deg}
-              geometry={new THREE.BufferGeometry().setFromPoints(tk.pts)}
+              geometry={tk.geometry}
             >
               <lineBasicMaterial color={tk.deg === 0 ? '#F6B73C' : '#8FA0BD'} />
             </line>

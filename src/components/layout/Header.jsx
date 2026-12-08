@@ -1,11 +1,25 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Search, User, X, Menu, Sparkles, Sun, Moon } from 'lucide-react';
+import {
+  Bell,
+  Search,
+  User,
+  X,
+  Menu,
+  Sparkles,
+  Sun,
+  Moon,
+  WifiOff,
+  CheckCircle2,
+  DownloadCloud,
+  AlertCircle,
+} from 'lucide-react';
 import { experimentsData, getSubjectCounts } from '../../data/experiments';
 import { useQualityStore } from '../../core3d/quality/qualityStore';
 import { useQuality } from '../../core3d/hooks/useQuality';
 import { QUALITY_PRESETS } from '../../core3d/quality/presets';
+import { usePwaStore } from '../../app/pwa/pwaState';
 
 const counts = getSubjectCounts();
 
@@ -21,6 +35,9 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
   const setThemePreference = useQualityStore((s) => s.setThemePreference);
   const profile = useQualityStore((s) => s.profile);
   const { tier } = useQuality();
+  const isOnline = usePwaStore((s) => s.isOnline);
+  const offlineStatus = usePwaStore((s) => s.offlineStatus);
+  const swStatusText = usePwaStore((s) => s.swStatusText);
 
   const activeTheme = themePreference === 'system' ? resolvedSystemTheme : themePreference;
   const isDaylight = activeTheme === 'daylight';
@@ -88,6 +105,54 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
               }}
             >
               <Sparkles className="w-3 h-3" /> {QUALITY_PRESETS[tier]?.label || 'Balanced'}
+            </span>
+
+            {!isOnline && (
+              <span
+                role="status"
+                className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
+                style={{
+                  backgroundColor: 'rgba(251, 191, 36, 0.16)',
+                  borderColor: 'var(--sem-warning)',
+                  color: 'var(--sem-warning)',
+                }}
+                title="No internet connection — running from local cache"
+              >
+                <WifiOff className="w-3 h-3" />
+                <span>Offline</span>
+              </span>
+            )}
+
+            <span
+              className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color:
+                  offlineStatus === 'ready'
+                    ? 'var(--sem-success)'
+                    : offlineStatus === 'downloading'
+                      ? 'var(--sem-info)'
+                      : 'var(--aurora-text-muted)',
+              }}
+              title={`Available offline: ${swStatusText}`}
+            >
+              {offlineStatus === 'ready' ? (
+                <CheckCircle2 className="w-3 h-3" />
+              ) : offlineStatus === 'downloading' ? (
+                <DownloadCloud className="w-3 h-3" />
+              ) : (
+                <AlertCircle className="w-3 h-3" />
+              )}
+              <span>
+                {offlineStatus === 'ready'
+                  ? 'Available offline'
+                  : offlineStatus === 'downloading'
+                    ? 'Caching offline…'
+                    : offlineStatus === 'dev'
+                      ? 'Offline (Prod)'
+                      : 'Offline N/A'}
+              </span>
             </span>
           </div>
           <p className="text-xs sm:text-sm mt-0.5 truncate" style={{ color: 'var(--aurora-text-muted)' }}>
@@ -261,7 +326,7 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
                   <p className="font-semibold">Aurora Lab Ready</p>
                   <p className="text-[11px] mt-0.5" style={{ color: 'var(--aurora-text-muted)' }}>
                     Explore {counts.totalListed} listed simulations ({counts.physics} Physics, {counts.chemistry}{' '}
-                    Chemistry).
+                    Chemistry, {counts.biology} Biology).
                   </p>
                 </div>
               </motion.div>

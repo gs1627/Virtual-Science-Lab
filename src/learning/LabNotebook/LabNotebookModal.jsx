@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -12,6 +12,7 @@ import {
   FileSpreadsheet,
 } from 'lucide-react';
 import { resolveComparisonSchema } from '../schema';
+import { useModalFocusTrap } from '../useModalFocusTrap';
 
 const MAX_PERSISTED_NOTES = 50;
 
@@ -25,17 +26,27 @@ function getNotesStorageKey(experimentId, experimentTitle) {
 export default function LabNotebookModal({
   isOpen,
   onClose,
+  config = null,
   experimentId = '',
   experimentTitle,
   records = [],
   onClearRecords,
+  onClear,
   currentState = {},
   comparisonType = 'ohms',
   comparisonSchema = null,
 }) {
+  const resolvedId = experimentId || config?.id || '';
+  const resolvedTitle = experimentTitle || config?.title || 'Virtual Lab Notebook';
+  const resolvedClear = onClearRecords || onClear;
+  const resolvedSchema = comparisonSchema || config?.comparisonSchema || null;
+  const dialogRef = useRef(null);
+
   const [activeTab, setActiveTab] = useState('notebook'); // 'notebook' | 'compare'
   const [customNote, setCustomNote] = useState('');
-  const storageKey = getNotesStorageKey(experimentId, experimentTitle);
+  const storageKey = getNotesStorageKey(resolvedId, resolvedTitle);
+
+  useModalFocusTrap(isOpen, onClose, dialogRef);
 
   const [notesList, setNotesList] = useState(() => {
     try {
@@ -60,7 +71,7 @@ export default function LabNotebookModal({
 
   if (!isOpen) return null;
 
-  const activeSchema = resolveComparisonSchema(comparisonSchema, comparisonType);
+  const activeSchema = resolveComparisonSchema(resolvedSchema, comparisonType);
 
   const handleAddNote = () => {
     if (!customNote.trim()) return;
@@ -284,6 +295,11 @@ export default function LabNotebookModal({
         />
 
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Virtual Lab Notebook — ${resolvedTitle}`}
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.94, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 10 }}
@@ -310,7 +326,7 @@ export default function LabNotebookModal({
                   Virtual Lab Notebook
                 </h3>
                 <p className="text-[11px]" style={{ color: 'var(--aurora-text-muted)' }}>
-                  {experimentTitle}
+                  {resolvedTitle}
                 </p>
               </div>
             </div>
@@ -384,9 +400,9 @@ export default function LabNotebookModal({
                     </button>
                   </div>
 
-                  {records.length > 0 && onClearRecords && (
+                  {records.length > 0 && resolvedClear && (
                     <button
-                      onClick={onClearRecords}
+                      onClick={resolvedClear}
                       className="flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-xl border text-xs font-medium transition-colors cursor-pointer"
                       style={{
                         backgroundColor: 'var(--aurora-pill-bg)',

@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
+import { useModalFocusTrap } from './useModalFocusTrap';
 
 export default function ResetConfirmationModal({
   isOpen,
@@ -7,6 +9,9 @@ export default function ResetConfirmationModal({
   onConfirm,
   recordsCount = 0,
 }) {
+  const dialogRef = useRef(null);
+  useModalFocusTrap(isOpen, onClose, dialogRef);
+
   if (!isOpen) return null;
 
   return (
@@ -21,6 +26,11 @@ export default function ResetConfirmationModal({
         />
 
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Reset Experiment Parameters"
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.94, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 10 }}

@@ -26,7 +26,11 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
+import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
+
+const RATE_PRESET_KEYS = { 1: 'bench', 2: 'particles', 3: 'vessels' };
 
 const LegacyReactionRateExperiment = lazy(() =>
   import('../../../components/experiments/chemistry/ReactionRateExperiment')
@@ -51,6 +55,12 @@ export default function ReactionRateExperiment3D() {
   const [particleVesselId, setParticleVesselId] = useState('A');
   const [activeCamPreset, setActiveCamPreset] = useState('bench');
   const [presetTrigger, setPresetTrigger] = useState(0);
+
+  const selectRatePreset = useCallback((p) => {
+    setActiveCamPreset(p);
+    setPresetTrigger((n) => n + 1);
+  }, []);
+  useCameraPresetKeys(RATE_PRESET_KEYS, selectRatePreset);
 
   const [caption, setCaption] = useState('');
   const captionTimerRef = useRef(null);
@@ -464,6 +474,10 @@ export default function ReactionRateExperiment3D() {
       <div className="legacy-surface">
         <ReactionRateComparison vesselA={vesselA} vesselB={vesselB} />
       </div>
+
+      <LiveReadoutRegion
+        message={`Flask A: ${vesselA.gasVolume.toFixed(0)} mL at ${vesselA.temperature}°C; Flask B: ${vesselB.gasVolume.toFixed(0)} mL at ${vesselB.temperature}°C`}
+      />
     </div>
   );
 }

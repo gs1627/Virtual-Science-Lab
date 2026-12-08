@@ -52,6 +52,8 @@ function ProjectileStage({
 
   const predictedGeo = useMemo(() => new THREE.BufferGeometry().setFromPoints(predictedPoints), [predictedPoints]);
 
+  useEffect(() => () => predictedGeo.dispose(), [predictedGeo]);
+
   useEffect(() => {
     timeRef.current = 0;
     firedRef.current = isFiring;

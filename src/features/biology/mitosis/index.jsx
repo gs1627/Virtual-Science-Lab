@@ -25,6 +25,7 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const MITOSIS_BEATS = [
@@ -481,6 +482,10 @@ export default function MitosisExperiment3D() {
         isOpen={isResetConfirmOpen}
         onClose={() => setIsResetConfirmOpen(false)}
         onConfirm={handleReset}
+      />
+
+      <LiveReadoutRegion
+        message={`Mitosis stage: ${stage.name} at ${Math.round(timeline)} percent.`}
       />
     </div>
   );

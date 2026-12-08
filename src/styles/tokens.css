@@ -96,13 +96,23 @@
 
 /* Projector-friendly High Contrast Override */
 [data-contrast='high'] {
-  --aurora-border: rgba(255, 255, 255, 0.32);
-  --aurora-text-muted: #DCE6F5;
+  --aurora-bg: #030712;
+  --aurora-surface: #0b1222;
+  --aurora-surface-hover: #172544;
+  --aurora-glass: rgba(11, 18, 34, 0.94);
+  --aurora-border: rgba(255, 255, 255, 0.56);
+  --aurora-text: #ffffff;
+  --aurora-text-muted: #e2e8f0;
 }
 
 [data-theme='daylight'][data-contrast='high'] {
-  --aurora-border: rgba(27, 34, 51, 0.38);
-  --aurora-text-muted: #1B2233;
+  --aurora-bg: #ffffff;
+  --aurora-surface: #ffffff;
+  --aurora-surface-hover: #e2e8f0;
+  --aurora-glass: rgba(255, 255, 255, 0.98);
+  --aurora-border: rgba(15, 23, 42, 0.65);
+  --aurora-text: #0f172a;
+  --aurora-text-muted: #1e293b;
 }
 
 /* Reduced Motion / Low-Power Rural Fade Enforcement */

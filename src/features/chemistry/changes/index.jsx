@@ -21,6 +21,7 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const LegacyChangesExperiment = lazy(() =>
@@ -465,6 +466,10 @@ export default function PhysicalChemicalChangesExperiment3D() {
         isOpen={isResetConfirmOpen}
         onClose={() => setIsResetConfirmOpen(false)}
         onConfirm={handleReset}
+      />
+
+      <LiveReadoutRegion
+        message={`Selected station: ${selectedStation.name}, classified ${classifiedCount} of ${CHANGE_STATIONS.length}.`}
       />
     </div>
   );

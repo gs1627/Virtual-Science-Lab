@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import OfflineUpdateToast from './OfflineUpdateToast';
 
 export default function Layout({ children }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -37,6 +38,8 @@ export default function Layout({ children }) {
           </main>
         </div>
       </div>
+
+      <OfflineUpdateToast />
     </div>
   );
 }

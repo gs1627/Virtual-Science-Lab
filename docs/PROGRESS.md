@@ -145,3 +145,22 @@
 - `node src/features/physics/modelSanity.mjs`: **Passed** (all Physics, Chemistry A & C, Biology B & D checks: PMAT stage mapping, separation/pinch progression, and PMAT order verification).
 - `npm run lint` (`oxlint`): **0 warnings, 0 errors** (121 files).
 - `npm run build`: **Passed** (`mitosis` `5.49 kB` gzip, initial shell `90.77 kB` gzip; Phase 4 & 5 per-experiment chunks `5.49 kB` – `8.87 kB` gzip, well under `150 KB` gzip budget).
+
+---
+
+## Phase 6: Offline, Performance Hardening & Accessibility (Completed)
+
+- **Offline / PWA (`public/sw.js`, `public/manifest.webmanifest`, `vite.config.js`, `src/app/pwa/pwaState.js`, `OfflineUpdateToast.jsx`, `Header.jsx`):**
+  - Tried `vite-plugin-pwa@2.0.0`, whose `workbox-build` worker bundler hung after Rollup completion on Windows Node 24; replaced cleanly with a deterministic `auroraOfflinePwaPlugin()` build hook + `public/sw.js` + `public/manifest.webmanifest` + generated `public/icon-192.png` & `public/icon-512.png` + `favicon.svg`.
+  - Production-only SW registration (`import.meta.env.PROD`), versioned cache (`aurora-lab-v1-<hash>`), stale cache eviction on activate, cache-first static asset strategy + `/index.html` navigation fallback for deep links, non-blocking update toast (*"New version ready — Reload"*), and Header `"Available offline"` / `"Offline"` indicators.
+  - Zero third-party network calls verified (`SCAN_FILES=129 EXTERNAL_HITS=0`).
+- **GPU & Memory Hygiene Audit (`docs/PERF_TEST.md`, `LabCanvas.jsx`, Scene3Ds):**
+  - Fixed `reflection/Scene3D.jsx` (pre-allocated & disposed protractor tick + `AngleArc` `BufferGeometry`), `ohms-law/Scene3D.jsx` (disposed `TubeGeometry`), `projectile/Scene3D.jsx` (disposed `BufferGeometry`), `reaction-rate/Scene3D.jsx` (stopped idle `invalidate()` when paused in Low-Power), `cell-explorer/Scene3D.jsx` (moved ribosome matrix upload from ref callback to `useEffect`), `mitosis/Scene3D.jsx` (reused single 48-float `Float32Array` buffer), and `LabCanvas.jsx` (listener removal, recursive scene geometry/material/texture disposal on unmount, dev-only `renderer.info.memory` switch logs).
+- **System Check & Accessibility (`Settings.jsx`, `tokens.css`, `index.css`, `useModalFocusTrap.js`, `LiveReadoutRegion.jsx`):**
+  - Added System Check diagnostics panel in `Settings.jsx` (detected tier + reasons, WebGL2, GPU renderer string, deviceMemory/hardwareConcurrency, offline status, `localStorage` usage, Copy Diagnostics, Clear All Saved Data with confirmation).
+  - Added global `:focus-visible` outlines, High Contrast 3D HUD overrides, rate-limited `LiveReadoutRegion` (`aria-live="polite"`) across all 12 3D modules, keyboard `1/2/3` camera preset hooks across all scenes, and `Esc` + focus trap + focus restore on modals (`TermExplanationModal`, `LabNotebookModal`, `CompletionReportModal`, `ResetConfirmationModal`, `LabSafetyOverlay`).
+
+### Phase 6 Verification
+- `node src/features/physics/modelSanity.mjs`: **Passed** (all Physics, Chemistry, and Biology model checks).
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (127 files).
+- `npm run build`: **Passed** — `PRECACHE_COUNT=78`, `PRECACHE_TOTAL_BYTES=2,745,918` (`2.62 MB`), `HAS_MANIFEST=true`, initial shell `92.47 kB` gzip.

@@ -21,7 +21,11 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
+import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
+
+const ACIDS_PRESET_KEYS = { 1: 'bench', 2: 'tube', 3: 'shelf' };
 
 const LegacyAcidsBasesExperiment = lazy(() =>
   import('../../../components/experiments/chemistry/AcidsBasesExperiment')
@@ -47,6 +51,12 @@ export default function AcidsBasesExperiment3D() {
 
   const [activePreset, setActivePreset] = useState('bench');
   const [presetTrigger, setPresetTrigger] = useState(0);
+
+  const selectPresetByKey = useCallback((p) => {
+    setActivePreset(p);
+    setPresetTrigger((n) => n + 1);
+  }, []);
+  useCameraPresetKeys(ACIDS_PRESET_KEYS, selectPresetByKey);
   const [caption, setCaption] = useState('');
   const captionTimerRef = useRef(null);
 
@@ -445,6 +455,10 @@ export default function AcidsBasesExperiment3D() {
           totalSolutions={SOLUTIONS_DATA.length}
         />
       </div>
+
+      <LiveReadoutRegion
+        message={`${currentSolution.name} (${currentSolution.formula}), pH ${currentSolution.ph}, ${indicatorAdded ? 'indicator dyed' : 'untested'}`}
+      />
     </div>
   );
 }

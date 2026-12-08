@@ -7,7 +7,11 @@ import CompletionReportModal from '../../../learning/CompletionReport/Completion
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
+import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
+
+const REFRACTION_PRESET_KEYS = { 1: 'student', 2: 'topdown', 3: 'student' };
 
 const LegacyRefractionExperiment = lazy(() =>
   import('../../../components/experiments/physics/RefractionExperiment')
@@ -26,6 +30,12 @@ export default function RefractionExperiment3D() {
   const [showDispersion, setShowDispersion] = useState(true);
   const [activePreset, setActivePreset] = useState('student');
   const [presetTrigger, setPresetTrigger] = useState(0);
+
+  const selectRefrPreset = useCallback((p) => {
+    setActivePreset(p);
+    setPresetTrigger((n) => n + 1);
+  }, []);
+  useCameraPresetKeys(REFRACTION_PRESET_KEYS, selectRefrPreset);
   const [caption, setCaption] = useState('');
   const [isNotebookOpen, setIsNotebookOpen] = useState(false);
   const [isCompletionOpen, setIsCompletionOpen] = useState(false);
@@ -291,6 +301,10 @@ export default function RefractionExperiment3D() {
           />
         </div>
       </div>
+
+      <LiveReadoutRegion
+        message={`Incident ${incidentAngle} deg, ${snell.isTIR ? 'Total Internal Reflection active' : `Refracted angle ${snell.refractedDeg.toFixed(1)} deg`}`}
+      />
     </div>
   );
 }

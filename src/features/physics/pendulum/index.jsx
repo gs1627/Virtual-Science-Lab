@@ -29,6 +29,7 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const LegacyPendulumExperiment = lazy(() =>
@@ -710,6 +711,10 @@ export default function SimplePendulumExperiment3D() {
           </div>
         </div>
       </div>
+
+      <LiveReadoutRegion
+        message={`Length ${lengthCm} cm, Angle ${initialAngleDeg} degrees, ${gravityObj.name} gravity, Period ${theoreticalPeriod.toFixed(2)} seconds`}
+      />
     </div>
   );
 }

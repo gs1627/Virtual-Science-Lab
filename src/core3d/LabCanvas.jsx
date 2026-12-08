@@ -15,6 +15,8 @@ export default function LabCanvas({
 }) {
   const containerRef = useRef(null);
   const glRef = useRef(null);
+  const sceneRef = useRef(null);
+  const cleanupListenersRef = useRef(null);
   const { preset, isLowPower, canRender3D } = useQuality();
   const isPaused = usePauseWhenHidden(containerRef);
   const perfToast = useQualityStore((s) => s.perfToast);
@@ -23,9 +25,17 @@ export default function LabCanvas({
   const [contextLost, setContextLost] = useState(false);
   const [canvasKey, setCanvasKey] = useState(0);
 
-  const handleCreated = useCallback(({ gl }) => {
+  const handleCreated = useCallback(({ gl, scene }) => {
     glRef.current = gl;
+    sceneRef.current = scene;
     const dom = gl.domElement;
+
+    if (import.meta.env.DEV) {
+      console.info('[Dev GPU Memory] Canvas mounted:', {
+        geometries: gl.info.memory.geometries,
+        textures: gl.info.memory.textures,
+      });
+    }
 
     const onLost = (e) => {
       e.preventDefault();
@@ -37,11 +47,36 @@ export default function LabCanvas({
 
     dom.addEventListener('webglcontextlost', onLost, false);
     dom.addEventListener('webglcontextrestored', onRestored, false);
+    cleanupListenersRef.current = () => {
+      dom.removeEventListener('webglcontextlost', onLost, false);
+      dom.removeEventListener('webglcontextrestored', onRestored, false);
+    };
   }, []);
 
   useEffect(() => {
     return () => {
+      cleanupListenersRef.current?.();
+      cleanupListenersRef.current = null;
+
+      if (sceneRef.current) {
+        sceneRef.current.traverse((obj) => {
+          if (obj.geometry?.dispose) obj.geometry.dispose();
+          const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+          mats.forEach((mat) => {
+            if (mat.map?.dispose) mat.map.dispose();
+            if (mat.dispose) mat.dispose();
+          });
+        });
+        sceneRef.current = null;
+      }
+
       if (glRef.current) {
+        if (import.meta.env.DEV) {
+          console.info('[Dev GPU Memory] Canvas unmounting:', {
+            geometries: glRef.current.info.memory.geometries,
+            textures: glRef.current.info.memory.textures,
+          });
+        }
         try {
           glRef.current.dispose();
         } catch {

@@ -9,23 +9,31 @@ export default function PredictFirstPrompt({
   question,
   correctChoice, // 'up' | 'down' | 'same'
   reason,
+  options: customOptions = null,
+  correctIndex = 0,
+  explanation = '',
   onResult,
 }) {
   const [choice, setChoice] = useState(null);
 
-  const options = [
-    { id: 'up', label: 'Increases (↑)', Icon: ArrowUp },
-    { id: 'down', label: 'Decreases (↓)', Icon: ArrowDown },
-    { id: 'same', label: 'Stays Same (=)', Icon: Equal },
-  ];
+  const resolvedReason = reason || explanation;
+  const resolvedCorrectId = customOptions ? `opt-${correctIndex}` : correctChoice;
+
+  const options = customOptions
+    ? customOptions.map((label, idx) => ({ id: `opt-${idx}`, label, Icon: null }))
+    : [
+        { id: 'up', label: 'Increases (↑)', Icon: ArrowUp },
+        { id: 'down', label: 'Decreases (↓)', Icon: ArrowDown },
+        { id: 'same', label: 'Stays Same (=)', Icon: Equal },
+      ];
 
   const handleSelect = (id) => {
     setChoice(id);
-    const isCorrect = id === correctChoice;
+    const isCorrect = id === resolvedCorrectId;
     if (onResult) onResult({ choice: id, isCorrect, question });
   };
 
-  const isCorrect = choice === correctChoice;
+  const isCorrect = choice === resolvedCorrectId;
 
   return (
     <div
@@ -44,7 +52,7 @@ export default function PredictFirstPrompt({
         {question}
       </p>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className={customOptions ? 'space-y-1.5' : 'grid grid-cols-3 gap-2'}>
         {options.map((opt) => {
           const active = choice === opt.id;
           return (
@@ -53,7 +61,9 @@ export default function PredictFirstPrompt({
               type="button"
               disabled={choice !== null}
               onClick={() => handleSelect(opt.id)}
-              className="flex items-center justify-center gap-1 px-2 py-2 min-h-[38px] rounded-lg border text-[11px] font-bold transition-all cursor-pointer disabled:cursor-default"
+              className={`flex items-center ${
+                customOptions ? 'w-full justify-start text-left px-3' : 'justify-center px-2'
+              } gap-1.5 py-2 min-h-[44px] rounded-lg border text-[11px] font-bold transition-all cursor-pointer disabled:cursor-default`}
               style={{
                 backgroundColor: active ? 'var(--aurora-surface-hover)' : 'var(--aurora-bg)',
                 borderColor: active
@@ -64,7 +74,7 @@ export default function PredictFirstPrompt({
                 color: 'var(--aurora-text)',
               }}
             >
-              <opt.Icon className="w-3.5 h-3.5" />
+              {opt.Icon && <opt.Icon className="w-3.5 h-3.5 shrink-0" />}
               <span>{opt.label}</span>
             </button>
           );
@@ -89,7 +99,7 @@ export default function PredictFirstPrompt({
             <strong style={{ color: isCorrect ? 'var(--sem-success)' : 'var(--sem-danger)' }}>
               {isCorrect ? 'Correct prediction! ' : 'Not quite — '}
             </strong>
-            <span>{reason}</span>
+            <span>{resolvedReason}</span>
           </div>
         </div>
       )}

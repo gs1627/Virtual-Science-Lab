@@ -14,7 +14,11 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
+import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
+
+const SCOPE_PRESET_KEYS = { 1: 'bench', 2: 'stage', 3: 'front' };
 
 const MICROSCOPE_BEATS = [
   { at: 0, duration: 850, action: 'bench', caption: 'Mounting glass slide onto the compound microscope stage.' },
@@ -152,6 +156,12 @@ export default function VirtualMicroscopeExperiment() {
 
   const [activePreset, setActivePreset] = useState('bench');
   const [presetTrigger, setPresetTrigger] = useState(0);
+
+  const selectScopePreset = useCallback((p) => {
+    setActivePreset(p);
+    setPresetTrigger((n) => n + 1);
+  }, []);
+  useCameraPresetKeys(SCOPE_PRESET_KEYS, selectScopePreset);
   const [caption, setCaption] = useState('');
   const [sketchesSaved, setSketchesSaved] = useState(0);
 
@@ -535,6 +545,10 @@ export default function VirtualMicroscopeExperiment() {
           />
         </div>
       </div>
+
+      <LiveReadoutRegion
+        message={`Slide: ${slide.name}, magnification ${totalMag}x, ${focusMetrics.isInFocus ? 'In focus' : `blur ${focusMetrics.blurPx.toFixed(1)} pixels`}`}
+      />
     </div>
   );
 }

@@ -161,6 +161,8 @@ function CircuitBench({
     [loopCurve, isLowPower]
   );
 
+  useEffect(() => () => wireGeo.dispose(), [wireGeo]);
+
   const { voltage, resistance, current, isSwitchClosed, beadSpeed, activeBeadFraction, bulbIntensity } =
     simState;
 

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import LabCanvas from '../../../core3d/LabCanvas';
@@ -27,19 +27,21 @@ function RibosomeCloud({ count, explode }) {
     return pts;
   }, [count]);
 
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    points.forEach((p, idx) => {
+      dummy.position.set(p[0] * (1 + explode * 0.45), p[1] + explode * 0.3, p[2] * (1 + explode * 0.45));
+      dummy.scale.setScalar(0.036);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(idx, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [points, explode, dummy]);
+
   return (
     <instancedMesh
-      ref={(mesh) => {
-        meshRef.current = mesh;
-        if (!mesh) return;
-        points.forEach((p, idx) => {
-          dummy.position.set(p[0] * (1 + explode * 0.45), p[1] + explode * 0.3, p[2] * (1 + explode * 0.45));
-          dummy.scale.setScalar(0.036);
-          dummy.updateMatrix();
-          mesh.setMatrixAt(idx, dummy.matrix);
-        });
-        mesh.instanceMatrix.needsUpdate = true;
-      }}
+      ref={meshRef}
       args={[null, null, count]}
       frustumCulled={false}
     >

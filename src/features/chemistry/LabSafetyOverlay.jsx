@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Glasses, ShieldCheck } from 'lucide-react';
+import { useModalFocusTrap } from '../../learning/useModalFocusTrap';
 
 const SAFETY_STORAGE_KEY = 'aurora-chem-safety-ack';
 
 export default function LabSafetyOverlay() {
+  const dialogRef = useRef(null);
   const [visible, setVisible] = useState(() => {
     try {
       return !sessionStorage.getItem(SAFETY_STORAGE_KEY);
@@ -13,16 +15,18 @@ export default function LabSafetyOverlay() {
     }
   });
 
-  if (!visible) return null;
-
-  const handleAcknowledge = () => {
+  const handleAcknowledge = useCallback(() => {
     try {
       sessionStorage.setItem(SAFETY_STORAGE_KEY, '1');
     } catch {
       // Ignore storage error
     }
     setVisible(false);
-  };
+  }, []);
+
+  useModalFocusTrap(visible, handleAcknowledge, dialogRef);
+
+  if (!visible) return null;
 
   return (
     <AnimatePresence>
@@ -35,6 +39,11 @@ export default function LabSafetyOverlay() {
         />
 
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Chemistry Lab Safety Briefing"
+          tabIndex={-1}
           initial={{ opacity: 0, scale: 0.94, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 12 }}

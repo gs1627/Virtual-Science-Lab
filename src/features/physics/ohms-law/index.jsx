@@ -23,6 +23,7 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
+import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const LegacyOhmsLawExperiment = lazy(() =>
@@ -655,6 +656,10 @@ export default function OhmsLawExperiment3D() {
           </div>
         </div>
       </div>
+
+      <LiveReadoutRegion
+        message={`Switch ${isSwitchClosed ? 'closed' : 'open'}, Voltage ${voltage} volts, Resistance ${resistance} ohms, Current ${simState.current.toFixed(2)} amperes`}
+      />
     </div>
   );
 }
