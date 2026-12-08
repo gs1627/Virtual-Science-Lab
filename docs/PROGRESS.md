@@ -199,3 +199,7 @@
 ### 3. Service Worker Update Flow & Release Verification Script (Completed)
 - Audited `src/app/pwa/pwaState.js` and `public/sw.js`: guarded `controllerchange` reload behind explicit `userRequestedReload = true` so `clients.claim()` on first install never interrupts or reloads active sessions, while clicking **Reload** on the `"New version ready, reload"` toast (`OfflineUpdateToast.jsx`) sends `SKIP_WAITING` and reloads once.
 - Created `scripts/check-release.mjs` (`npm run check:release`) verifying `dist/sw.js` version & precache completeness (`/index.html` + all 83 JS/CSS chunks + icons/manifest), zero external URLs/CDN domains, precache total size (`2.69 MB`), and shell JS gzip size against the `250 KB` budget (`npm run lint && npm run build && npm run check:release` passed).
+
+### 4. Production Smoke Pipeline (`npm run verify`) (Completed)
+- Created `scripts/verify.mjs` and added `"sanity"` and `"verify"` scripts in `package.json` to run `npm run lint`, `node src/features/physics/modelSanity.mjs`, `npm run build`, and `npm run check:release` sequentially, stopping immediately on the first non-zero exit code.
+- Executed `npm run verify`: all 4 stages passed in `14s`.
