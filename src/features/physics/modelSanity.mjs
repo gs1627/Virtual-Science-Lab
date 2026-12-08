@@ -50,3 +50,26 @@ const proj = computeProjectileMetrics({ speed: 20, angleDeg: 45, launchHeight: 0
 assert.ok(Math.abs(proj.range - (400 / 9.8)) < 0.05, `Expected ~40.82m, got ${proj.range}`);
 
 console.log('ALL PHYSICS MODEL SANITY CHECKS PASSED');
+
+// 6. Chemistry: Acids & Bases pH -> indicator color mapping
+import { phToUniversalColor, getSolutionCategory } from '../chemistry/acids-bases/model.js';
+import { calculateRateMultiplier, computeParticleSpeedFactor } from '../chemistry/reaction-rate/model.js';
+
+assert.equal(phToUniversalColor(1), '#DC2626');
+assert.equal(phToUniversalColor(7), '#10B981');
+assert.equal(phToUniversalColor(14), '#581C87');
+assert.equal(getSolutionCategory(2.2), 'acidic');
+assert.equal(getSolutionCategory(7.0), 'neutral');
+assert.equal(getSolutionCategory(10.0), 'basic');
+
+// 7. Chemistry: Reaction Rate increases with T and concentration; particle speed ~ sqrt(T_K)
+const rateLow = calculateRateMultiplier({ temperature: 20, concentration: 1.0, surfaceArea: 'lumps', hasCatalyst: false });
+const rateWarm = calculateRateMultiplier({ temperature: 50, concentration: 1.0, surfaceArea: 'lumps', hasCatalyst: false });
+const rateConc = calculateRateMultiplier({ temperature: 20, concentration: 2.5, surfaceArea: 'lumps', hasCatalyst: false });
+assert.ok(rateWarm > rateLow * 4, 'Higher temperature must significantly raise rate');
+assert.ok(rateConc > rateLow * 2, 'Higher concentration must raise rate');
+const v20 = computeParticleSpeedFactor(20);
+const v100 = computeParticleSpeedFactor(100);
+assert.ok(Math.abs(v100 / v20 - Math.sqrt(373.15 / 293.15)) < 1e-6);
+
+console.log('ALL CHEMISTRY GROUP A SANITY CHECKS PASSED');

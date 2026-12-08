@@ -29,13 +29,9 @@ const SimplePendulumExperiment = lazy(() => import('../features/physics/pendulum
 const RefractionExperiment = lazy(() => import('../features/physics/refraction/index'));
 const ProjectileExperiment = lazy(() => import('../features/physics/projectile/index'));
 
-// Chemistry modules (Phase 4 3D migration; rendered inside .legacy-surface for now)
-const AcidsBasesExperiment = lazy(() =>
-  import('../components/experiments/chemistry/AcidsBasesExperiment')
-);
-const ReactionRateExperiment = lazy(() =>
-  import('../components/experiments/chemistry/ReactionRateExperiment')
-);
+// Chemistry 3D modules (Phase 4 Group A)
+const AcidsBasesExperiment = lazy(() => import('../features/chemistry/acids-bases/index'));
+const ReactionRateExperiment = lazy(() => import('../features/chemistry/reaction-rate/index'));
 const SeparationExperiment = lazy(() =>
   import('../components/experiments/chemistry/SeparationExperiment')
 );
@@ -49,6 +45,8 @@ const MIGRATED_AURORA_IDS = new Set([
   'simple-pendulum',
   'refraction-of-light',
   'projectile-motion',
+  'acids-and-bases',
+  'reaction-rate',
 ]);
 
 const iconMap = {

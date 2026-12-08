@@ -93,3 +93,17 @@
   - `projectile`: `12.76 kB` (**`4.16 kB` gzip**).
   - Shared 3D chunks: `LabStage` (`11.88 kB` gzip), `three` (`202.60 kB` gzip), `r3f` (`53.78 kB` gzip), `drei` (`7.07 kB` gzip).
 - **Cut / Skipped:** `@react-three/postprocessing` omitted (procedural additive glow used instead; Low mode uses `frameloop="demand"` and no postprocessing). Runtime browser FPS / visual QA deferred to manual testing.
+
+---
+
+## Group A (Phase 4 MUST: Shared Chemistry Materials + Acids & Bases 3D + Reaction Rate 3D) (Completed)
+
+- **Shared Materials & Apparatus:** Created `src/core3d/materials/LabMaterials.jsx` (`GlassMaterial`, `LiquidMaterial` with smooth color lerp & Low-mode flat fallback, `LiquidBubbles` instanced rising bubbles) and `src/core3d/apparatus/ChemApparatus.jsx` (`Beaker`, `ConicalFlask`, `TestTube`, `Funnel`, `HotPlate`, `BunsenBurner`, `EvaporatingDish`).
+- **Lab Safety Overlay:** Created `src/features/chemistry/LabSafetyOverlay.jsx` (one-time per chemistry session, goggles icon + inline SVG GHS hazard pictograms).
+- **Acids & Bases 3D (`src/features/chemistry/acids-bases/`):** 3D reagent bottle shelf, central test tube with color-lerping indicator liquid, dropper & litmus dipper, 0–14 pH hologram scale, preserving `acidsBasesData.js` and `AcidsBasesSortingChallenge`, with `LegacyAcidsBasesExperiment` fallback.
+- **Reaction Rate 3D (`src/features/chemistry/reaction-rate/`):** Dual `ConicalFlask`s on `HotPlate`s with gas syringes, 3D `InstancedMesh` collision chamber (speed `∝ √T`, collision flashes), Recharts live CO₂ evolution curve, preserving `reactionRateData.js` and `ReactionRateComparison`, with `LegacyReactionRateExperiment` fallback.
+
+### Group A Verification
+- `node src/features/physics/modelSanity.mjs`: **Passed** (includes Chemistry pH mapping, temperature/concentration rate scaling, and `v ∝ √T`).
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (105 files).
+- `npm run build`: **Passed** (`acids-bases` `8.90 kB` gzip, `reaction-rate` `7.96 kB` gzip, initial shell `90.43 kB` gzip).
