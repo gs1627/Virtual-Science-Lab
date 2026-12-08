@@ -210,8 +210,8 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
               </span>
             </div>
             <p className="text-[11px] leading-relaxed" style={{ color: 'var(--aurora-text-muted)' }}>
-              {counts.totalListed} listed modules ({counts.physics} Physics, {counts.chemistry} Chemistry)
-              ready offline.
+              {counts.totalListed} listed modules ({counts.physics} Physics, {counts.chemistry} Chemistry,{' '}
+              {counts.biology} Biology) ready offline.
             </p>
           </div>
         )}

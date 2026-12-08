@@ -89,6 +89,29 @@ export const experimentsData = [
     color: 'chemistry',
     featured: true,
   },
+  // BIOLOGY EXPERIMENTS
+  {
+    id: 'cell-explorer',
+    title: 'Plant & Animal Cell Explorer',
+    subject: 'Biology',
+    difficulty: 'Beginner',
+    estimatedTime: '15-20 mins',
+    description: 'Explore a 3D cut-away eukaryotic cell, toggle plant vs animal organelles, and master organelle functions.',
+    icon: 'Dna',
+    color: 'biology',
+    featured: true,
+  },
+  {
+    id: 'virtual-microscope',
+    title: 'Virtual Compound Microscope',
+    subject: 'Biology',
+    difficulty: 'Intermediate',
+    estimatedTime: '15-20 mins',
+    description: 'Rotate 4x/10x/40x objectives, dial coarse & fine focus, and sketch onion, cheek, and pond slides.',
+    icon: 'Microscope',
+    color: 'biology',
+    featured: true,
+  },
 ];
 
 // Unlisted experiments (retained for backward URL compatibility without appearing in visible catalog)

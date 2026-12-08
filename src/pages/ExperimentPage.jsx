@@ -16,6 +16,7 @@ import {
   Filter,
   Dna,
   Target,
+  Microscope,
 } from 'lucide-react';
 import { experimentsData, allExperimentsData } from '../data/experiments';
 import { useReducedMotion } from '../core3d/hooks/useReducedMotion';
@@ -39,6 +40,10 @@ const PhysicalChemicalChangesExperiment = lazy(() =>
   import('../components/experiments/chemistry/PhysicalChemicalChangesExperiment')
 );
 
+// Biology 3D modules (Phase 5 Group B)
+const CellExplorerExperiment = lazy(() => import('../features/biology/cell-explorer/index'));
+const VirtualMicroscopeExperiment = lazy(() => import('../features/biology/microscope/index'));
+
 const MIGRATED_AURORA_IDS = new Set([
   'reflection-of-light',
   'ohms-law',
@@ -47,6 +52,8 @@ const MIGRATED_AURORA_IDS = new Set([
   'projectile-motion',
   'acids-and-bases',
   'reaction-rate',
+  'cell-explorer',
+  'virtual-microscope',
 ]);
 
 const iconMap = {
@@ -61,6 +68,7 @@ const iconMap = {
   Atom,
   Dna,
   Target,
+  Microscope,
 };
 
 function ExperimentLoader() {
@@ -135,6 +143,10 @@ export default function ExperimentPage() {
         return <SeparationExperiment />;
       case 'physical-chemical-changes':
         return <PhysicalChemicalChangesExperiment />;
+      case 'cell-explorer':
+        return <CellExplorerExperiment />;
+      case 'virtual-microscope':
+        return <VirtualMicroscopeExperiment />;
       default:
         return <ReflectionOfLightExperiment />;
     }

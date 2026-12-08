@@ -107,3 +107,16 @@
 - `node src/features/physics/modelSanity.mjs`: **Passed** (includes Chemistry pH mapping, temperature/concentration rate scaling, and `v ∝ √T`).
 - `npm run lint` (`oxlint`): **0 warnings, 0 errors** (105 files).
 - `npm run build`: **Passed** (`acids-bases` `8.90 kB` gzip, `reaction-rate` `7.96 kB` gzip, initial shell `90.43 kB` gzip).
+
+---
+
+## Group B (Phase 5 MUST: Biology Gallery + Cell Explorer 3D + Virtual Microscope 3D) (Completed)
+
+- **Biology Subject Integration:** Added `cell-explorer` and `virtual-microscope` (`subject: 'Biology'`, Coral Rose + Chlorophyll accents) to `src/data/experiments.js`, replaced the "coming soon" `BiologyLab.jsx` with a full experiment gallery matching Physics/Chemistry, updated `Sidebar.jsx`, `FeaturedExperiments.jsx`, `MyExperiments.jsx`, `ExperimentPage.jsx`, and added `src/learning/configs/biologyConfigs.js`.
+- **Cell Explorer 3D (`src/features/biology/cell-explorer/`):** Procedural cut-away Plant/Animal cell toggle (cell wall, membrane, cytoplasm, nucleus + nucleolus, mitochondria, chloroplasts, vacuole, ER, Golgi, instanced ribosomes), explode-view slider, click-an-organelle `CameraRig` preset flight + additive/emissive highlight + Term modal, and Find-the-Organelle quiz mode.
+- **Virtual Microscope 3D (`src/features/biology/microscope/`):** Procedural 3D compound microscope with animated revolving nosepiece (`4x`/`10x`/`40x`), stage X/Y translation, condenser light, and focus knobs paired with a procedural 2D circular eyepiece `<canvas>` (Onion Epidermis, Human Cheek Cells, animated Pond Water microbes) blurred continuously by `focusError`, plus an interactive sketch pad that unlocks at sharp focus and saves sketches to the Lab Notebook.
+
+### Group B Verification
+- `node src/features/physics/modelSanity.mjs`: **Passed** (all Physics, Chemistry Group A, and Biology Group B checks: plant vs animal organelle sets, `4x`/`10x`/`40x` magnification, sharp vs blurred focus error).
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (112 files).
+- `npm run build`: **Passed** (`cell-explorer` `5.91 kB` gzip, `microscope` `5.97 kB` gzip, `BiologyLab` `1.77 kB` gzip, initial shell `90.64 kB` gzip).

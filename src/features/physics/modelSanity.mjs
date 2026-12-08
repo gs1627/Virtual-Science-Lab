@@ -54,6 +54,8 @@ console.log('ALL PHYSICS MODEL SANITY CHECKS PASSED');
 // 6. Chemistry: Acids & Bases pH -> indicator color mapping
 import { phToUniversalColor, getSolutionCategory } from '../chemistry/acids-bases/model.js';
 import { calculateRateMultiplier, computeParticleSpeedFactor } from '../chemistry/reaction-rate/model.js';
+import { getOrganellesForCellType } from '../biology/cell-explorer/model.js';
+import { computeTotalMagnification, computeFocusMetrics } from '../biology/microscope/model.js';
 
 assert.equal(phToUniversalColor(1), '#DC2626');
 assert.equal(phToUniversalColor(7), '#10B981');
@@ -73,3 +75,23 @@ const v100 = computeParticleSpeedFactor(100);
 assert.ok(Math.abs(v100 / v20 - Math.sqrt(373.15 / 293.15)) < 1e-6);
 
 console.log('ALL CHEMISTRY GROUP A SANITY CHECKS PASSED');
+
+// 8. Biology: Cell Explorer plant vs animal organelles
+const plantOrgs = getOrganellesForCellType('plant').map((o) => o.id);
+const animalOrgs = getOrganellesForCellType('animal').map((o) => o.id);
+assert.ok(plantOrgs.includes('chloroplast') && plantOrgs.includes('cell-wall') && plantOrgs.includes('vacuole'));
+assert.ok(!animalOrgs.includes('chloroplast') && !animalOrgs.includes('cell-wall'));
+assert.ok(animalOrgs.includes('nucleus') && animalOrgs.includes('mitochondria'));
+
+// 9. Biology: Virtual Microscope magnification & focus blur
+assert.equal(computeTotalMagnification(4), 40);
+assert.equal(computeTotalMagnification(10), 100);
+assert.equal(computeTotalMagnification(40), 400);
+const sharp4x = computeFocusMetrics({ coarse: 42, fine: 0, objectivePower: 4 });
+assert.equal(sharp4x.isInFocus, true);
+assert.equal(sharp4x.blurPx, 0);
+const blurry4x = computeFocusMetrics({ coarse: 10, fine: 0, objectivePower: 4 });
+assert.equal(blurry4x.isInFocus, false);
+assert.ok(blurry4x.blurPx > 2);
+
+console.log('ALL BIOLOGY GROUP B SANITY CHECKS PASSED');

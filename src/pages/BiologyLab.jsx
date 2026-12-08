@@ -1,36 +1,24 @@
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Dna, Microscope, Sparkles, Clock } from 'lucide-react';
+import { Dna, Microscope, Sparkles, Clock, ArrowRight, Split } from 'lucide-react';
+import { experimentsData, getSubjectCounts } from '../data/experiments';
 import { useReducedMotion } from '../core3d/hooks/useReducedMotion';
 import { useQuality } from '../core3d/hooks/useQuality';
 import { getMotionTransition, MOTION_STAGGER } from '../core3d/motion';
 
-const upcomingModules = [
-  {
-    id: 'cell-explorer',
-    title: 'Plant & Animal Cell Explorer (3D)',
-    difficulty: 'Beginner',
-    time: '15–20 mins',
-    desc: 'Cut-away 3D eukaryotic cell with interactive organelles, explode-view slider, and identification quiz.',
-  },
-  {
-    id: 'virtual-microscope',
-    title: 'Compound Virtual Microscope',
-    difficulty: 'Intermediate',
-    time: '20 mins',
-    desc: 'Switch 4× / 10× / 40× objectives, dial coarse & fine focus, and sketch onion, cheek, and pond slides.',
-  },
-  {
-    id: 'mitosis-stages',
-    title: 'Mitosis & Cell Division Timeline',
-    difficulty: 'Intermediate',
-    time: '15 mins',
-    desc: 'Scrub 3D chromosome choreography from prophase to telophase and master stage sequencing.',
-  },
-];
+const iconMap = {
+  Dna,
+  Microscope,
+  Split,
+  Sparkles,
+};
 
 export default function BiologyLab() {
+  const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
   const { isLowPower } = useQuality();
+  const biologyExperiments = experimentsData.filter((e) => e.subject === 'Biology');
+  const counts = getSubjectCounts();
 
   return (
     <div className="space-y-6 pb-10">
@@ -52,16 +40,13 @@ export default function BiologyLab() {
           <div className="flex items-center gap-5">
             <div
               className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-md"
-              style={{
-                backgroundColor: 'var(--accent-biology)',
-                color: '#070B14',
-              }}
+              style={{ backgroundColor: 'var(--accent-biology)', color: '#070B14' }}
             >
               <Dna className="w-8 h-8" />
             </div>
             <div>
               <div
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold mb-1.5 border"
+                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-bold mb-1.5"
                 style={{
                   backgroundColor: 'var(--aurora-pill-bg)',
                   borderColor: 'var(--aurora-border)',
@@ -69,7 +54,7 @@ export default function BiologyLab() {
                 }}
               >
                 <Sparkles className="w-3 h-3" />
-                <span>Biology Laboratory • Coming Soon</span>
+                <span>Biology Laboratory</span>
               </div>
               <h1
                 className="text-2xl sm:text-3xl font-extrabold tracking-tight"
@@ -78,8 +63,8 @@ export default function BiologyLab() {
                 Cellular Architecture, Microscopy &amp; Genetics
               </h1>
               <p className="text-sm mt-1 max-w-xl" style={{ color: 'var(--aurora-text-muted)' }}>
-                Interactive 3D Biology labs are scheduled for Phase 5: explore cut-away cells, focus a
-                virtual compound microscope, and trace mitosis offline.
+                Explore cut-away 3D plant and animal cells, focus a virtual compound microscope
+                across 40×–400× magnification, and trace cellular division offline.
               </p>
             </div>
           </div>
@@ -93,7 +78,7 @@ export default function BiologyLab() {
                 color: 'var(--aurora-text)',
               }}
             >
-              3 Planned 3D Modules
+              {counts.biology} Active Modules
             </span>
             <span
               className="text-xs font-semibold px-3 py-1.5 rounded-lg border"
@@ -103,68 +88,111 @@ export default function BiologyLab() {
                 color: 'var(--accent-biology-chloroplast)',
               }}
             >
-              Phase 5 Release
+              Interactive 3D
             </span>
           </div>
         </div>
       </motion.div>
 
-      {/* Preview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {upcomingModules.map((mod, idx) => (
-          <motion.div
-            key={mod.id}
-            initial={{ opacity: 0, y: reducedMotion || isLowPower ? 0 : 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={getMotionTransition('base', {
-              reducedMotion,
-              isLowPower,
-              delay: idx * MOTION_STAGGER.default,
-            })}
-            className="aurora-card rounded-2xl p-6 flex flex-col justify-between"
+      {/* Biology Experiment Cards */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h2
+            className="text-lg font-bold"
+            style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}
           >
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center border"
-                  style={{
-                    backgroundColor: 'var(--aurora-pill-bg)',
-                    borderColor: 'var(--aurora-border)',
-                    color: 'var(--accent-biology)',
-                  }}
-                >
-                  <Microscope className="w-5 h-5" />
+            Biology Experiment Modules
+          </h2>
+          <span className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+            All modules offline-ready
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {biologyExperiments.map((exp, i) => {
+            const Icon = iconMap[exp.icon] || Dna;
+
+            return (
+              <motion.div
+                key={exp.id}
+                initial={{ opacity: 0, y: reducedMotion || isLowPower ? 0 : 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={getMotionTransition('base', {
+                  reducedMotion,
+                  isLowPower,
+                  delay: i * MOTION_STAGGER.default,
+                })}
+                whileHover={reducedMotion || isLowPower ? undefined : { y: -4 }}
+                onClick={() => navigate(`/experiment/${exp.id}`)}
+                className="aurora-card group rounded-2xl p-6 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div
+                      className="w-12 h-12 rounded-xl border flex items-center justify-center"
+                      style={{
+                        backgroundColor: 'var(--aurora-pill-bg)',
+                        borderColor: 'var(--aurora-border)',
+                        color: 'var(--accent-biology)',
+                      }}
+                    >
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
+                        style={{
+                          backgroundColor: 'var(--aurora-pill-bg)',
+                          borderColor: 'var(--aurora-border)',
+                          color: 'var(--accent-biology)',
+                        }}
+                      >
+                        {exp.subject}
+                      </span>
+                      <span
+                        className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
+                        style={{
+                          backgroundColor: 'var(--aurora-pill-bg)',
+                          borderColor: 'var(--aurora-border)',
+                          color: 'var(--aurora-text-muted)',
+                        }}
+                      >
+                        {exp.difficulty}
+                      </span>
+                    </div>
+                  </div>
+
+                  <h3 className="text-lg font-bold mb-2" style={{ color: 'var(--aurora-text)' }}>
+                    {exp.title}
+                  </h3>
+
+                  <p className="text-sm leading-relaxed mb-6" style={{ color: 'var(--aurora-text-muted)' }}>
+                    {exp.description}
+                  </p>
                 </div>
-                <span
-                  className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
-                  style={{
-                    backgroundColor: 'var(--aurora-pill-bg)',
-                    borderColor: 'var(--aurora-border)',
-                    color: 'var(--accent-biology-chloroplast)',
-                  }}
+
+                <div
+                  className="pt-4 border-t flex items-center justify-between"
+                  style={{ borderColor: 'var(--aurora-border)' }}
                 >
-                  Coming Soon
-                </span>
-              </div>
-              <h2 className="text-lg font-bold mb-2" style={{ color: 'var(--aurora-text)' }}>
-                {mod.title}
-              </h2>
-              <p className="text-sm leading-relaxed mb-5" style={{ color: 'var(--aurora-text-muted)' }}>
-                {mod.desc}
-              </p>
-            </div>
-            <div
-              className="pt-3 border-t flex items-center justify-between text-xs"
-              style={{ borderColor: 'var(--aurora-border)', color: 'var(--aurora-text-muted)' }}
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                {mod.time}
-              </span>
-              <span className="font-semibold">{mod.difficulty}</span>
-            </div>
-          </motion.div>
-        ))}
+                  <div className="flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--aurora-text-muted)' }}>
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>{exp.estimatedTime}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent-biology)', color: '#070B14' }}
+                  >
+                    <span>Launch Simulator</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </button>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
