@@ -180,3 +180,12 @@
 - `npm run lint` (`oxlint`): **0 warnings, 0 errors** (133 files).
 - `npm run build` (`vite build`): **Passed** (`16.08s`); `PRECACHE_COUNT=92`, `PRECACHE_TOTAL_BYTES=2,817,927` (`2.69 MB`), initial shell `94.13 kB` gzip; all experiment chunks `4.33 kB` – `7.39 kB` gzip.
 - External third-party HTTP URL scan across `index.html` + `src/`: `SCAN_FILES=135 EXTERNAL_HITS=0`.
+
+---
+
+## Release Prep Pass
+
+### 1. SPA Hosting Config (Completed)
+- Added `public/_redirects` (`/* /index.html 200`), `public/_headers` (`no-cache` for `/sw.js`, `/index.html`, `/manifest.webmanifest`; 1-year `immutable` for `/assets/*`), and `vercel.json` (non-file SPA rewrites + matching headers).
+- Set explicit `base: '/'` in `vite.config.js` and excluded `_redirects` / `_headers` from `dist/sw.js` precache URLs so Netlify/Cloudflare deploys never abort `cache.addAll`.
+- Documented GitHub Pages subpath `base` and `404.html` fallback in `docs/DEPLOY_OFFLINE.md`.

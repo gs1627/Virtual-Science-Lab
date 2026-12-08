@@ -22,7 +22,9 @@ function auroraOfflinePwaPlugin() {
             walk(full);
           } else {
             const rel = path.relative(distDir, full).replace(/\\/g, '/');
-            if (rel !== 'sw.js') files.push(`/${rel}`);
+            if (rel !== 'sw.js' && rel !== '_redirects' && rel !== '_headers') {
+              files.push(`/${rel}`);
+            }
           }
         }
       };
@@ -46,6 +48,7 @@ function auroraOfflinePwaPlugin() {
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/',
   plugins: [tailwindcss(), react(), auroraOfflinePwaPlugin()],
   build: {
     chunkSizeWarningLimit: 2500,

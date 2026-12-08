@@ -3,9 +3,15 @@
 The production build (`dist/`) is a **100% self-contained static web application** with zero external API calls, CDNs, or third-party fonts.
 
 ## Option A: School Web Server / LAN Hosting
-Copy the entire `dist/` folder to any static web host (Nginx, Apache, Caddy, GitHub Pages, Netlify, or an internal school intranet server).
+Copy the entire `dist/` folder to any static web host (Nginx, Apache, Caddy, GitHub Pages, Netlify, Cloudflare Pages, Vercel, or an internal school intranet server).
 
 Because client-side routes such as `/experiment/ohms-law` and `/biology` are handled by React Router, configure your web server with **SPA fallback to `/index.html`** on 404/unknown paths:
+
+- **Netlify & Cloudflare Pages (Preconfigured):** `public/_redirects` (`/* /index.html 200`) and `public/_headers` (`no-cache` for `/sw.js`, `/index.html`, `/manifest.webmanifest`; `immutable` 1-year cache for `/assets/*`) are copied into `dist/` automatically.
+- **Vercel (Preconfigured):** `vercel.json` rewrites non-file routes to `/index.html` and configures matching cache headers.
+- **GitHub Pages (Subpath + `404.html` Trick):**
+  1. `vite.config.js` defaults to `base: '/'` for root domains. If publishing under a project subpath (e.g. `https://<user>.github.io/<repo-name>/`), change `base: '/<repo-name>/'` in `vite.config.js` and pass `basename={import.meta.env.BASE_URL}` to `<BrowserRouter>` in `src/App.jsx`, then rebuild.
+  2. After running `npm run build`, duplicate `dist/index.html` to `dist/404.html` so GitHub Pages serves the React app on unknown deep-link refreshes (`cp dist/index.html dist/404.html`).
 
 **Nginx example:**
 ```nginx
