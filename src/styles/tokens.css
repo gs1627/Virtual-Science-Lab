@@ -1,0 +1,149 @@
+/* Aurora Lab Design Tokens & Motion System */
+
+:root {
+  /* Aurora Dark ("Observatory") Palette */
+  --ink-950: #070B14;
+  --ink-900: #0C1322;
+  --ink-800: #121B2F;
+  --ink-700: #1A2640;
+  --snow: #EAF0FA;
+  --mist: #8FA0BD;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(18, 27, 47, 0.62);
+
+  /* Subject Accents */
+  --accent-physics: #F6B73C;
+  --accent-physics-ray: #5EEAD4;
+  --accent-chemistry: #2DD4BF;
+  --accent-chemistry-end: #34D399;
+  --accent-biology: #FB7185;
+  --accent-biology-chloroplast: #86EFAC;
+
+  /* Semantic Accents */
+  --sem-success: #4ADE80;
+  --sem-warning: #FBBF24;
+  --sem-danger: #F87171;
+  --sem-info: #7DD3FC;
+
+  /* Active Surface Defaults (Observatory) */
+  --aurora-bg: var(--ink-950);
+  --aurora-bg-elevated: var(--ink-900);
+  --aurora-surface: var(--ink-800);
+  --aurora-glass: var(--glass-bg);
+  --aurora-text: var(--snow);
+  --aurora-text-muted: var(--mist);
+  --aurora-border: var(--hairline);
+
+  /* Strict Spacing Scale (4 / 8 / 12 / 16 / 24 / 32 / 48 / 72) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-18: 72px;
+
+  /* Typography Scale */
+  --text-display: clamp(2.5rem, 4.5vw, 4.5rem); /* 40px -> 72px */
+  --text-h1: 2.25rem; /* 36px */
+  --text-h2: 1.5rem;  /* 24px */
+  --text-body: 1rem;  /* 16px */
+  --text-label: 0.75rem; /* 12px */
+
+  /* Motion Tokens (Section 10.1) */
+  --dur-instant: 120ms;
+  --dur-quick: 240ms;
+  --dur-base: 480ms;
+  --dur-slow: 900ms;
+  --dur-cinematic: 1600ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Light Theme ("Daylight Classroom") */
+[data-theme='daylight'] {
+  --aurora-bg: #FAF7F2;
+  --aurora-bg-elevated: #FFFFFF;
+  --aurora-surface: #F3EFE6;
+  --aurora-glass: rgba(255, 255, 255, 0.85);
+  --aurora-text: #1B2233;
+  --aurora-text-muted: #526077;
+  --aurora-border: rgba(27, 34, 51, 0.12);
+
+  /* Deepened subject accents for WCAG AA on warm paper */
+  --accent-physics: #B45309;
+  --accent-physics-ray: #0F766E;
+  --accent-chemistry: #0F766E;
+  --accent-chemistry-end: #047857;
+  --accent-biology: #BE123C;
+  --accent-biology-chloroplast: #15803D;
+
+  --sem-success: #15803D;
+  --sem-warning: #B45309;
+  --sem-danger: #B91C1C;
+  --sem-info: #0369A1;
+}
+
+/* Projector-friendly High Contrast Override */
+[data-contrast='high'] {
+  --aurora-border: rgba(255, 255, 255, 0.28);
+  --aurora-text-muted: #CBD5E1;
+}
+
+[data-theme='daylight'][data-contrast='high'] {
+  --aurora-border: rgba(27, 34, 51, 0.35);
+  --aurora-text-muted: #1E293B;
+}
+
+/* Reduced Motion / Low-Power Rural Fade Enforcement */
+[data-reduced-motion='true'] *,
+[data-quality='low'] * {
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-quick: 120ms;
+    --dur-base: 120ms;
+    --dur-slow: 120ms;
+    --dur-cinematic: 120ms;
+  }
+}
+
+@theme {
+  /* Aurora Lab Tailwind Tokens */
+  --color-ink-950: #070B14;
+  --color-ink-900: #0C1322;
+  --color-ink-800: #121B2F;
+  --color-snow: #EAF0FA;
+  --color-mist: #8FA0BD;
+  --color-aurora-bg: var(--aurora-bg);
+  --color-aurora-surface: var(--aurora-surface);
+  --color-aurora-text: var(--aurora-text);
+  --color-aurora-muted: var(--aurora-text-muted);
+  --color-physics-gold: var(--accent-physics);
+  --color-physics-ray: var(--accent-physics-ray);
+  --color-chemistry-teal: var(--accent-chemistry);
+  --color-biology-rose: var(--accent-biology);
+  --color-biology-green: var(--accent-biology-chloroplast);
+
+  /* Font Families (self-hosted via @fontsource-variable) */
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+
+  /* Legacy Aliases (preserved for backwards compatibility during migration) */
+  --color-main-bg: #F8FAFC;
+  --color-card-bg: #FFFFFF;
+  --color-primary-blue: #3B82F6;
+  --color-light-blue: #EFF6FF;
+  --color-physics-blue: #2563EB;
+  --color-chem-violet: #8B5CF6;
+  --color-light-violet: #F5F3FF;
+  --color-main-text: #172033;
+  --color-secondary-text: #64748B;
+  --color-border-subtle: #E2E8F0;
+  --color-success-green: #16A34A;
+  --color-warning-amber: #F59E0B;
+}

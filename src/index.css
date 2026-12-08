@@ -1,20 +1,5 @@
 @import "tailwindcss";
-
-@theme {
-  --color-main-bg: #F8FAFC;
-  --color-card-bg: #FFFFFF;
-  --color-primary-blue: #3B82F6;
-  --color-light-blue: #EFF6FF;
-  --color-physics-blue: #2563EB;
-  --color-chem-violet: #8B5CF6;
-  --color-light-violet: #F5F3FF;
-  --color-main-text: #172033;
-  --color-secondary-text: #64748B;
-  --color-border-subtle: #E2E8F0;
-  --color-success-green: #16A34A;
-  --color-warning-amber: #F59E0B;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-}
+@import "./styles/tokens.css";
 
 html,
 body {
