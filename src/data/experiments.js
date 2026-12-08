@@ -113,3 +113,16 @@ export const progressData = {
     { day: 'Sun', hours: 2.5 },
   ],
 };
+
+export function getSubjectCounts() {
+  const physics = experimentsData.filter((e) => e.subject === 'Physics').length;
+  const chemistry = experimentsData.filter((e) => e.subject === 'Chemistry').length;
+  const biology = experimentsData.filter((e) => e.subject === 'Biology').length;
+  return {
+    physics,
+    chemistry,
+    biology,
+    totalListed: experimentsData.length,
+    totalAll: allExperimentsData.length,
+  };
+}

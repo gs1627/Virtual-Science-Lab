@@ -1,15 +1,16 @@
 /* Aurora Lab Design Tokens & Motion System */
 
-:root {
-  /* Aurora Dark ("Observatory") Palette */
+:root,
+[data-theme='observatory'] {
+  /* Aurora Dark ("Observatory", default) Palette */
   --ink-950: #070B14;
   --ink-900: #0C1322;
   --ink-800: #121B2F;
   --ink-700: #1A2640;
   --snow: #EAF0FA;
-  --mist: #8FA0BD;
-  --hairline: rgba(255, 255, 255, 0.08);
-  --glass-bg: rgba(18, 27, 47, 0.62);
+  --mist: #9FB0CC; /* WCAG AA >= 4.5:1 on #070B14 / #121B2F */
+  --hairline: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(18, 27, 47, 0.72);
 
   /* Subject Accents */
   --accent-physics: #F6B73C;
@@ -25,14 +26,18 @@
   --sem-danger: #F87171;
   --sem-info: #7DD3FC;
 
-  /* Active Surface Defaults (Observatory) */
+  /* Active Surface Tokens (Observatory) */
   --aurora-bg: var(--ink-950);
   --aurora-bg-elevated: var(--ink-900);
   --aurora-surface: var(--ink-800);
+  --aurora-surface-hover: #18243E;
   --aurora-glass: var(--glass-bg);
   --aurora-text: var(--snow);
   --aurora-text-muted: var(--mist);
   --aurora-border: var(--hairline);
+  --aurora-input-bg: rgba(7, 11, 20, 0.75);
+  --aurora-pill-bg: rgba(255, 255, 255, 0.06);
+  --aurora-shadow: 0 18px 45px -20px rgba(0, 0, 0, 0.65);
 
   /* Strict Spacing Scale (4 / 8 / 12 / 16 / 24 / 32 / 48 / 72) */
   --space-1: 4px;
@@ -45,11 +50,11 @@
   --space-18: 72px;
 
   /* Typography Scale */
-  --text-display: clamp(2.5rem, 4.5vw, 4.5rem); /* 40px -> 72px */
-  --text-h1: 2.25rem; /* 36px */
-  --text-h2: 1.5rem;  /* 24px */
-  --text-body: 1rem;  /* 16px */
-  --text-label: 0.75rem; /* 12px */
+  --text-display: clamp(2.25rem, 4vw, 4rem);
+  --text-h1: 2.25rem;
+  --text-h2: 1.5rem;
+  --text-body: 1rem;
+  --text-label: 0.75rem;
 
   /* Motion Tokens (Section 10.1) */
   --dur-instant: 120ms;
@@ -61,15 +66,19 @@
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
-/* Light Theme ("Daylight Classroom") */
+/* Light Theme ("Daylight Classroom") — passes WCAG AA */
 [data-theme='daylight'] {
   --aurora-bg: #FAF7F2;
   --aurora-bg-elevated: #FFFFFF;
-  --aurora-surface: #F3EFE6;
-  --aurora-glass: rgba(255, 255, 255, 0.85);
+  --aurora-surface: #FFFFFF;
+  --aurora-surface-hover: #F3EFE6;
+  --aurora-glass: rgba(255, 255, 255, 0.88);
   --aurora-text: #1B2233;
-  --aurora-text-muted: #526077;
-  --aurora-border: rgba(27, 34, 51, 0.12);
+  --aurora-text-muted: #4A586E; /* >= 5.5:1 on #FAF7F2 / #FFFFFF */
+  --aurora-border: rgba(27, 34, 51, 0.14);
+  --aurora-input-bg: #FAF7F2;
+  --aurora-pill-bg: rgba(27, 34, 51, 0.05);
+  --aurora-shadow: 0 12px 30px -16px rgba(27, 34, 51, 0.15);
 
   /* Deepened subject accents for WCAG AA on warm paper */
   --accent-physics: #B45309;
@@ -87,13 +96,13 @@
 
 /* Projector-friendly High Contrast Override */
 [data-contrast='high'] {
-  --aurora-border: rgba(255, 255, 255, 0.28);
-  --aurora-text-muted: #CBD5E1;
+  --aurora-border: rgba(255, 255, 255, 0.32);
+  --aurora-text-muted: #DCE6F5;
 }
 
 [data-theme='daylight'][data-contrast='high'] {
-  --aurora-border: rgba(27, 34, 51, 0.35);
-  --aurora-text-muted: #1E293B;
+  --aurora-border: rgba(27, 34, 51, 0.38);
+  --aurora-text-muted: #1B2233;
 }
 
 /* Reduced Motion / Low-Power Rural Fade Enforcement */
@@ -117,11 +126,13 @@
   --color-ink-900: #0C1322;
   --color-ink-800: #121B2F;
   --color-snow: #EAF0FA;
-  --color-mist: #8FA0BD;
+  --color-mist: #9FB0CC;
   --color-aurora-bg: var(--aurora-bg);
+  --color-aurora-elevated: var(--aurora-bg-elevated);
   --color-aurora-surface: var(--aurora-surface);
   --color-aurora-text: var(--aurora-text);
   --color-aurora-muted: var(--aurora-text-muted);
+  --color-aurora-border: var(--aurora-border);
   --color-physics-gold: var(--accent-physics);
   --color-physics-ray: var(--accent-physics-ray);
   --color-chemistry-teal: var(--accent-chemistry);
@@ -133,7 +144,7 @@
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
-  /* Legacy Aliases (preserved for backwards compatibility during migration) */
+  /* Legacy Aliases (preserved for unmigrated modules) */
   --color-main-bg: #F8FAFC;
   --color-card-bg: #FFFFFF;
   --color-primary-blue: #3B82F6;

@@ -37,3 +37,19 @@
   - **Route chunks:** `Dashboard` (`5.66 kB` gzip), `Settings` (`3.55 kB` gzip), `MyProgress` (`2.54 kB` gzip), `MyExperiments` (`1.87 kB` gzip), `ChemistryLab` (`1.57 kB` gzip), `PhysicsLab` (`1.55 kB` gzip), `ExperimentPage` (`85.74 kB` gzip — **PASS** vs `≤ 150 KB gzip` budget).
   - **Self-hosted Latin fonts:** `inter` (`48.25 kB`), `jetbrains-mono` (`40.40 kB`), `space-grotesk` (`22.28 kB`); zero Google Fonts links in `dist/index.html`.
 - **Runtime browser smoke test:** Automated Chrome DevTools check failed to connect (`DevToolsActivePort` missing / remote debugging disabled); requires manual check in local browser per `docs/SMOKE_TEST.md`.
+
+---
+
+## Phase 1B: Visible Aurora Shell (Completed)
+
+- **Aurora Lab Theme (`Observatory` dark default + `Daylight Classroom` light):** Restyled `Layout`, `Sidebar`, `Header`, `Dashboard` (`HeroSection`, `SubjectCards`, `FeaturedExperiments`, `ProgressOverview`, `LabAssistant`), `PhysicsLab`, `ChemistryLab`, `BiologyLab`, `MyExperiments`, `MyProgress`, `Settings`, and `ExperimentPage` outer header using Aurora tokens and WCAG AA contrast pairs. Added quick theme toggle in `Header`.
+- **Biology Entry & Dynamic Counts:** Added `/biology` lazy route (`BiologyLab.jsx`) and Biology cards in `Sidebar` & `SubjectCards`. Added `getSubjectCounts()` in `src/data/experiments.js` so all counts (3 Physics, 4 Chemistry, 7 listed, 8 total including unlisted) come dynamically from data.
+- **Lazy Hero 3D & Legacy Surface Scope:** Added `Hero3DCluster.jsx` (flask, prism, pendulum, cell on `LabCanvas`/`LabStage`), mounted only when `!isLowPower && !classic2DMode && webgl2 && !saveData && !slowNet` after `requestIdleCallback` and visible in viewport; otherwise renders inline SVG poster with zero `three` fetch. Converted all 8 experiments in `ExperimentPage.jsx` to `React.lazy` and wrapped them in `.legacy-surface` until migrated.
+
+### Phase 1B Verification & Bundle Sizes
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (65 files).
+- `npm run build` (`vite build`): **Passed** (`1.12s`):
+  - Initial shell (`index-*.js`): `283.98 kB` (`90.23 kB` gzip) — **PASS** (`≤ 250 KB` gzip).
+  - `Hero3DCluster`: `9.73 kB` gzip (lazy).
+  - Per-experiment chunks: `Refraction` (`2.71 kB`), `Separation` (`3.06 kB`), `PhysicalChemicalChanges` (`4.18 kB`), `ReactionRate` (`11.35 kB`), `AcidsBases` (`11.64 kB`), `SimplePendulum` (`13.28 kB`), `OhmsLaw` (`14.15 kB`), `ReflectionOfLight` (`22.85 kB`) — all **PASS** (`≤ 150 KB` gzip).
+- **Skipped / Deferred:** Runtime browser visual inspection at `1366×768` & `1024×600` (user manual verification checklist provided at end of run).

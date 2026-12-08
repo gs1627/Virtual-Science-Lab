@@ -1,8 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Search, User, X, Menu, Sparkles } from 'lucide-react';
-import { experimentsData } from '../../data/experiments';
+import { Bell, Search, User, X, Menu, Sparkles, Sun, Moon } from 'lucide-react';
+import { experimentsData, getSubjectCounts } from '../../data/experiments';
+import { useQualityStore } from '../../core3d/quality/qualityStore';
+import { useQuality } from '../../core3d/hooks/useQuality';
+import { QUALITY_PRESETS } from '../../core3d/quality/presets';
+
+const counts = getSubjectCounts();
 
 export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu }) {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -10,6 +15,15 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
   const [notificationOpen, setNotificationOpen] = useState(false);
   const searchContainerRef = useRef(null);
   const navigate = useNavigate();
+
+  const themePreference = useQualityStore((s) => s.themePreference);
+  const resolvedSystemTheme = useQualityStore((s) => s.resolvedSystemTheme);
+  const setThemePreference = useQualityStore((s) => s.setThemePreference);
+  const profile = useQualityStore((s) => s.profile);
+  const { tier } = useQuality();
+
+  const activeTheme = themePreference === 'system' ? resolvedSystemTheme : themePreference;
+  const isDaylight = activeTheme === 'daylight';
 
   const handleSearch = (query) => {
     setSearchQuery(query);
@@ -36,41 +50,64 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const toggleTheme = () => {
+    setThemePreference(isDaylight ? 'observatory' : 'daylight');
+  };
+
   return (
-    <header className="flex items-center justify-between gap-4 mb-8 bg-white px-5 sm:px-6 py-4 rounded-2xl border border-slate-200 shadow-xs">
+    <header className="aurora-glass flex items-center justify-between gap-4 mb-6 sm:mb-8 px-4 sm:px-6 py-3.5 rounded-2xl">
       {/* Left: Mobile Menu Button & Greeting */}
       <div className="flex items-center gap-3.5 min-w-0">
         <button
           onClick={onToggleMobileMenu}
-          className="lg:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 shrink-0 transition-colors cursor-pointer"
+          className="lg:hidden p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl shrink-0 transition-colors cursor-pointer border"
+          style={{
+            backgroundColor: 'var(--aurora-pill-bg)',
+            borderColor: 'var(--aurora-border)',
+            color: 'var(--aurora-text)',
+          }}
           aria-label="Toggle navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 truncate leading-tight">
-              Welcome to your Science Lab!
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h2
+              className="text-base sm:text-xl font-bold truncate leading-tight"
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}
+            >
+              Aurora Science Observatory
             </h2>
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" /> Virtual Lab
+            <span
+              className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--accent-physics)',
+              }}
+            >
+              <Sparkles className="w-3 h-3" /> {QUALITY_PRESETS[tier]?.label || 'Balanced'}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">
+          <p className="text-xs sm:text-sm mt-0.5 truncate" style={{ color: 'var(--aurora-text-muted)' }}>
             Explore. Experiment. Discover.
           </p>
         </div>
       </div>
 
       {/* Right: Actions */}
-      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
         {/* Search Bar */}
         <div className="relative" ref={searchContainerRef}>
           <div
-            className={`flex items-center h-10 rounded-xl transition-all duration-200 bg-slate-50 border border-slate-200 focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100 ${
-              searchOpen ? 'w-48 sm:w-64 md:w-72' : 'w-10'
+            className={`flex items-center h-11 rounded-xl transition-all duration-200 border ${
+              searchOpen ? 'w-44 sm:w-64 md:w-72' : 'w-11'
             }`}
+            style={{
+              backgroundColor: 'var(--aurora-input-bg)',
+              borderColor: 'var(--aurora-border)',
+            }}
           >
             <button
               onClick={() => {
@@ -79,8 +116,10 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
                   handleSearch('');
                 }
               }}
-              className="w-10 h-10 flex items-center justify-center text-slate-500 hover:text-blue-600 transition-colors shrink-0 cursor-pointer"
+              className="w-11 h-11 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              style={{ color: 'var(--aurora-text-muted)' }}
               title="Search experiments"
+              aria-label="Search experiments"
             >
               {searchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
             </button>
@@ -89,9 +128,10 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
                 type="text"
                 value={searchQuery}
                 onChange={(e) => handleSearch(e.target.value)}
-                placeholder="Search all 8 experiments..."
+                placeholder={`Search ${counts.totalListed} experiments...`}
                 autoFocus
-                className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 placeholder-slate-400 outline-none pr-3 min-w-0"
+                className="flex-1 bg-transparent text-xs sm:text-sm outline-none pr-3 min-w-0"
+                style={{ color: 'var(--aurora-text)' }}
               />
             )}
           </div>
@@ -103,12 +143,19 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 6 }}
-                className="absolute right-0 top-12 w-72 sm:w-80 rounded-xl overflow-hidden z-50 border border-slate-200 bg-white shadow-xl"
+                className="aurora-card absolute right-0 top-13 w-72 sm:w-80 rounded-xl overflow-hidden z-50"
               >
-                <div className="px-3.5 py-2.5 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50">
+                <div
+                  className="px-3.5 py-2.5 border-b text-[11px] font-bold uppercase tracking-[0.08em]"
+                  style={{
+                    borderColor: 'var(--aurora-border)',
+                    color: 'var(--aurora-text-muted)',
+                    backgroundColor: 'var(--aurora-pill-bg)',
+                  }}
+                >
                   Experiments Found ({searchResults.length})
                 </div>
-                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                <div className="max-h-72 overflow-y-auto divide-y" style={{ borderColor: 'var(--aurora-border)' }}>
                   {searchResults.map((exp) => (
                     <button
                       key={exp.id}
@@ -117,14 +164,24 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
                         setSearchOpen(false);
                         handleSearch('');
                       }}
-                      className="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-slate-50 transition-colors cursor-pointer group"
+                      className="w-full flex items-start gap-3 px-4 py-3 text-left transition-colors cursor-pointer hover:opacity-90"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                        <p className="text-sm font-semibold truncate" style={{ color: 'var(--aurora-text)' }}>
                           {exp.title}
                         </p>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          <span className={exp.subject === 'Physics' ? 'text-blue-600 font-medium' : 'text-violet-600 font-medium'}>
+                        <p className="text-xs mt-0.5" style={{ color: 'var(--aurora-text-muted)' }}>
+                          <span
+                            style={{
+                              color:
+                                exp.subject === 'Physics'
+                                  ? 'var(--accent-physics)'
+                                  : exp.subject === 'Chemistry'
+                                  ? 'var(--accent-chemistry)'
+                                  : 'var(--accent-biology)',
+                              fontWeight: 600,
+                            }}
+                          >
                             {exp.subject}
                           </span>{' '}
                           · {exp.difficulty} · {exp.estimatedTime}
@@ -138,15 +195,40 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
           </AnimatePresence>
         </div>
 
+        {/* Theme Switcher (Observatory <-> Daylight) */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="w-11 h-11 rounded-xl flex items-center justify-center border transition-colors cursor-pointer"
+          style={{
+            backgroundColor: 'var(--aurora-pill-bg)',
+            borderColor: 'var(--aurora-border)',
+            color: 'var(--accent-physics)',
+          }}
+          title={isDaylight ? 'Switch to Observatory Dark theme' : 'Switch to Daylight Classroom theme'}
+          aria-label="Toggle color theme"
+        >
+          {isDaylight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+        </button>
+
         {/* Notifications */}
         <div className="relative">
           <button
             onClick={() => setNotificationOpen(!notificationOpen)}
-            className="relative w-10 h-10 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
+            className="relative w-11 h-11 rounded-xl flex items-center justify-center border transition-colors cursor-pointer"
+            style={{
+              backgroundColor: 'var(--aurora-pill-bg)',
+              borderColor: 'var(--aurora-border)',
+              color: 'var(--aurora-text-muted)',
+            }}
             title="Notifications"
+            aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-blue-600" />
+            <span
+              className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full"
+              style={{ backgroundColor: 'var(--accent-chemistry)' }}
+            />
           </button>
 
           <AnimatePresence>
@@ -155,16 +237,31 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 6 }}
-                className="absolute right-0 top-12 w-72 rounded-xl p-3.5 z-50 border border-slate-200 bg-white shadow-xl"
+                className="aurora-card absolute right-0 top-13 w-72 rounded-xl p-3.5 z-50"
               >
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                  <span className="text-xs font-bold text-slate-800">Notifications</span>
-                  <span className="text-[11px] text-blue-600 font-semibold">1 new</span>
+                <div
+                  className="flex items-center justify-between pb-2 mb-2 border-b"
+                  style={{ borderColor: 'var(--aurora-border)' }}
+                >
+                  <span className="text-xs font-bold" style={{ color: 'var(--aurora-text)' }}>
+                    Notifications
+                  </span>
+                  <span className="text-[11px] font-semibold" style={{ color: 'var(--accent-chemistry)' }}>
+                    1 new
+                  </span>
                 </div>
-                <div className="text-xs text-slate-600 p-2.5 rounded-lg bg-blue-50/70 border border-blue-100">
-                  <p className="font-semibold text-blue-900">Virtual Science Lab Ready</p>
-                  <p className="text-slate-600 text-[11px] mt-0.5">
-                    Explore all 8 interactive Physics & Chemistry virtual experiments!
+                <div
+                  className="text-xs p-2.5 rounded-lg border"
+                  style={{
+                    backgroundColor: 'var(--aurora-pill-bg)',
+                    borderColor: 'var(--aurora-border)',
+                    color: 'var(--aurora-text)',
+                  }}
+                >
+                  <p className="font-semibold">Aurora Lab Ready</p>
+                  <p className="text-[11px] mt-0.5" style={{ color: 'var(--aurora-text-muted)' }}>
+                    Explore {counts.totalListed} listed simulations ({counts.physics} Physics, {counts.chemistry}{' '}
+                    Chemistry).
                   </p>
                 </div>
               </motion.div>
@@ -173,14 +270,27 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
         </div>
 
         {/* Profile Avatar */}
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center overflow-hidden shrink-0 cursor-pointer shadow-xs bg-slate-100 border border-slate-200 hover:border-slate-300 transition-all"
-          title="Student Profile"
+        <button
+          type="button"
+          onClick={() => navigate('/settings')}
+          className="w-11 h-11 rounded-xl flex items-center justify-center overflow-hidden shrink-0 cursor-pointer border transition-all"
+          style={{
+            backgroundColor: 'var(--aurora-pill-bg)',
+            borderColor: 'var(--aurora-border)',
+          }}
+          title={`${profile.displayName} — Open Settings`}
+          aria-label="Open Settings"
         >
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white">
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center"
+            style={{
+              background: 'linear-gradient(135deg, var(--accent-physics), var(--accent-chemistry))',
+              color: '#070B14',
+            }}
+          >
             <User className="w-4 h-4" />
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );

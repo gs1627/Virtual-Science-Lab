@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -13,18 +14,38 @@ import {
   Sparkles,
   Compass,
   Filter,
+  Dna,
 } from 'lucide-react';
 import { experimentsData, allExperimentsData } from '../data/experiments';
+import { useReducedMotion } from '../core3d/hooks/useReducedMotion';
+import { useQuality } from '../core3d/hooks/useQuality';
+import { getMotionTransition } from '../core3d/motion';
 
-// Import all 8 interactive experiment modules
-import ReflectionOfLightExperiment from '../components/experiments/reflection/ReflectionOfLightExperiment';
-import OhmsLawExperiment from '../components/experiments/physics/OhmsLawExperiment';
-import SimplePendulumExperiment from '../components/experiments/physics/SimplePendulumExperiment';
-import RefractionExperiment from '../components/experiments/physics/RefractionExperiment';
-import AcidsBasesExperiment from '../components/experiments/chemistry/AcidsBasesExperiment';
-import ReactionRateExperiment from '../components/experiments/chemistry/ReactionRateExperiment';
-import SeparationExperiment from '../components/experiments/chemistry/SeparationExperiment';
-import PhysicalChemicalChangesExperiment from '../components/experiments/chemistry/PhysicalChemicalChangesExperiment';
+// Per-experiment lazy splits so only the opened experiment loads (and 3D chunks only load for 3D labs)
+const ReflectionOfLightExperiment = lazy(() =>
+  import('../components/experiments/reflection/ReflectionOfLightExperiment')
+);
+const OhmsLawExperiment = lazy(() =>
+  import('../components/experiments/physics/OhmsLawExperiment')
+);
+const SimplePendulumExperiment = lazy(() =>
+  import('../components/experiments/physics/SimplePendulumExperiment')
+);
+const RefractionExperiment = lazy(() =>
+  import('../components/experiments/physics/RefractionExperiment')
+);
+const AcidsBasesExperiment = lazy(() =>
+  import('../components/experiments/chemistry/AcidsBasesExperiment')
+);
+const ReactionRateExperiment = lazy(() =>
+  import('../components/experiments/chemistry/ReactionRateExperiment')
+);
+const SeparationExperiment = lazy(() =>
+  import('../components/experiments/chemistry/SeparationExperiment')
+);
+const PhysicalChemicalChangesExperiment = lazy(() =>
+  import('../components/experiments/chemistry/PhysicalChemicalChangesExperiment')
+);
 
 const iconMap = {
   Sun,
@@ -36,31 +57,45 @@ const iconMap = {
   Filter,
   Sparkles,
   Atom,
+  Dna,
 };
 
-const difficultyConfig = {
-  Beginner: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  Intermediate: 'bg-amber-50 text-amber-700 border-amber-200',
-  Advanced: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-};
+function ExperimentLoader() {
+  return (
+    <div className="aurora-card rounded-2xl p-12 flex flex-col items-center justify-center gap-3 min-h-[320px]">
+      <div
+        className="w-9 h-9 rounded-full border-2 animate-spin"
+        style={{ borderColor: 'var(--aurora-border)', borderTopColor: 'var(--accent-physics)' }}
+      />
+      <p className="text-xs font-semibold" style={{ color: 'var(--aurora-text-muted)' }}>
+        Loading laboratory workbench…
+      </p>
+    </div>
+  );
+}
 
 export default function ExperimentPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const reducedMotion = useReducedMotion();
+  const { isLowPower } = useQuality();
 
   const experiment = (allExperimentsData || experimentsData).find((e) => e.id === id);
 
   if (!experiment) {
     return (
-      <div className="text-center py-20 bg-white rounded-2xl border border-slate-200 p-8">
-        <Beaker className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-slate-900 mb-2">Experiment Not Found</h2>
-        <p className="text-slate-500 text-sm mb-6">
+      <div className="aurora-card text-center py-20 rounded-2xl p-8">
+        <Beaker className="w-16 h-16 mx-auto mb-4" style={{ color: 'var(--aurora-text-muted)' }} />
+        <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--aurora-text)' }}>
+          Experiment Not Found
+        </h2>
+        <p className="text-sm mb-6" style={{ color: 'var(--aurora-text-muted)' }}>
           This experiment doesn&apos;t exist or the URL is invalid.
         </p>
         <button
           onClick={() => navigate('/')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+          style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}
         >
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </button>
@@ -68,11 +103,14 @@ export default function ExperimentPage() {
     );
   }
 
-  const isPhysics = experiment.subject === 'Physics';
+  const accent =
+    experiment.subject === 'Physics'
+      ? 'var(--accent-physics)'
+      : experiment.subject === 'Chemistry'
+      ? 'var(--accent-chemistry)'
+      : 'var(--accent-biology)';
   const Icon = iconMap[experiment.icon] || Atom;
-  const diffClass = difficultyConfig[experiment.difficulty] || difficultyConfig.Beginner;
 
-  // Render the appropriate simulation based on ID
   const renderExperimentComponent = () => {
     switch (experiment.id) {
       case 'reflection-of-light':
@@ -98,40 +136,51 @@ export default function ExperimentPage() {
 
   return (
     <div className="space-y-4 pb-8 w-full">
-      {/* Back button & Breadcrumbs */}
-      <div className="flex items-center justify-between">
+      {/* Back button & Status */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer group"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer group min-h-[40px]"
+          style={{ color: 'var(--aurora-text-muted)' }}
         >
-          <div className="p-1.5 rounded-lg bg-white border border-slate-200 group-hover:bg-slate-50 transition-colors shadow-2xs">
+          <div
+            className="p-2 rounded-lg border transition-colors"
+            style={{
+              backgroundColor: 'var(--aurora-pill-bg)',
+              borderColor: 'var(--aurora-border)',
+              color: 'var(--aurora-text)',
+            }}
+          >
             <ArrowLeft className="w-4 h-4" />
           </div>
           <span>Back to Laboratory</span>
         </button>
 
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+        <span
+          className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border"
+          style={{
+            backgroundColor: 'var(--aurora-pill-bg)',
+            borderColor: 'var(--aurora-border)',
+            color: 'var(--sem-success)',
+          }}
+        >
+          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--sem-success)' }} />
           Simulation Active &amp; Ready
         </span>
       </div>
 
-      {/* Hero banner (Compact & Spacious) */}
+      {/* Hero banner */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: reducedMotion || isLowPower ? 0 : 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={`relative rounded-2xl overflow-hidden p-4 sm:p-5 border shadow-xs ${
-          isPhysics
-            ? 'bg-gradient-to-r from-blue-50/80 via-white to-blue-50/30 border-blue-200'
-            : 'bg-gradient-to-r from-purple-50/80 via-white to-purple-50/30 border-purple-200'
-        }`}
+        transition={getMotionTransition('quick', { reducedMotion, isLowPower })}
+        className="aurora-glass relative rounded-2xl overflow-hidden p-4 sm:p-5"
       >
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div
-              className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${
-                isPhysics ? 'bg-blue-600 text-white' : 'bg-purple-600 text-white'
-              }`}
+              className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
+              style={{ backgroundColor: accent, color: '#070B14' }}
             >
               <Icon className="w-6 h-6" />
             </div>
@@ -139,49 +188,81 @@ export default function ExperimentPage() {
             <div>
               <div className="flex items-center gap-2 mb-1 flex-wrap">
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                    isPhysics
-                      ? 'bg-blue-100/70 text-blue-800 border-blue-200'
-                      : 'bg-purple-100/70 text-purple-800 border-purple-200'
-                  }`}
+                  className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
+                  style={{
+                    backgroundColor: 'var(--aurora-pill-bg)',
+                    borderColor: 'var(--aurora-border)',
+                    color: accent,
+                  }}
                 >
                   {experiment.subject}
                 </span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${diffClass}`}>
+                <span
+                  className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
+                  style={{
+                    backgroundColor: 'var(--aurora-pill-bg)',
+                    borderColor: 'var(--aurora-border)',
+                    color: 'var(--aurora-text-muted)',
+                  }}
+                >
                   {experiment.difficulty}
                 </span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">
+                <span
+                  className="text-[10px] font-semibold px-2 py-0.5 rounded-full border"
+                  style={{
+                    backgroundColor: 'var(--aurora-pill-bg)',
+                    borderColor: 'var(--aurora-border)',
+                    color: 'var(--aurora-text)',
+                  }}
+                >
                   Interactive Module
                 </span>
               </div>
 
-              <h1 className="text-lg sm:text-xl md:text-2xl font-extrabold text-slate-900 leading-tight">
+              <h1
+                className="text-lg sm:text-xl md:text-2xl font-extrabold leading-tight"
+                style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}
+              >
                 {experiment.title}
               </h1>
-              <p className="text-slate-600 text-xs sm:text-sm max-w-3xl leading-relaxed mt-0.5">
+              <p className="text-xs sm:text-sm max-w-3xl leading-relaxed mt-0.5" style={{ color: 'var(--aurora-text-muted)' }}>
                 {experiment.description}
               </p>
             </div>
           </div>
 
-          {/* Quick Info Badges inline */}
           <div className="hidden lg:flex items-center gap-3 shrink-0">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700 shadow-2xs">
-              <Clock className="w-3.5 h-3.5 text-blue-600" />
+            <div
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--aurora-text)',
+              }}
+            >
+              <Clock className="w-3.5 h-3.5" style={{ color: accent }} />
               <span>{experiment.estimatedTime}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700 shadow-2xs">
-              <BarChart3 className="w-3.5 h-3.5 text-amber-500" />
+            <div
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--aurora-text)',
+              }}
+            >
+              <BarChart3 className="w-3.5 h-3.5" style={{ color: 'var(--accent-physics)' }} />
               <span>{experiment.difficulty}</span>
             </div>
           </div>
         </div>
       </motion.div>
 
-      {/* EXPERIMENT SIMULATION WORKSPACE */}
+      {/* EXPERIMENT SIMULATION WORKSPACE (legacy light scope until migrated) */}
       <section className="space-y-2 pt-0.5">
-        {/* Dynamic Interactive Component for this Experiment */}
-        {renderExperimentComponent()}
+        <Suspense fallback={<ExperimentLoader />}>
+          <div className="legacy-surface">{renderExperimentComponent()}</div>
+        </Suspense>
       </section>
     </div>
   );

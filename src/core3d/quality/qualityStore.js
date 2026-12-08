@@ -21,7 +21,7 @@ export const useQualityStore = create(
       classic2DMode: false,
 
       // Theme & Accessibility
-      themePreference: 'system', // 'system' | 'observatory' | 'daylight'
+      themePreference: 'observatory', // 'observatory' | 'daylight' | 'system'
       resolvedSystemTheme: getSystemTheme(),
       reducedMotionPreference: 'system', // 'system' | 'on' | 'off'
       highContrast: false,
@@ -94,7 +94,7 @@ export const useQualityStore = create(
           graphicsMode: 'auto',
           autoResolvedTier: fresh.tier,
           classic2DMode: false,
-          themePreference: 'system',
+          themePreference: 'observatory',
           reducedMotionPreference: 'system',
           highContrast: false,
           soundEnabled: true,

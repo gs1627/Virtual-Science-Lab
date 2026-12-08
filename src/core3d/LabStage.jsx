@@ -2,8 +2,8 @@ import { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Environment, Lightformer, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
-import { useQuality } from '../hooks/useQuality';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useQuality } from './hooks/useQuality';
+import { useReducedMotion } from './hooks/useReducedMotion';
 import { useQualityStore } from './quality/qualityStore';
 
 const SUBJECT_ACCENTS = {

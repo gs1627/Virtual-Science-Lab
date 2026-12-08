@@ -21,3 +21,12 @@ Decisions made when resolving ambiguities toward lighter, more offline-friendly,
    - Vite 8 (Rolldown) requires `manualChunks` to be a function and defaults `includeDependenciesRecursively: true`, which pulled `three` into `drei`. Using `rollupOptions.output.codeSplitting` with `includeDependenciesRecursively: false` and explicit `priority` cleanly isolates `three`, `r3f`, `drei`, `recharts`, and `motion` into dedicated chunks and keeps `three` / `react-reconciler` out of the initial `index` shell.
 6. **Zero-visual-change guard in Phase 1A:**
    - `ThemeProvider` resolves `prefers-color-scheme` on first run and updates `data-theme`, `data-contrast`, `data-reduced-motion`, and `data-quality` on `<html>`, while `src/index.css` preserves `#F8FAFC` / `#172033` defaults until Phase 1B migrates the shell components to Aurora tokens.
+
+---
+
+## Phase 1B
+7. **Legacy Surface Scope (`.legacy-surface`) for Unmigrated Experiments:**
+   - `ExperimentPage.jsx` wraps experiment content inside `.legacy-surface` (`#F8FAFC` background / `#172033` text) until each experiment's UI is migrated to Aurora tokens.
+   - Wrapped experiments in Phase 1B: `reflection-of-light`, `ohms-law`, `simple-pendulum`, `refraction-of-light`, `acids-and-bases`, `reaction-rate`, `separation-of-mixtures`, `physical-chemical-changes`.
+8. **Zero-`three` Dashboard Fallback:**
+   - `HeroSection.jsx` lazy-imports `Hero3DCluster.jsx` only after `requestIdleCallback` and only when `!isLowPower && !classic2DMode && webgl2 && !saveData && !slowConnection && inView && tabVisible`; otherwise renders an inline SVG/CSS poster so Low-Power and slow connections never download `three`, `r3f`, or `drei` on `/`.
