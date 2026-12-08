@@ -212,3 +212,15 @@
 ### 6. Final Release Verification & Deploy Docs (Completed)
 - Added **Deploy Options** section in `README.md` covering Netlify, Cloudflare Pages, Vercel, GitHub Pages, and school LAN/USB deployment.
 - Executed `npm run verify`: `oxlint` (`0 warnings, 0 errors` on `135` files), `modelSanity.mjs` (all 5 subject test suites passed), `vite build` (`16.43s`, shell `94.17 kB` gzip / `90.99 KiB` gzip), and `check:release` (`92` precached assets, `2.69 MB`, zero external URLs/CDN domains).
+
+---
+
+## Quality Upgrade Pass (Part B)
+
+### Group 1: Shared Core Helpers + Cell Explorer Cutaway Overhaul (Completed)
+- **Shared Core Primitives (`src/core3d/`):** Added `LabRoom.jsx` (wrapping `LabStage`), `Annotation.jsx` (3D callout pin + badge), and `ConceptLens.jsx` (shared micro/conceptual lens panel).
+- **Cell Explorer Overhaul (`src/features/biology/cell-explorer/` & `biologyConfigs.js`):**
+  - Procedural sliced cross-section cutaway geometry (`ExtrudeGeometry` rounded-rectangle cellulose cell wall + inner membrane for Plant; harmonic noise-displaced sliced hemisphere for Animal) cleanly disposed on unmount.
+  - Detailed organelles color-coded by function: double-envelope Nucleus with pores/chromatin/nucleolus, cutaway Mitochondria with folded cristae, Chloroplasts with stacked thylakoid grana, Rough ER + instanced streaming ribosomes, Smooth ER tubules, Golgi cisternae + vesicles, animal Lysosomes + paired Centrioles, Cytoskeleton filaments, and Central Vacuole turgor response.
+  - Added hover tooltip, click-to-fly + 6.5s function animation sparks, guided **Protein's Journey** tour (`Nucleus → Rough ER → Golgi → Membrane`), Explode slider with 3D leader lines, layer visibility toggles, `10 µm` scale bar + µm size readouts, and side-by-side **Plant vs Animal Compare** view + comparison table.
+  - Verified cleanly via `npm run verify`: `cell-explorer` chunk `40.82 kB` (**`11.75 kB` gzip**), `oxlint` 0 errors/warnings across 138 files, all organelle sanity assertions passed.

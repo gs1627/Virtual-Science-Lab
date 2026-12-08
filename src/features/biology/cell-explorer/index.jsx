@@ -1,7 +1,25 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
-import { Dna, RotateCcw, BookMarked, Award, BookOpen, Eye, HelpCircle, Camera } from 'lucide-react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import {
+  Dna,
+  RotateCcw,
+  BookMarked,
+  Award,
+  BookOpen,
+  Eye,
+  HelpCircle,
+  Camera,
+  Play,
+  Layers,
+  Columns,
+  Sparkles,
+} from 'lucide-react';
 import Scene3D from './Scene3D';
-import { getOrganellesForCellType } from './model';
+import {
+  FUNCTION_CATEGORIES,
+  PROTEIN_JOURNEY_STEPS,
+  CELL_COMPARISON_ROWS,
+  getOrganellesForCellType,
+} from './model';
 import { cellExplorerConfig } from '../../../learning/configs/biologyConfigs';
 import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
@@ -10,33 +28,39 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ConceptLens from '../../../core3d/ConceptLens';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
 
 const CELL_PRESET_KEYS = { 1: 'overview', 2: 'top', 3: 'side' };
 
 const CELL_BEATS = [
-  { at: 0, duration: 850, action: 'overview', caption: 'Cut-away eukaryotic cell ready on the Biology stage.' },
-  { at: 850, duration: 850, action: 'org:nucleus', caption: 'Starting at the Nucleus — the cell’s DNA command center.' },
-  { at: 1700, duration: 800, action: 'overview', caption: 'Click any organelle or drag the Explode slider to inspect!' },
+  { at: 0, duration: 850, action: 'overview', caption: 'Cut-away eukaryotic cell showing internal membranes and organelles.' },
+  { at: 850, duration: 850, action: 'org:nucleus', caption: 'Starting at the double-walled Nucleus — DNA blueprint center.' },
+  { at: 1700, duration: 800, action: 'overview', caption: 'Click any organelle, animate its function, or run Protein’s Journey!' },
 ];
 
-const QUIZ_TARGETS = ['nucleus', 'mitochondria', 'chloroplast', 'golgi'];
+const QUIZ_TARGETS = ['nucleus', 'mitochondria', 'chloroplast', 'golgi', 'lysosome'];
 
 export default function CellExplorerExperiment() {
   const { canRender3D } = useQuality();
   const [cellType, setCellType] = useState('plant');
+  const [compareMode, setCompareMode] = useState(false);
   const [explode, setExplode] = useState(0);
   const [showLabels, setShowLabels] = useState(true);
+  const [layers, setLayers] = useState({
+    wall: true,
+    membrane: true,
+    cytoplasm: true,
+    cytoskeleton: true,
+  });
+
   const [selectedOrg, setSelectedOrg] = useState(null);
+  const [hoveredOrg, setHoveredOrg] = useState(null);
+  const [activeAnimId, setActiveAnimId] = useState(null);
+  const [proteinJourneyStep, setProteinJourneyStep] = useState(null);
   const [activePreset, setActivePreset] = useState('overview');
   const [presetTrigger, setPresetTrigger] = useState(0);
-
-  const selectCellPreset = useCallback((p) => {
-    setActivePreset(p);
-    setPresetTrigger((n) => n + 1);
-  }, []);
-  useCameraPresetKeys(CELL_PRESET_KEYS, selectCellPreset);
 
   const [quizActive, setQuizActive] = useState(false);
   const [quizIdx, setQuizIdx] = useState(0);
@@ -46,15 +70,34 @@ export default function CellExplorerExperiment() {
   const [activeTermKey, setActiveTermKey] = useState(null);
   const [isNotebookOpen, setIsNotebookOpen] = useState(false);
   const [isCompletionOpen, setIsCompletionOpen] = useState(false);
+
+  const animTimerRef = useRef(null);
+  const journeyTimersRef = useRef([]);
+
   const [records, setRecords] = useState([
     {
       id: 1,
       time: 'Initial',
-      title: 'Cell Explorer Initialized',
-      detail: 'Plant cell model active with cell wall, chloroplasts, central vacuole, and shared organelles.',
-      resultValue: 'Plant Cell (7 Organelles)',
+      title: 'Cutaway Cell Explorer Ready',
+      detail: 'Plant cutaway cell active (Cell Wall, Chloroplasts, Central Vacuole, Nucleus, ER, Golgi, Mitochondria).',
+      resultValue: 'Plant Cell (8 structures)',
     },
   ]);
+
+  const selectCellPreset = useCallback((p) => {
+    setCompareMode(false);
+    setActivePreset(p);
+    setPresetTrigger((n) => n + 1);
+  }, []);
+  useCameraPresetKeys(CELL_PRESET_KEYS, selectCellPreset);
+
+  useEffect(() => {
+    const timers = journeyTimersRef.current;
+    return () => {
+      if (animTimerRef.current) clearTimeout(animTimerRef.current);
+      timers.forEach((t) => clearTimeout(t));
+    };
+  }, []);
 
   const organelles = useMemo(() => getOrganellesForCellType(cellType), [cellType]);
 
@@ -71,58 +114,93 @@ export default function CellExplorerExperiment() {
     ]);
   }, []);
 
+  const triggerOrganelleAnimation = useCallback((org) => {
+    if (!org) return;
+    if (animTimerRef.current) clearTimeout(animTimerRef.current);
+    setActiveAnimId(org.id);
+    setCaption(org.animationCaption || org.functionSentence);
+    animTimerRef.current = setTimeout(() => setActiveAnimId(null), 6500);
+  }, []);
+
   const handleSelectOrg = useCallback(
     (org) => {
       setSelectedOrg(org);
-      setActivePreset(`org:${org.id}`);
-      setPresetTrigger((t) => t + 1);
+      if (!compareMode) {
+        setActivePreset(`org:${org.id}`);
+        setPresetTrigger((n) => n + 1);
+      }
 
       if (quizActive) {
         const expectedId = QUIZ_TARGETS[quizIdx];
         if (org.id === expectedId) {
-          const nextHits = quizHits + 1;
-          setQuizHits(nextHits);
-          setCaption(`Correct! Found ${org.name}!`);
-          addRecord(`Quiz Match: ${org.name}`, org.functionSentence, 'Correct ✓');
-          if (quizIdx + 1 >= QUIZ_TARGETS.length) {
-            setQuizActive(false);
-            setTimeout(() => setIsCompletionOpen(true), 600);
-          } else {
+          setQuizHits((h) => h + 1);
+          setCaption(`Correct! Found ${org.name} (${org.sizeMicrons}).`);
+          addRecord('Quiz Correct', `Identified ${org.name}`, `${quizIdx + 1}/${QUIZ_TARGETS.length}`);
+          if (quizIdx + 1 < QUIZ_TARGETS.length) {
             setQuizIdx((i) => i + 1);
+          } else {
+            setQuizActive(false);
+            setCaption('Organelle Mastery Quiz complete! View Report for score.');
           }
         } else {
-          setCaption(`That is ${org.name}. Keep looking for the target organelle!`);
+          setCaption(`That is ${org.name}. Keep searching for ${QUIZ_TARGETS[quizIdx]}!`);
         }
         return;
       }
 
-      setCaption(`${org.name}: ${org.functionSentence}`);
-      addRecord(`Inspected ${org.name}`, org.functionSentence, cellType.toUpperCase());
+      triggerOrganelleAnimation(org);
+      addRecord(`Inspected ${org.name}`, org.functionSentence, org.sizeMicrons);
     },
-    [quizActive, quizIdx, quizHits, cellType, addRecord]
+    [quizActive, quizIdx, compareMode, addRecord, triggerOrganelleAnimation]
   );
 
-  useEffect(() => {
-    const onKey = (e) => {
-      if (['INPUT', 'TEXTAREA'].includes(e.target?.tagName)) return;
-      if (e.key === '1') {
-        setActivePreset('overview');
-        setPresetTrigger((t) => t + 1);
-      } else if (e.key === '2') {
-        setActivePreset('top');
-        setPresetTrigger((t) => t + 1);
-      } else if (e.key === '3') {
-        setActivePreset('side');
-        setPresetTrigger((t) => t + 1);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  const handleStartProteinJourney = () => {
+    journeyTimersRef.current.forEach((t) => clearTimeout(t));
+    journeyTimersRef.current = [];
+    setCompareMode(false);
+    setActiveAnimId(null);
 
-  const currentQuizTarget = QUIZ_TARGETS[quizIdx];
-  const quizTargetName =
-    organelles.find((o) => o.id === currentQuizTarget)?.name || 'Nucleus & Nucleolus';
+    PROTEIN_JOURNEY_STEPS.forEach((step, idx) => {
+      const t = setTimeout(() => {
+        setProteinJourneyStep(step.step);
+        setActivePreset(step.preset);
+        setPresetTrigger((n) => n + 1);
+        setCaption(step.caption);
+        if (step.orgId) {
+          const found = organelles.find((o) => o.id === step.orgId);
+          if (found) setSelectedOrg(found);
+        }
+      }, idx * 2000);
+      journeyTimersRef.current.push(t);
+    });
+
+    const endTimer = setTimeout(() => {
+      setProteinJourneyStep(null);
+      addRecord(
+        'Completed Protein Journey Tour',
+        'Traced Nucleus (mRNA) → Rough ER (Ribosome folding) → Golgi (vesicle sorting) → Plasma Membrane.',
+        '4-Stage Secretion'
+      );
+    }, PROTEIN_JOURNEY_STEPS.length * 2000 + 400);
+    journeyTimersRef.current.push(endTimer);
+  };
+
+  const handleReset = () => {
+    journeyTimersRef.current.forEach((t) => clearTimeout(t));
+    if (animTimerRef.current) clearTimeout(animTimerRef.current);
+    setExplode(0);
+    setCompareMode(false);
+    setSelectedOrg(null);
+    setActiveAnimId(null);
+    setProteinJourneyStep(null);
+    setLayers({ wall: true, membrane: true, cytoplasm: true, cytoskeleton: true });
+    setActivePreset('overview');
+    setPresetTrigger((n) => n + 1);
+    setQuizActive(false);
+    setQuizIdx(0);
+    setQuizHits(0);
+    setCaption('');
+  };
 
   return (
     <div className="w-full flex flex-col space-y-4">
@@ -131,49 +209,75 @@ export default function CellExplorerExperiment() {
         onClose={() => setActiveTermKey(null)}
         terms={cellExplorerConfig.terms}
         applications={cellExplorerConfig.applications}
-        title="Cell Organelles Glossary"
-        categoryLabel="Cell Biology"
+        title="Cellular Organelles Glossary"
+        categoryLabel="Virtual Science Lab • Cell Biology"
       />
-
       <LabNotebookModal
         isOpen={isNotebookOpen}
         onClose={() => setIsNotebookOpen(false)}
         experimentId="cell-explorer"
-        experimentTitle="Plant & Animal Cell Explorer"
+        experimentTitle="Cutaway Cell Explorer 3D"
         records={records}
         onClearRecords={() => setRecords([])}
         currentState={{
-          'Cell Type': cellType === 'plant' ? 'Plant Cell' : 'Animal Cell',
-          'Visible Organelles': organelles.length,
-          'Selected Organelle': selectedOrg?.name || 'None',
+          'Cell Type': compareMode ? 'Plant vs Animal Compare' : cellType === 'plant' ? 'Plant Cell' : 'Animal Cell',
+          'Selected Organelle': selectedOrg ? `${selectedOrg.name} (${selectedOrg.sizeMicrons})` : 'None',
           'Explode View': `${Math.round(explode * 100)}%`,
         }}
-        comparisonSchema={cellExplorerConfig.comparisonSchema}
       />
-
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
         reportBuilder={cellExplorerConfig.reportBuilder}
-        reportState={{
-          quizScore: { correct: Math.max(1, quizHits), total: QUIZ_TARGETS.length },
-          measurementsCount: records.length,
-        }}
+        reportState={{ quizHits, quizTotal: QUIZ_TARGETS.length, measurementsCount: records.length }}
+        onRetry={handleReset}
       />
 
-      {/* Toolbar */}
+      {/* Top Toolbar */}
       <div className="aurora-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-biology)', color: '#070B14' }}>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent-biology)', color: '#070B14' }}>
             <Dna className="w-5 h-5" />
           </div>
-          <div>
-            <h2 className="text-base font-bold" style={{ color: 'var(--aurora-text)' }}>
-              Plant &amp; Animal Cell Explorer 3D
-            </h2>
-            <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-              What to observe: plant-exclusive <strong style={{ color: 'var(--accent-biology-chloroplast)' }}>cell wall, chloroplasts &amp; central vacuole</strong>
-            </p>
+
+          <div className="flex items-center gap-1 p-1 rounded-xl border" style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}>
+            {['plant', 'animal'].map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => {
+                  setCompareMode(false);
+                  setCellType(type);
+                  setSelectedOrg(null);
+                  setActiveAnimId(null);
+                  setActivePreset('overview');
+                  setPresetTrigger((n) => n + 1);
+                  if (type === 'animal' && QUIZ_TARGETS[quizIdx] === 'chloroplast') setQuizIdx(0);
+                }}
+                className="px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-bold capitalize cursor-pointer"
+                style={{
+                  backgroundColor: !compareMode && cellType === type ? 'var(--accent-biology)' : 'transparent',
+                  color: !compareMode && cellType === type ? '#070B14' : 'var(--aurora-text)',
+                }}
+              >
+                {type} Cell
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setCompareMode((c) => !c);
+                setPresetTrigger((n) => n + 1);
+              }}
+              className="flex items-center gap-1 px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor: compareMode ? 'var(--accent-biology-chloroplast)' : 'transparent',
+                color: compareMode ? '#070B14' : 'var(--aurora-text)',
+              }}
+            >
+              <Columns className="w-3.5 h-3.5" />
+              <span>Compare Side-by-Side</span>
+            </button>
           </div>
         </div>
 
@@ -181,20 +285,34 @@ export default function CellExplorerExperiment() {
           <LessonBeatsPlayer
             experimentId="cell-explorer"
             beats={CELL_BEATS}
-            onBeatAction={(a) => {
-              setActivePreset(a);
-              setPresetTrigger((t) => t + 1);
+            onBeatAction={(act) => {
+              setCompareMode(false);
+              setActivePreset(act);
+              setPresetTrigger((n) => n + 1);
             }}
           />
+
+          <button
+            type="button"
+            onClick={handleStartProteinJourney}
+            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold text-slate-950 cursor-pointer"
+            style={{ backgroundColor: 'var(--accent-chemistry)' }}
+          >
+            <Play className="w-3.5 h-3.5" />
+            <span>Protein&apos;s Journey (8s)</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
-              setCellType('plant');
+              setCompareMode(false);
+              setCellType(quizIdx === 4 ? 'animal' : 'plant');
+              setQuizActive(true);
               setQuizIdx(0);
               setQuizHits(0);
-              setQuizActive((q) => !q);
+              setCaption(`Find Organelle: Click the ${QUIZ_TARGETS[0]}!`);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
             style={{
               backgroundColor: quizActive ? 'var(--accent-biology)' : 'var(--aurora-pill-bg)',
               borderColor: 'var(--accent-biology)',
@@ -202,248 +320,303 @@ export default function CellExplorerExperiment() {
             }}
           >
             <HelpCircle className="w-3.5 h-3.5" />
-            <span>{quizActive ? 'Exit Quiz' : 'Find-Organelle Quiz'}</span>
+            <span>{quizActive ? `Find: ${QUIZ_TARGETS[quizIdx]}` : 'Quiz Mode'}</span>
           </button>
+
           <button
             type="button"
             onClick={() => setIsNotebookOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
             style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
           >
             <BookMarked className="w-3.5 h-3.5" />
             <span>Notebook ({records.length})</span>
           </button>
+
           <button
             type="button"
             onClick={() => setIsCompletionOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
             style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--sem-success)' }}
           >
             <Award className="w-3.5 h-3.5" />
             <span>Report</span>
           </button>
+
           <button
             type="button"
-            onClick={() => setActiveTermKey('nucleus')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--accent-biology)' }}
+            onClick={handleReset}
+            aria-label="Reset cell view"
+            className="flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-semibold cursor-pointer"
+            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
           >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Glossary</span>
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset</span>
           </button>
         </div>
       </div>
 
       {/* Main Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-8 aurora-card rounded-2xl overflow-hidden flex flex-col">
-          <div className="px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2" style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}>
-            <div className="flex items-center gap-1.5">
-              {['plant', 'animal'].map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  disabled={quizActive && t === 'animal'}
-                  onClick={() => {
-                    setCellType(t);
-                    setSelectedOrg(null);
-                    setCaption(`Switched to ${t === 'plant' ? 'Plant Cell (has Wall & Chloroplasts)' : 'Animal Cell (no Cell Wall)'}`);
-                  }}
-                  className="px-3 py-1 rounded-lg border text-xs font-bold cursor-pointer disabled:opacity-40"
-                  style={{
-                    backgroundColor: cellType === t ? (t === 'plant' ? 'var(--accent-biology-chloroplast)' : 'var(--accent-biology)') : 'var(--aurora-bg)',
-                    borderColor: 'var(--aurora-border)',
-                    color: cellType === t ? '#070B14' : 'var(--aurora-text)',
-                  }}
-                >
-                  {t === 'plant' ? 'Plant Cell' : 'Animal Cell'}
-                </button>
-              ))}
-            </div>
+        <div className="lg:col-span-8 space-y-4">
+          <div className="aurora-card rounded-2xl overflow-hidden flex flex-col">
+            <div className="px-4 py-2.5 border-b flex items-center justify-between gap-2 flex-wrap" style={{ borderColor: 'var(--aurora-border)' }}>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <Camera className="w-3.5 h-3.5" style={{ color: 'var(--accent-biology)' }} />
+                {[
+                  { id: 'overview', label: '1. Cutaway' },
+                  { id: 'top', label: '2. Top-Down' },
+                  { id: 'side', label: '3. Profile' },
+                ].map((cam) => (
+                  <button
+                    key={cam.id}
+                    type="button"
+                    onClick={() => selectCellPreset(cam.id)}
+                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer"
+                    style={{
+                      backgroundColor: !compareMode && activePreset === cam.id ? 'var(--accent-biology)' : 'var(--aurora-pill-bg)',
+                      borderColor: 'var(--aurora-border)',
+                      color: !compareMode && activePreset === cam.id ? '#070B14' : 'var(--aurora-text)',
+                    }}
+                  >
+                    {cam.label}
+                  </button>
+                ))}
+              </div>
 
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <Camera className="w-3.5 h-3.5" style={{ color: 'var(--accent-biology)' }} />
-              {[
-                { id: 'overview', label: '1. Overview' },
-                { id: 'top', label: '2. Top' },
-                { id: 'side', label: '3. Side' },
-              ].map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => {
-                    setActivePreset(p.id);
-                    setPresetTrigger((t) => t + 1);
-                  }}
-                  className="px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer"
-                  style={{
-                    backgroundColor: activePreset === p.id ? 'var(--accent-biology)' : 'var(--aurora-bg)',
-                    borderColor: 'var(--aurora-border)',
-                    color: activePreset === p.id ? '#070B14' : 'var(--aurora-text)',
-                  }}
-                >
-                  {p.label}
-                </button>
-              ))}
               <button
                 type="button"
                 onClick={() => setShowLabels((v) => !v)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] cursor-pointer"
-                style={{ backgroundColor: 'var(--aurora-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer"
+                style={{
+                  backgroundColor: showLabels ? 'var(--accent-chemistry)' : 'var(--aurora-pill-bg)',
+                  borderColor: 'var(--aurora-border)',
+                  color: showLabels ? '#070B14' : 'var(--aurora-text)',
+                }}
               >
                 <Eye className="w-3 h-3" />
                 <span>{showLabels ? 'Labels On' : 'Labels Off'}</span>
               </button>
             </div>
-          </div>
 
-          {quizActive && (
-            <div className="px-4 py-2 border-b text-xs font-bold flex items-center justify-between" style={{ backgroundColor: 'var(--aurora-surface-hover)', borderColor: 'var(--accent-biology)', color: 'var(--aurora-text)' }}>
-              <span>
-                Quiz ({quizIdx + 1}/{QUIZ_TARGETS.length}): Click the{' '}
-                <strong style={{ color: 'var(--accent-biology)' }}>{quizTargetName}</strong> in 3D!
-              </span>
-              <span className="font-mono">Score: {quizHits}</span>
-            </div>
-          )}
-
-          <div className="relative h-[400px] w-full">
-            {canRender3D ? (
-              <Scene3D
-                cellType={cellType}
-                explode={explode}
-                selectedOrg={selectedOrg}
-                onSelectOrg={handleSelectOrg}
-                showLabels={showLabels && !quizActive}
-                activePreset={activePreset}
-                presetTrigger={presetTrigger}
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-4 gap-2" style={{ backgroundColor: 'var(--aurora-bg)' }}>
-                <p className="text-xs font-bold" style={{ color: 'var(--aurora-text)' }}>
-                  2D Classic {cellType === 'plant' ? 'Plant' : 'Animal'} Cell Diagram
-                </p>
-                <div className="flex flex-wrap gap-2 justify-center max-w-md">
-                  {organelles.map((org) => (
-                    <button
-                      key={org.id}
-                      type="button"
-                      onClick={() => handleSelectOrg(org)}
-                      className="px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-                      style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: org.color, color: org.color }}
-                    >
-                      {org.name}
-                    </button>
-                  ))}
+            <div className="relative h-[430px] w-full">
+              {canRender3D ? (
+                <Scene3D
+                  cellType={cellType}
+                  compareMode={compareMode}
+                  explode={explode}
+                  layers={layers}
+                  selectedOrg={selectedOrg}
+                  hoveredOrg={hoveredOrg}
+                  onSelectOrg={handleSelectOrg}
+                  onHoverOrg={setHoveredOrg}
+                  showLabels={showLabels}
+                  activeAnimId={activeAnimId}
+                  proteinJourneyStep={proteinJourneyStep}
+                  activePreset={activePreset}
+                  presetTrigger={presetTrigger}
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center space-y-2" style={{ backgroundColor: 'var(--aurora-bg)' }}>
+                  <p className="text-sm font-bold" style={{ color: 'var(--accent-biology)' }}>
+                    2D Cell Comparison ({cellType === 'plant' ? 'Plant Cell' : 'Animal Cell'})
+                  </p>
+                  <p className="text-xs max-w-md" style={{ color: 'var(--aurora-text-muted)' }}>
+                    Select any organelle pill on the right to review its function and size in micrometers.
+                  </p>
                 </div>
+              )}
+
+              {/* Hover Tooltip */}
+              {hoveredOrg && (
+                <div className="absolute bottom-3 left-3 z-20 aurora-glass px-3 py-1.5 rounded-xl border text-xs pointer-events-none" style={{ borderColor: hoveredOrg.color }}>
+                  <span className="font-bold" style={{ color: hoveredOrg.color }}>{hoveredOrg.name}</span>
+                  <span className="ml-2 font-mono text-[11px]" style={{ color: 'var(--aurora-text-muted)' }}>{hoveredOrg.sizeMicrons}</span>
+                </div>
+              )}
+
+              {/* Realistic Scale Bar Overlay */}
+              <div className="absolute bottom-3 right-3 z-20 aurora-glass px-3 py-1.5 rounded-xl border text-[11px] font-mono pointer-events-none flex items-center gap-2" style={{ borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}>
+                <span className="inline-block w-14 h-1 rounded-full" style={{ backgroundColor: 'var(--accent-biology-chloroplast)' }} />
+                <span>Scale: 10 µm</span>
               </div>
-            )}
-            {caption && (
-              <div className="absolute top-3 left-3 z-20 pointer-events-none">
-                <CauseEffectBanner caption={caption} />
-              </div>
-            )}
+
+              {caption && (
+                <div className="absolute top-3 left-3 z-20 pointer-events-none max-w-md">
+                  <CauseEffectBanner caption={caption} />
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="p-4 border-t flex flex-wrap items-center justify-between gap-4" style={{ borderColor: 'var(--aurora-border)' }}>
-            <div className="flex-1 min-w-[200px]">
-              <div className="flex justify-between text-xs mb-1">
-                <label htmlFor="cell-explode" className="font-bold" style={{ color: 'var(--aurora-text)' }}>
-                  Explode View Separation
-                </label>
-                <span className="font-mono font-bold" style={{ color: 'var(--accent-biology)' }}>
-                  {Math.round(explode * 100)}%
+          {/* Plant vs Animal Comparison Card */}
+          <ConceptLens
+            title={compareMode ? 'Side-by-Side Comparison: Plant vs Animal' : 'Cell Function Legend & Size Scale'}
+            badge={compareMode ? 'Compare Mode' : 'Color Legend'}
+            accent="var(--accent-biology)"
+            summary="Organelles are color-coded by role and measured in micrometers (1 µm = 0.001 mm)."
+          >
+            <div className="flex flex-wrap gap-2">
+              {FUNCTION_CATEGORIES.map((cat) => (
+                <span
+                  key={cat.id}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold"
+                  style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
+                >
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cat.color }} />
+                  <span>{cat.label}</span>
                 </span>
+              ))}
+            </div>
+
+            {compareMode && (
+              <div className="overflow-x-auto pt-2">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b" style={{ borderColor: 'var(--aurora-border)', color: 'var(--aurora-text-muted)' }}>
+                      <th className="py-1.5 pr-3">Feature</th>
+                      <th className="py-1.5 pr-3" style={{ color: 'var(--accent-biology-chloroplast)' }}>Plant Cell</th>
+                      <th className="py-1.5" style={{ color: 'var(--accent-biology)' }}>Animal Cell</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {CELL_COMPARISON_ROWS.map((row) => (
+                      <tr key={row.feature} className="border-b last:border-0" style={{ borderColor: 'var(--aurora-border)' }}>
+                        <td className="py-1.5 pr-3 font-bold" style={{ color: 'var(--aurora-text)' }}>{row.feature}</td>
+                        <td className="py-1.5 pr-3" style={{ color: 'var(--aurora-text-muted)' }}>{row.plant}</td>
+                        <td className="py-1.5" style={{ color: 'var(--aurora-text-muted)' }}>{row.animal}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </ConceptLens>
+        </div>
+
+        {/* Right Controls */}
+        <div className="lg:col-span-4 space-y-4">
+          <div className="aurora-card rounded-2xl p-4 space-y-3">
+            <div>
+              <div className="flex justify-between text-xs mb-1">
+                <span className="font-bold" style={{ color: 'var(--aurora-text)' }}>Explode Organelles (Leader Lines)</span>
+                <span className="font-mono font-bold" style={{ color: 'var(--accent-biology)' }}>{Math.round(explode * 100)}%</span>
               </div>
               <input
-                id="cell-explode"
                 type="range"
                 min="0"
-                max="1"
-                step="0.05"
-                value={explode}
-                onChange={(e) => setExplode(Number(e.target.value))}
+                max="100"
+                aria-label="Explode cell organelles"
+                value={Math.round(explode * 100)}
+                onChange={(e) => setExplode(Number(e.target.value) / 100)}
                 className="w-full accent-rose-400 cursor-pointer"
               />
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setExplode(0);
-                setSelectedOrg(null);
-                setActivePreset('overview');
-                setPresetTrigger((t) => t + 1);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
-              style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset View</span>
-            </button>
+            {/* Layer Visibility Toggles */}
+            <div className="pt-2 border-t space-y-2" style={{ borderColor: 'var(--aurora-border)' }}>
+              <span className="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--aurora-text-muted)' }}>
+                <Layers className="w-3.5 h-3.5" style={{ color: 'var(--accent-chemistry)' }} />
+                <span>Cutaway Layers</span>
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { key: 'wall', label: 'Cell Wall' },
+                  { key: 'membrane', label: 'Membrane' },
+                  { key: 'cytoplasm', label: 'Cytoplasm' },
+                  { key: 'cytoskeleton', label: 'Cytoskeleton' },
+                ].map((lyr) => {
+                  const disabled = lyr.key === 'wall' && cellType === 'animal' && !compareMode;
+                  return (
+                    <button
+                      key={lyr.key}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => setLayers((prev) => ({ ...prev, [lyr.key]: !prev[lyr.key] }))}
+                      className="px-2.5 py-2 min-h-[40px] rounded-xl border text-[11px] font-bold cursor-pointer disabled:opacity-35"
+                      style={{
+                        backgroundColor: layers[lyr.key] ? 'var(--aurora-surface-hover)' : 'var(--aurora-pill-bg)',
+                        borderColor: layers[lyr.key] ? 'var(--accent-biology)' : 'var(--aurora-border)',
+                        color: 'var(--aurora-text)',
+                      }}
+                    >
+                      {layers[lyr.key] ? '✓ ' : ''}{lyr.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-        </div>
 
-        {/* Right Inspector + Predict First */}
-        <div className="lg:col-span-4 space-y-4">
+          {/* Selected Organelle Card */}
           <div className="aurora-card rounded-2xl p-4 space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-biology)' }}>
-              Organelle Inspector
+              {selectedOrg ? selectedOrg.name : 'Click an Organelle'}
             </h3>
             {selectedOrg ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold" style={{ color: selectedOrg.color }}>
-                    {selectedOrg.name}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTermKey(selectedOrg.id)}
-                    className="text-xs underline font-semibold cursor-pointer"
-                    style={{ color: 'var(--accent-biology)' }}
-                  >
-                    Term Details →
-                  </button>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between text-[11px] font-mono" style={{ color: 'var(--aurora-text-muted)' }}>
+                  <span>Typical Scale: <strong style={{ color: selectedOrg.color }}>{selectedOrg.sizeMicrons}</strong></span>
                 </div>
                 <p className="text-xs leading-relaxed" style={{ color: 'var(--aurora-text)' }}>
                   {selectedOrg.functionSentence}
                 </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => triggerOrganelleAnimation(selectedOrg)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold text-slate-950 cursor-pointer"
+                    style={{ backgroundColor: selectedOrg.color }}
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{selectedOrg.animationLabel || 'Animate Function'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTermKey(selectedOrg.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+                    style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: selectedOrg.color, color: selectedOrg.color }}
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Deep Concept</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-                Click any organelle in the 3D cell (or select below) to fly in and inspect its function.
+                Click any organelle in 3D (or select below) to fly in, animate its live process, and inspect its scale.
               </p>
             )}
 
-            <div className="flex flex-wrap gap-1.5 pt-2">
+            <div className="flex flex-wrap gap-1.5 pt-2 border-t" style={{ borderColor: 'var(--aurora-border)' }}>
               {organelles.map((org) => (
                 <button
                   key={org.id}
                   type="button"
                   onClick={() => handleSelectOrg(org)}
-                  className="px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer"
+                  className="px-2.5 py-1.5 min-h-[36px] rounded-lg border text-[11px] font-semibold cursor-pointer"
                   style={{
                     backgroundColor: selectedOrg?.id === org.id ? org.color : 'var(--aurora-pill-bg)',
                     borderColor: org.color,
                     color: selectedOrg?.id === org.id ? '#070B14' : 'var(--aurora-text)',
                   }}
                 >
-                  {org.name.split(' ')[0]}
+                  {org.name}
                 </button>
               ))}
             </div>
           </div>
 
           <PredictFirstPrompt
-            question="When switching from a Plant Cell to an Animal Cell, what happens to the total count of organelles with chloroplasts & cell wall?"
+            question="When comparing Plant and Animal cells, what happens to chloroplast and cellulose cell-wall counts?"
             correctChoice="down"
-            reason="Animal cells lack a rigid cellulose cell wall, chloroplasts, and a large central vacuole."
+            reason="Animal cells lack chloroplasts and rigid cellulose walls, using lysosomes and paired centrioles instead."
           />
         </div>
       </div>
 
       <LiveReadoutRegion
-        message={`${cellType === 'plant' ? 'Plant' : 'Animal'} cell active (${organelles.length} organelles)${selectedOrg ? `, selected: ${selectedOrg.name}` : ''}`}
+        message={`${compareMode ? 'Side-by-side compare' : `${cellType} cell`}, ${organelles.length} organelles${selectedOrg ? `, inspecting ${selectedOrg.name} (${selectedOrg.sizeMicrons})` : ''}`}
       />
     </div>
   );

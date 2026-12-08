@@ -79,12 +79,17 @@ assert.ok(Math.abs(v100 / v20 - Math.sqrt(373.15 / 293.15)) < 1e-6);
 
 console.log('ALL CHEMISTRY GROUP A SANITY CHECKS PASSED');
 
-// 8. Biology: Cell Explorer plant vs animal organelles
-const plantOrgs = getOrganellesForCellType('plant').map((o) => o.id);
-const animalOrgs = getOrganellesForCellType('animal').map((o) => o.id);
+// 8. Biology: Cell Explorer plant vs animal organelles (plus lysosomes/centrioles/smooth ER)
+const plantList = getOrganellesForCellType('plant');
+const animalList = getOrganellesForCellType('animal');
+const plantOrgs = plantList.map((o) => o.id);
+const animalOrgs = animalList.map((o) => o.id);
 assert.ok(plantOrgs.includes('chloroplast') && plantOrgs.includes('cell-wall') && plantOrgs.includes('vacuole'));
+assert.ok(!plantOrgs.includes('lysosome') && !plantOrgs.includes('centriole'));
 assert.ok(!animalOrgs.includes('chloroplast') && !animalOrgs.includes('cell-wall'));
-assert.ok(animalOrgs.includes('nucleus') && animalOrgs.includes('mitochondria'));
+assert.ok(animalOrgs.includes('lysosome') && animalOrgs.includes('centriole'));
+assert.ok(animalOrgs.includes('nucleus') && animalOrgs.includes('mitochondria') && animalOrgs.includes('smooth-er'));
+assert.ok(plantList.every((o) => Boolean(o.sizeMicrons)));
 
 // 9. Biology: Virtual Microscope magnification & focus blur
 assert.equal(computeTotalMagnification(4), 40);
