@@ -112,6 +112,17 @@ export const experimentsData = [
     color: 'biology',
     featured: true,
   },
+  {
+    id: 'mitosis-stages',
+    title: 'Mitosis & Cell Division (3D)',
+    subject: 'Biology',
+    difficulty: 'Intermediate',
+    estimatedTime: '12-15 mins',
+    description: 'Scrub Prophase through Telophase in 3D, watch spindle fibers separate chromatids, and master the PMAT order challenge.',
+    icon: 'Split',
+    color: 'biology',
+    featured: true,
+  },
 ];
 
 // Unlisted experiments (retained for backward URL compatibility without appearing in visible catalog)

@@ -133,3 +133,15 @@
 - `node src/features/physics/modelSanity.mjs`: **Passed** (includes Group C step-lock enforcement and Physical vs Chemical classification validation).
 - `npm run lint` (`oxlint`): **0 warnings, 0 errors** (118 files).
 - `npm run build`: **Passed** (`separation` `5.99 kB` gzip, `changes` `6.09 kB` gzip, initial shell `90.63 kB` gzip).
+
+---
+
+## Group D (Phase 5 NICE: Mitosis Stages 3D) (Completed)
+
+- **Mitosis Stages 3D (`src/features/biology/mitosis/`):** Scrubbable 0–100% PMAT timeline + Play/Pause loop + direct Prophase/Metaphase/Anaphase/Telophase markers, translucent dividing cell membrane (elongating and pinching into two daughter nuclei), 4 sister-chromatid pairs + dynamic spindle fibers, keyboard presets `1/2/3`, PMAT Order-the-Stages challenge, full learning tools via `mitosisConfig`, and 2D stage view fallback.
+- **Registry & Routing:** Added `mitosis-stages` to `src/data/experiments.js` (`subject: 'Biology'`, `icon: 'Split'`) and wired `Split` icon + lazy route in `FeaturedExperiments.jsx`, `MyExperiments.jsx`, `BiologyLab.jsx`, and `ExperimentPage.jsx`.
+
+### Group D Verification
+- `node src/features/physics/modelSanity.mjs`: **Passed** (all Physics, Chemistry A & C, Biology B & D checks: PMAT stage mapping, separation/pinch progression, and PMAT order verification).
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (121 files).
+- `npm run build`: **Passed** (`mitosis` `5.49 kB` gzip, initial shell `90.77 kB` gzip; Phase 4 & 5 per-experiment chunks `5.49 kB` – `8.87 kB` gzip, well under `150 KB` gzip budget).

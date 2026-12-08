@@ -16,6 +16,7 @@ import {
   Dna,
   Target,
   Microscope,
+  Split,
   ArrowRight,
 } from 'lucide-react';
 import { experimentsData, getSubjectCounts } from '../data/experiments';
@@ -35,6 +36,7 @@ const iconMap = {
   Dna,
   Target,
   Microscope,
+  Split,
 };
 
 function getSubjectAccent(subject) {

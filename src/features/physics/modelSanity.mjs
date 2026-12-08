@@ -58,6 +58,7 @@ import { canPerformSeparationStep } from '../chemistry/separation/model.js';
 import { evaluateChangeClassification } from '../chemistry/changes/model.js';
 import { getOrganellesForCellType } from '../biology/cell-explorer/model.js';
 import { computeTotalMagnification, computeFocusMetrics } from '../biology/microscope/model.js';
+import { getMitosisStageFromTimeline, checkMitosisOrder } from '../biology/mitosis/model.js';
 
 assert.equal(phToUniversalColor(1), '#DC2626');
 assert.equal(phToUniversalColor(7), '#10B981');
@@ -113,3 +114,16 @@ assert.equal(evaluateChangeClassification('burning-paper', 'chemical').correct, 
 assert.equal(evaluateChangeClassification('burning-paper', 'physical').correct, false);
 
 console.log('ALL CHEMISTRY GROUP C SANITY CHECKS PASSED');
+
+// 11. Biology Group D: Mitosis timeline stage mapping & PMAT ordering challenge
+assert.equal(getMitosisStageFromTimeline(10).stage.id, 'prophase');
+assert.equal(getMitosisStageFromTimeline(40).stage.id, 'metaphase');
+assert.equal(getMitosisStageFromTimeline(62).stage.id, 'anaphase');
+assert.equal(getMitosisStageFromTimeline(90).stage.id, 'telophase');
+assert.ok(getMitosisStageFromTimeline(90).pinch > 0.5);
+assert.ok(getMitosisStageFromTimeline(40).separation === 0);
+assert.ok(getMitosisStageFromTimeline(75).separation > 0.5);
+assert.equal(checkMitosisOrder(['prophase', 'metaphase', 'anaphase', 'telophase']).correct, true);
+assert.equal(checkMitosisOrder(['metaphase', 'prophase', 'anaphase', 'telophase']).correct, false);
+
+console.log('ALL BIOLOGY GROUP D SANITY CHECKS PASSED');
