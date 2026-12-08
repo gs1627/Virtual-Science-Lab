@@ -12,11 +12,14 @@ import {
   Cpu,
   Copy,
   Trash2,
+  Compass,
 } from 'lucide-react';
 import { useQualityStore } from '../core3d/quality/qualityStore';
 import { GRAPHICS_MODE_OPTIONS, QUALITY_PRESETS } from '../core3d/quality/presets';
 import { useQuality } from '../core3d/hooks/useQuality';
 import { usePwaStore } from '../app/pwa/pwaState';
+import { useProgressStore } from '../learning/progressStore';
+import { useTourStore } from '../components/layout/tourStore';
 
 function estimateLocalStorageKB() {
   if (typeof window === 'undefined' || !window.localStorage) return '0.0 KB (0 keys)';
@@ -90,6 +93,8 @@ export default function Settings() {
   const isOnline = usePwaStore((s) => s.isOnline);
   const offlineStatus = usePwaStore((s) => s.offlineStatus);
   const swStatusText = usePwaStore((s) => s.swStatusText);
+  const resetProgress = useProgressStore((s) => s.resetProgress);
+  const replayTour = useTourStore((s) => s.replayTour);
 
   const themePreference = useQualityStore((s) => s.themePreference);
   const setThemePreference = useQualityStore((s) => s.setThemePreference);
@@ -145,6 +150,7 @@ export default function Settings() {
     } catch {
       // Ignore storage failure
     }
+    resetProgress();
     resetPreferences();
     setConfirmClearData(false);
     setStorageVersion((v) => v + 1);
@@ -570,19 +576,34 @@ export default function Settings() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleCopyDiagnostics}
-            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-          >
-            {diagCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{diagCopied ? 'Diagnostics Copied!' : 'Copy Diagnostics'}</span>
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={replayTour}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--aurora-text)',
+              }}
+            >
+              <Compass className="w-3.5 h-3.5" style={{ color: 'var(--accent-physics)' }} />
+              <span>Replay Tour</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyDiagnostics}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--aurora-text)',
+              }}
+            >
+              {diagCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{diagCopied ? 'Diagnostics Copied!' : 'Copy Diagnostics'}</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">

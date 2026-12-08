@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Award, CheckCircle2, Sparkles, RotateCcw, X, Printer } from 'lucide-react';
 import { useModalFocusTrap } from '../useModalFocusTrap';
+import { useProgressStore } from '../progressStore';
 
 export default function CompletionReportModal({
   isOpen,
@@ -21,8 +22,6 @@ export default function CompletionReportModal({
   const dialogRef = useRef(null);
   useModalFocusTrap(isOpen, onClose, dialogRef);
 
-  if (!isOpen) return null;
-
   const builderFn = reportBuilder || config?.reportBuilder;
   const built =
     typeof builderFn === 'function' && reportState ? builderFn(reportState) : null;
@@ -35,6 +34,18 @@ export default function CompletionReportModal({
   const finalApp = realWorldApp || built?.realWorldApp || '';
 
   const percentage = Math.round((finalScore.correct / Math.max(1, finalScore.total)) * 100);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    useProgressStore.getState().recordCompletion({
+      id: config?.id || '',
+      title: finalTitle,
+      subject: config?.subject || 'Science',
+      percentage,
+    });
+  }, [isOpen, config?.id, config?.subject, finalTitle, percentage]);
+
+  if (!isOpen) return null;
 
   return (
     <AnimatePresence>

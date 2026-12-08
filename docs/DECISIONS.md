@@ -38,4 +38,24 @@ Decisions made when resolving ambiguities toward lighter, more offline-friendly,
    - Kept `@react-three/postprocessing` uninstalled in Phase 3 to avoid React 19 peer dependency conflicts and ~150+ KB extra vendor weight; used additive-blended glow meshes in High/Balanced and flat emissive cylinders in Low-Power mode (with zero postprocessing in Low mode).
 10. **Remaining `.legacy-surface` Experiments:**
    - All 5 Physics experiments (`reflection-of-light`, `ohms-law`, `simple-pendulum`, `refraction-of-light`, `projectile-motion`) now render natively in Aurora Observatory/Daylight tokens and only fall back to `.legacy-surface` + `Legacy*` 2D components when WebGL2 is unavailable or 2D Classic mode is enabled.
-   - Chemistry experiments (`acids-and-bases`, `reaction-rate`, `separation-of-mixtures`, `physical-chemical-changes`) remain in `.legacy-surface` until Phase 4.
+   - Chemistry & Biology experiments were migrated in Phases 4 & 5 (`acids-and-bases`, `reaction-rate`, `separation-of-mixtures`, `physical-chemical-changes`, `cell-explorer`, `virtual-microscope`, `mitosis-stages`). Only preserved 2D sub-components (`AcidsBasesSortingChallenge`, `ReactionRateComparison`) and error-boundary fallbacks remain inside `.legacy-surface`.
+
+---
+
+## Phase 4 & 5
+11. **Shared Chemistry Apparatus & Procedural Microscope Eyepiece:**
+   - Built shared procedural `LabMaterials.jsx` (`GlassMaterial`, `LiquidMaterial`, `LiquidBubbles`) and `ChemApparatus.jsx` instead of importing external meshes.
+   - Rendered the Virtual Microscope eyepiece using a procedural 2D `<canvas>` with CSS blur driven by `focusError` rather than a WebGL blur post-pass, keeping CPU/GPU load low on classroom hardware.
+
+---
+
+## Phase 6
+12. **Deterministic Build-Time Service Worker vs `vite-plugin-pwa`:**
+   - Checked `vite-plugin-pwa@2.0.0` (supports Vite `^8.0.0` in peerDependencies), but Workbox's internal `rollup`/`terser` worker deadlocked after Vite 8's Rolldown bundle phase on Windows Node 24.
+   - Replaced `vite-plugin-pwa` with a build-only Vite hook (`auroraOfflinePwaPlugin` in `vite.config.js`) + `public/sw.js` + `public/manifest.webmanifest` + generated `192px`/`512px` PNG & SVG icons. This precaches every built chunk/font/icon (`2.62 MB`), deletes old caches on activate, serves `/index.html` for deep links offline, and prompts users before reloading on updates.
+
+---
+
+## Phase 7
+13. **Real Local Progress Replacing Mock `progressData`:**
+   - Removed hard-coded `progressData` from `src/data/experiments.js` and replaced it with `useProgressStore` (`aurora-lab-progress-v1`), updating completed modules, hours, charts, and earned badges dynamically from `CompletionReportModal` and `LabNotebookModal` usage.

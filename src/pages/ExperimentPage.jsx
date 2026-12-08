@@ -23,6 +23,8 @@ import { experimentsData, allExperimentsData } from '../data/experiments';
 import { useReducedMotion } from '../core3d/hooks/useReducedMotion';
 import { useQuality } from '../core3d/hooks/useQuality';
 import { getMotionTransition } from '../core3d/motion';
+import ExperimentErrorBoundary from '../components/experiments/common/ExperimentErrorBoundary';
+import AuroraLoader from '../components/layout/AuroraLoader';
 
 // Phase 3 Physics 3D feature modules (each internally falls back to Legacy* when !canRender3D)
 const ReflectionOfLightExperiment = lazy(() => import('../features/physics/reflection/index'));
@@ -43,6 +45,32 @@ const PhysicalChemicalChangesExperiment = lazy(() =>
 const CellExplorerExperiment = lazy(() => import('../features/biology/cell-explorer/index'));
 const VirtualMicroscopeExperiment = lazy(() => import('../features/biology/microscope/index'));
 const MitosisStagesExperiment = lazy(() => import('../features/biology/mitosis/index'));
+
+// Legacy 2D fallback modules for Error Boundary recovery
+const LegacyReflectionFallback = lazy(() =>
+  import('../components/experiments/reflection/ReflectionOfLightExperiment')
+);
+const LegacyOhmsFallback = lazy(() =>
+  import('../components/experiments/physics/OhmsLawExperiment')
+);
+const LegacyPendulumFallback = lazy(() =>
+  import('../components/experiments/physics/SimplePendulumExperiment')
+);
+const LegacyRefractionFallback = lazy(() =>
+  import('../components/experiments/physics/RefractionExperiment')
+);
+const LegacyAcidsFallback = lazy(() =>
+  import('../components/experiments/chemistry/AcidsBasesExperiment')
+);
+const LegacyReactionFallback = lazy(() =>
+  import('../components/experiments/chemistry/ReactionRateExperiment')
+);
+const LegacySeparationFallback = lazy(() =>
+  import('../components/experiments/chemistry/SeparationExperiment')
+);
+const LegacyChangesFallback = lazy(() =>
+  import('../components/experiments/chemistry/PhysicalChemicalChangesExperiment')
+);
 
 const MIGRATED_AURORA_IDS = new Set([
   'reflection-of-light',
@@ -76,17 +104,7 @@ const iconMap = {
 };
 
 function ExperimentLoader() {
-  return (
-    <div className="aurora-card rounded-2xl p-12 flex flex-col items-center justify-center gap-3 min-h-[320px]">
-      <div
-        className="w-9 h-9 rounded-full border-2 animate-spin"
-        style={{ borderColor: 'var(--aurora-border)', borderTopColor: 'var(--accent-physics)' }}
-      />
-      <p className="text-xs font-semibold" style={{ color: 'var(--aurora-text-muted)' }}>
-        Loading laboratory workbench…
-      </p>
-    </div>
-  );
+  return <AuroraLoader label="Loading laboratory workbench…" />;
 }
 
 export default function ExperimentPage() {
@@ -155,6 +173,29 @@ export default function ExperimentPage() {
         return <MitosisStagesExperiment />;
       default:
         return <ReflectionOfLightExperiment />;
+    }
+  };
+
+  const renderLegacyFallback = () => {
+    switch (experiment.id) {
+      case 'reflection-of-light':
+        return <LegacyReflectionFallback />;
+      case 'ohms-law':
+        return <LegacyOhmsFallback />;
+      case 'simple-pendulum':
+        return <LegacyPendulumFallback />;
+      case 'refraction-of-light':
+        return <LegacyRefractionFallback />;
+      case 'acids-and-bases':
+        return <LegacyAcidsFallback />;
+      case 'reaction-rate':
+        return <LegacyReactionFallback />;
+      case 'separation-of-mixtures':
+        return <LegacySeparationFallback />;
+      case 'physical-chemical-changes':
+        return <LegacyChangesFallback />;
+      default:
+        return null;
     }
   };
 
@@ -281,13 +322,19 @@ export default function ExperimentPage() {
       </motion.div>
 
       <section className="space-y-2 pt-0.5">
-        <Suspense fallback={<ExperimentLoader />}>
-          {isMigrated ? (
-            renderExperimentComponent()
-          ) : (
-            <div className="legacy-surface">{renderExperimentComponent()}</div>
-          )}
-        </Suspense>
+        <ExperimentErrorBoundary
+          key={experiment.id}
+          experimentId={experiment.id}
+          legacyFallback={renderLegacyFallback()}
+        >
+          <Suspense fallback={<ExperimentLoader />}>
+            {isMigrated ? (
+              renderExperimentComponent()
+            ) : (
+              <div className="legacy-surface">{renderExperimentComponent()}</div>
+            )}
+          </Suspense>
+        </ExperimentErrorBoundary>
       </section>
     </div>
   );

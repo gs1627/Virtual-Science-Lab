@@ -1,12 +1,19 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import OfflineUpdateToast from './OfflineUpdateToast';
+import OnboardingTourModal from './OnboardingTourModal';
+import ShortcutHelpModal from './ShortcutHelpModal';
 
 export default function Layout({ children }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  const toggleShortcuts = useCallback(() => {
+    setShortcutsOpen((v) => !v);
+  }, []);
 
   return (
     <div
@@ -31,6 +38,7 @@ export default function Layout({ children }) {
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
             onToggleMobileMenu={() => setMobileOpen(true)}
+            onOpenShortcuts={() => setShortcutsOpen(true)}
           />
 
           <main className="flex-1 w-full min-w-0">
@@ -40,6 +48,12 @@ export default function Layout({ children }) {
       </div>
 
       <OfflineUpdateToast />
+      <OnboardingTourModal />
+      <ShortcutHelpModal
+        isOpen={shortcutsOpen}
+        onToggle={toggleShortcuts}
+        onClose={() => setShortcutsOpen(false)}
+      />
     </div>
   );
 }

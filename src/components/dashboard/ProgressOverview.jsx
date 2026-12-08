@@ -1,32 +1,9 @@
 import { Beaker, Clock, Trophy, TrendingUp, CheckCircle2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts';
-import { progressData, getSubjectCounts } from '../../data/experiments';
+import { getSubjectCounts } from '../../data/experiments';
+import { useProgressStore, computeDerivedProgress } from '../../learning/progressStore';
 
 const counts = getSubjectCounts();
-
-const stats = [
-  {
-    label: 'Experiments Completed',
-    value: progressData.experimentsCompleted,
-    total: counts.totalListed,
-    Icon: Beaker,
-    accent: 'var(--accent-physics)',
-  },
-  {
-    label: 'Lab Learning Hours',
-    value: progressData.learningHours,
-    suffix: 'hrs',
-    Icon: Clock,
-    accent: 'var(--accent-chemistry)',
-  },
-  {
-    label: 'Science Badges Earned',
-    value: progressData.badges,
-    total: progressData.totalBadges,
-    Icon: Trophy,
-    accent: 'var(--accent-biology)',
-  },
-];
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
@@ -45,8 +22,35 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 export default function ProgressOverview() {
+  const progressState = useProgressStore();
+  const derived = computeDerivedProgress(progressState, counts.totalListed, counts.totalAll);
+
+  const stats = [
+    {
+      label: 'Experiments Completed',
+      value: derived.experimentsCompleted,
+      total: counts.totalListed,
+      Icon: Beaker,
+      accent: 'var(--accent-physics)',
+    },
+    {
+      label: 'Lab Learning Hours',
+      value: derived.learningHours,
+      suffix: 'hrs',
+      Icon: Clock,
+      accent: 'var(--accent-chemistry)',
+    },
+    {
+      label: 'Science Badges Earned',
+      value: derived.badgesEarnedCount,
+      total: derived.totalBadges,
+      Icon: Trophy,
+      accent: 'var(--accent-biology)',
+    },
+  ];
+
   const completionPercent = Math.round(
-    (progressData.experimentsCompleted / Math.max(1, counts.totalListed)) * 100
+    (derived.experimentsCompleted / Math.max(1, counts.totalListed)) * 100
   );
 
   return (
@@ -60,7 +64,7 @@ export default function ProgressOverview() {
             Weekly Progress &amp; Mastery
           </h2>
           <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-            Track your experimental investigations and study hours
+            Live progress saved locally from your Notebook &amp; Mastery Reports
           </p>
         </div>
       </div>
@@ -87,7 +91,7 @@ export default function ProgressOverview() {
                         {stat.suffix}
                       </span>
                     )}
-                    {stat.total && (
+                    {stat.total !== undefined && (
                       <span className="text-xs font-medium ml-1" style={{ color: 'var(--aurora-text-muted)' }}>
                         / {stat.total}
                       </span>
@@ -138,7 +142,7 @@ export default function ProgressOverview() {
             >
               <CheckCircle2 className="w-3.5 h-3.5" style={{ color: 'var(--sem-success)' }} />
               <span>
-                {progressData.experimentsCompleted} of {counts.totalListed} listed simulations completed
+                {derived.experimentsCompleted} of {counts.totalListed} listed simulations completed
               </span>
             </p>
           </div>
@@ -163,13 +167,13 @@ export default function ProgressOverview() {
               }}
             >
               <TrendingUp className="w-3.5 h-3.5" />
-              <span>+18% this week</span>
+              <span>{progressState.notebookActionsCount} logged entries</span>
             </div>
           </div>
 
           <div className="h-48 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={progressData.weeklyProgress} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+              <BarChart data={derived.weeklySeries} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--aurora-border)" />
                 <XAxis
                   dataKey="day"

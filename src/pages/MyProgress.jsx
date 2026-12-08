@@ -10,38 +10,27 @@ import {
   Flame,
   Lightbulb,
   Microscope,
+  Sparkles,
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts';
-import { progressData, getSubjectCounts } from '../data/experiments';
+import { useNavigate } from 'react-router-dom';
+import { getSubjectCounts } from '../data/experiments';
+import { useProgressStore, computeDerivedProgress } from '../learning/progressStore';
 
 const counts = getSubjectCounts();
 
-const monthlyData = [
-  { month: 'Jul', hours: 8 },
-  { month: 'Aug', hours: 14 },
-  { month: 'Sep', hours: 11 },
-  { month: 'Oct', hours: 18 },
-  { month: 'Nov', hours: 22 },
-  { month: 'Dec', hours: 26 },
-];
-
-const badges = [
-  { name: 'First Experiment', icon: Star, earned: true, desc: 'Completed first virtual simulation' },
-  { name: 'Physics Explorer', icon: Lightbulb, earned: true, desc: "Mastered Reflection and Ohm's Law" },
-  { name: 'Chemistry Novice', icon: Beaker, earned: true, desc: 'Conducted litmus & acid/base testing' },
-  { name: 'Optics Specialist', icon: Target, earned: true, desc: "Solved Snell's law & 55° laser challenge" },
-  { name: 'Rapid Learner', icon: Flame, earned: true, desc: 'Investigated reaction kinetics' },
-  { name: '10+ Lab Hours', icon: Clock, earned: true, desc: 'Spent over 10 hours exploring science' },
-  { name: 'Master Investigator', icon: Microscope, earned: true, desc: 'Completed mixture separation' },
-  { name: 'Lab Honor Roll', icon: Award, earned: true, desc: 'Scored 100% on lab mastery quizzes' },
-  {
-    name: 'Nobel Aspirant',
-    icon: Trophy,
-    earned: false,
-    desc: `Complete all ${counts.totalAll} lab experiments`,
-  },
-  { name: 'Distinguished Fellow', icon: Medal, earned: false, desc: 'Export all lab notes' },
-];
+const ICON_MAP = {
+  Star,
+  Lightbulb,
+  Beaker,
+  Microscope,
+  Target,
+  Flame,
+  Clock,
+  Award,
+  Trophy,
+  Medal,
+};
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
@@ -51,7 +40,7 @@ const CustomTooltip = ({ active, payload, label }) => {
           {label}
         </p>
         <p className="font-semibold" style={{ color: 'var(--accent-physics)' }}>
-          {payload[0].value} hours studied
+          {payload[0].value} hrs active
         </p>
       </div>
     );
@@ -60,8 +49,11 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 export default function MyProgress() {
+  const navigate = useNavigate();
+  const progressState = useProgressStore();
+  const derived = computeDerivedProgress(progressState, counts.totalListed, counts.totalAll);
   const completionPercent = Math.round(
-    (progressData.experimentsCompleted / Math.max(1, counts.totalListed)) * 100
+    (derived.experimentsCompleted / Math.max(1, counts.totalListed)) * 100
   );
 
   return (
@@ -78,10 +70,43 @@ export default function MyProgress() {
             Learning Progress &amp; Milestones
           </h1>
           <p className="text-sm" style={{ color: 'var(--aurora-text-muted)' }}>
-            Overview of your scientific journey, laboratory hours, and earned certificates
+            Live summary derived from your Lab Notebook activity and Completion Reports
           </p>
         </div>
       </div>
+
+      {/* Empty-state banner for brand-new learners */}
+      {derived.isNewUser && (
+        <div
+          className="aurora-card rounded-2xl p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          style={{ borderColor: 'var(--accent-chemistry)' }}
+        >
+          <div className="flex items-start gap-3">
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'rgba(45, 212, 191, 0.16)', color: 'var(--accent-chemistry)' }}
+            >
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold" style={{ color: 'var(--aurora-text)' }}>
+                Ready for your first lab report
+              </h2>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--aurora-text-muted)' }}>
+                Launch any experiment, save a field note in your Notebook, and open its Mastery Report to track completed modules and unlock badges.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/experiments')}
+            className="px-4 py-2 min-h-[44px] rounded-xl text-xs font-bold text-slate-950 shrink-0 cursor-pointer"
+            style={{ backgroundColor: 'var(--accent-chemistry)' }}
+          >
+            Browse Experiments
+          </button>
+        </div>
+      )}
 
       {/* Primary Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -105,14 +130,14 @@ export default function MyProgress() {
             className="text-2xl font-extrabold mb-2"
             style={{ fontFamily: 'var(--font-mono)', color: 'var(--aurora-text)' }}
           >
-            {progressData.experimentsCompleted}{' '}
+            {derived.experimentsCompleted}{' '}
             <span className="text-sm font-normal" style={{ color: 'var(--aurora-text-muted)' }}>
               / {counts.totalListed}
             </span>
           </div>
           <div className="w-full h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--aurora-pill-bg)' }}>
             <div
-              className="h-full rounded-full"
+              className="h-full rounded-full transition-all duration-300"
               style={{ width: `${completionPercent}%`, backgroundColor: 'var(--accent-physics)' }}
             />
           </div>
@@ -138,13 +163,13 @@ export default function MyProgress() {
             className="text-2xl font-extrabold mb-2"
             style={{ fontFamily: 'var(--font-mono)', color: 'var(--aurora-text)' }}
           >
-            {progressData.learningHours}{' '}
+            {derived.learningHours}{' '}
             <span className="text-sm font-normal" style={{ color: 'var(--aurora-text-muted)' }}>
               hours
             </span>
           </div>
           <p className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--accent-chemistry)' }}>
-            <TrendingUp className="w-3.5 h-3.5" /> +2.5 hrs logged this weekend
+            <TrendingUp className="w-3.5 h-3.5" /> {progressState.notebookActionsCount} notebook logs recorded
           </p>
         </div>
 
@@ -168,13 +193,18 @@ export default function MyProgress() {
             className="text-2xl font-extrabold mb-2"
             style={{ fontFamily: 'var(--font-mono)', color: 'var(--aurora-text)' }}
           >
-            {progressData.badges}{' '}
+            {derived.badgesEarnedCount}{' '}
             <span className="text-sm font-normal" style={{ color: 'var(--aurora-text-muted)' }}>
-              / {progressData.totalBadges}
+              / {derived.totalBadges}
             </span>
           </div>
           <p className="text-xs font-semibold flex items-center gap-1" style={{ color: 'var(--accent-biology)' }}>
-            <Award className="w-3.5 h-3.5" /> Level 2 Junior Scientist
+            <Award className="w-3.5 h-3.5" />{' '}
+            {derived.badgesEarnedCount >= 6
+              ? 'Senior Lab Fellow'
+              : derived.badgesEarnedCount >= 2
+                ? 'Junior Scientist'
+                : 'Explorer Apprentice'}
           </p>
         </div>
       </div>
@@ -187,14 +217,14 @@ export default function MyProgress() {
               Monthly Learning Hours
             </h2>
             <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-              Longitudinal study time logged across semesters
+              Recorded investigation hours over the last 6 months
             </p>
           </div>
         </div>
 
         <div className="h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={monthlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+            <BarChart data={derived.monthlySeries} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--aurora-border)" />
               <XAxis
                 dataKey="month"
@@ -221,51 +251,54 @@ export default function MyProgress() {
           Badges &amp; Honors
         </h2>
         <p className="text-xs mb-5" style={{ color: 'var(--aurora-text-muted)' }}>
-          Earn honors by completing objectives and acing post-experiment quizzes
+          Earn honors by completing simulation reports and recording Notebook observations
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
-          {badges.map((b) => (
-            <div
-              key={b.name}
-              className={`p-4 rounded-xl border text-center flex flex-col items-center justify-between transition-all ${
-                b.earned ? '' : 'opacity-50'
-              }`}
-              style={{
-                backgroundColor: 'var(--aurora-pill-bg)',
-                borderColor: 'var(--aurora-border)',
-              }}
-            >
+          {derived.badgeDefs.map((b) => {
+            const Icon = ICON_MAP[b.iconKey] || Star;
+            return (
               <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center mb-2.5 border"
+                key={b.name}
+                className={`p-4 rounded-xl border text-center flex flex-col items-center justify-between transition-all ${
+                  b.earned ? '' : 'opacity-55'
+                }`}
                 style={{
-                  backgroundColor: 'var(--aurora-bg)',
+                  backgroundColor: 'var(--aurora-pill-bg)',
                   borderColor: 'var(--aurora-border)',
-                  color: b.earned ? 'var(--accent-physics)' : 'var(--aurora-text-muted)',
                 }}
               >
-                <b.icon className="w-6 h-6" />
-              </div>
-              <div className="text-xs font-bold line-clamp-1" style={{ color: 'var(--aurora-text)' }}>
-                {b.name}
-              </div>
-              <p className="text-[10px] mt-1 line-clamp-2" style={{ color: 'var(--aurora-text-muted)' }}>
-                {b.desc}
-              </p>
-              <div className="mt-2.5">
-                <span
-                  className="text-[9px] font-bold px-2 py-0.5 rounded-full border"
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center mb-2.5 border"
                   style={{
                     backgroundColor: 'var(--aurora-bg)',
                     borderColor: 'var(--aurora-border)',
-                    color: b.earned ? 'var(--sem-success)' : 'var(--aurora-text-muted)',
+                    color: b.earned ? 'var(--accent-physics)' : 'var(--aurora-text-muted)',
                   }}
                 >
-                  {b.earned ? 'Earned' : 'Locked'}
-                </span>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <div className="text-xs font-bold line-clamp-1" style={{ color: 'var(--aurora-text)' }}>
+                  {b.name}
+                </div>
+                <p className="text-[10px] mt-1 line-clamp-2" style={{ color: 'var(--aurora-text-muted)' }}>
+                  {b.desc}
+                </p>
+                <div className="mt-2.5">
+                  <span
+                    className="text-[9px] font-bold px-2 py-0.5 rounded-full border"
+                    style={{
+                      backgroundColor: 'var(--aurora-bg)',
+                      borderColor: 'var(--aurora-border)',
+                      color: b.earned ? 'var(--sem-success)' : 'var(--aurora-text-muted)',
+                    }}
+                  >
+                    {b.earned ? 'Earned' : 'Locked'}
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

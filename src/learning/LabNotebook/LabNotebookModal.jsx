@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { resolveComparisonSchema } from '../schema';
 import { useModalFocusTrap } from '../useModalFocusTrap';
+import { useProgressStore } from '../progressStore';
 
 const MAX_PERSISTED_NOTES = 50;
 
@@ -86,6 +87,7 @@ export default function LabNotebookModal({
     };
     setNotesList((prev) => [newEntry, ...prev].slice(0, MAX_PERSISTED_NOTES));
     setCustomNote('');
+    useProgressStore.getState().recordNotebookActivity({ isExport: false });
   };
 
   const triggerDownload = (content, filename, mimeType) => {
@@ -153,8 +155,9 @@ export default function LabNotebookModal({
     reportText += `=====================================================\n`;
     reportText += `Verified by Dr. Nova Lab Mentor • Aurora Lab\n`;
 
-    const slug = (experimentTitle || 'experiment').toLowerCase().replace(/[^a-z0-9]/g, '-');
+    const slug = (resolvedTitle || 'experiment').toLowerCase().replace(/[^a-z0-9]/g, '-');
     triggerDownload(reportText, `${slug}-report.txt`, 'text/plain');
+    useProgressStore.getState().recordNotebookActivity({ isExport: true });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -177,8 +180,9 @@ export default function LabNotebookModal({
       });
     }
     const csv = rows.map((r) => r.map(escapeCsv).join(',')).join('\n');
-    const slug = (experimentTitle || 'experiment').toLowerCase().replace(/[^a-z0-9]/g, '-');
+    const slug = (resolvedTitle || 'experiment').toLowerCase().replace(/[^a-z0-9]/g, '-');
     triggerDownload(csv, `${slug}-notebook.csv`, 'text/csv;charset=utf-8;');
+    useProgressStore.getState().recordNotebookActivity({ isExport: true });
   };
 
   const renderComparisonAnalysis = () => {

@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   DownloadCloud,
   AlertCircle,
+  HelpCircle,
 } from 'lucide-react';
 import { experimentsData, getSubjectCounts } from '../../data/experiments';
 import { useQualityStore } from '../../core3d/quality/qualityStore';
@@ -23,7 +24,7 @@ import { usePwaStore } from '../../app/pwa/pwaState';
 
 const counts = getSubjectCounts();
 
-export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu }) {
+export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu, onOpenShortcuts }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -259,6 +260,22 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
             )}
           </AnimatePresence>
         </div>
+
+        {/* Keyboard Shortcuts Help (?) */}
+        <button
+          type="button"
+          onClick={onOpenShortcuts}
+          className="w-11 h-11 rounded-xl flex items-center justify-center border transition-colors cursor-pointer"
+          style={{
+            backgroundColor: 'var(--aurora-pill-bg)',
+            borderColor: 'var(--aurora-border)',
+            color: 'var(--aurora-text-muted)',
+          }}
+          title="Keyboard Shortcuts (?)"
+          aria-label="Open Keyboard Shortcuts Help"
+        >
+          <HelpCircle className="w-4 h-4" />
+        </button>
 
         {/* Theme Switcher (Observatory <-> Daylight) */}
         <button

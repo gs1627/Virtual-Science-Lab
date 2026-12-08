@@ -164,3 +164,19 @@
 - `node src/features/physics/modelSanity.mjs`: **Passed** (all Physics, Chemistry, and Biology model checks).
 - `npm run lint` (`oxlint`): **0 warnings, 0 errors** (127 files).
 - `npm run build`: **Passed** — `PRECACHE_COUNT=78`, `PRECACHE_TOTAL_BYTES=2,745,918` (`2.62 MB`), `HAS_MANIFEST=true`, initial shell `92.47 kB` gzip.
+
+---
+
+## Phase 7: Polish, Real Progress, Error Boundaries & Handover (Completed)
+
+- **Error Boundaries (`src/components/experiments/common/ExperimentErrorBoundary.jsx`, `ExperimentPage.jsx`):** Wrapped every experiment module in a class Error Boundary falling back to its legacy 2D module (where available), displaying an alert banner with **"Report Issue"** (copies error, stack, experiment ID, and graphics tier to clipboard) and **"Retry 3D"**.
+- **Loading & Empty States (`src/components/layout/AuroraLoader.jsx`, `App.jsx`, `ExperimentPage.jsx`, `MyProgress.jsx`, `MyExperiments.jsx`, `LabNotebookModal.jsx`):** Procedural inline-SVG orbital loader across route and experiment `Suspense` fallbacks; encouraging new-learner empty state on `MyProgress` and existing empty states on `MyExperiments` and `LabNotebookModal`.
+- **Onboarding Micro-Tour & Shortcuts (`src/components/layout/OnboardingTourModal.jsx`, `tourStore.js`, `ShortcutHelpModal.jsx`, `Layout.jsx`, `Header.jsx`, `Settings.jsx`):** 3-step skippable first-run tour (`Orbit & Zoom`, `Camera Presets 1/2/3`, `Lab Notebook & Reports`), replayable from Settings; global `?` shortcut overlay + Header button.
+- **Real Persisted Progress (`src/learning/progressStore.js`, `CompletionReportModal.jsx`, `LabNotebookModal.jsx`, `MyProgress.jsx`, `ProgressOverview.jsx`, `src/data/experiments.js`):** Removed hard-coded mock `progressData` and replaced with live `localStorage` tracking (`aurora-lab-progress-v1`) updated automatically from Mastery Reports and Notebook actions/exports.
+- **Documentation & Cleanup (`README.md`, `CREDITS.md`, `docs/DECISIONS.md`, `docs/DEPLOY_OFFLINE.md`, `package.json`):** Rewrote `README.md` with architecture & config-contract guide, added `CREDITS.md` (Fontsource + procedural 3D statement) and `docs/DEPLOY_OFFLINE.md` (school LAN/USB hosting), uninstalled unused `r3f-perf` and `vite-plugin-pwa`, added explicit `react-is` required by `recharts`.
+
+### Phase 7 Verification (Final)
+- `node src/features/physics/modelSanity.mjs`: **Passed** (all Physics, Chemistry, and Biology sanity assertions).
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (133 files).
+- `npm run build` (`vite build`): **Passed** (`16.08s`); `PRECACHE_COUNT=92`, `PRECACHE_TOTAL_BYTES=2,817,927` (`2.69 MB`), initial shell `94.13 kB` gzip; all experiment chunks `4.33 kB` – `7.39 kB` gzip.
+- External third-party HTTP URL scan across `index.html` + `src/`: `SCAN_FILES=135 EXTERNAL_HITS=0`.

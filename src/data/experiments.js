@@ -142,23 +142,6 @@ export const unlistedExperiments = [
 
 export const allExperimentsData = [...experimentsData, ...unlistedExperiments];
 
-export const progressData = {
-  experimentsCompleted: 5,
-  totalExperiments: 7,
-  learningHours: 14.5,
-  badges: 6,
-  totalBadges: 12,
-  weeklyProgress: [
-    { day: 'Mon', hours: 1.5 },
-    { day: 'Tue', hours: 2.0 },
-    { day: 'Wed', hours: 1.0 },
-    { day: 'Thu', hours: 2.5 },
-    { day: 'Fri', hours: 1.8 },
-    { day: 'Sat', hours: 3.2 },
-    { day: 'Sun', hours: 2.5 },
-  ],
-};
-
 export function getSubjectCounts() {
   const physics = experimentsData.filter((e) => e.subject === 'Physics').length;
   const chemistry = experimentsData.filter((e) => e.subject === 'Chemistry').length;
