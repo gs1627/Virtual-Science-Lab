@@ -120,3 +120,16 @@
 - `node src/features/physics/modelSanity.mjs`: **Passed** (all Physics, Chemistry Group A, and Biology Group B checks: plant vs animal organelle sets, `4x`/`10x`/`40x` magnification, sharp vs blurred focus error).
 - `npm run lint` (`oxlint`): **0 warnings, 0 errors** (112 files).
 - `npm run build`: **Passed** (`cell-explorer` `5.91 kB` gzip, `microscope` `5.97 kB` gzip, `BiologyLab` `1.77 kB` gzip, initial shell `90.64 kB` gzip).
+
+---
+
+## Group C (Phase 4 SHOULD: Separation of Mixtures 3D + Physical vs Chemical Changes 3D) (Completed)
+
+- **Chemistry Learning Configs (`src/learning/configs/chemistryConfigs.js`):** Added `separationConfig` and `changesConfig` with terms, applications, `comparisonSchema`, and `reportBuilder`.
+- **Separation of Mixtures 3D (`src/features/chemistry/separation/`):** Step-locked 3-stage procedural bench (1. Dissolve & Stir NaCl + SiO₂ sand -> 2. Gravity Filtration through `Funnel` catching sand residue while filtrate drips into `ConicalFlask` -> 3. `BunsenBurner` + `EvaporatingDish` with instanced steam puffs and growing cubic NaCl crystals), keyboard presets `1/2/3`, `LabSafetyOverlay`, and `SeparationExperiment` fallback.
+- **Physical vs. Chemical Changes 3D (`src/features/chemistry/changes/`):** 4 interactive bench stations (Melting Ice, Dissolving Sugar, Rusting Iron Nail, Burning Paper Strip) with transformation scrubber/animator, Physical vs Chemical classification quiz + immediate feedback, keyboard presets `1/2/3`, `LabSafetyOverlay`, and `PhysicalChemicalChangesExperiment` fallback.
+
+### Group C Verification
+- `node src/features/physics/modelSanity.mjs`: **Passed** (includes Group C step-lock enforcement and Physical vs Chemical classification validation).
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (118 files).
+- `npm run build`: **Passed** (`separation` `5.99 kB` gzip, `changes` `6.09 kB` gzip, initial shell `90.63 kB` gzip).

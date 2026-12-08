@@ -114,3 +114,114 @@ export const reactionRateConfig = createExperimentConfig({
     realWorldApp: 'Industrial ammonia synthesis (Haber process) and catalytic converters optimize temperature, pressure, and catalysts for rapid, safe yields.',
   }),
 });
+
+export const separationConfig = createExperimentConfig({
+  id: 'separation-of-mixtures',
+  subject: 'Chemistry',
+  title: 'Separation of Mixtures',
+  subtitle: 'Physical Separation Techniques',
+  terms: {
+    filtration: {
+      name: 'Gravity Filtration',
+      symbol: 'Residue + Filtrate',
+      definition: 'Separates an insoluble solid (sand) from a liquid solution (saltwater) using porous filter paper.',
+      explanation: 'Microscopic pores in the filter paper allow dissolved Na⁺ and Cl⁻ ions and water molecules to pass while trapping large sand grains as residue.',
+      formula: 'Mixture → Sand (Residue) + Saltwater (Filtrate)',
+    },
+    evaporation: {
+      name: 'Thermal Evaporation',
+      symbol: 'H₂O(l) → H₂O(g)↑',
+      definition: 'Vaporizes the liquid solvent (boiling point 100 °C) to recover the dissolved crystalline solute (salt, m.p. 801 °C).',
+      explanation: 'Because water has a far lower boiling point than ionic NaCl, gentle heating drives off steam and leaves pure white sodium chloride crystals behind.',
+      formula: 'NaCl(aq) + heat → NaCl(s) + H₂O(g)↑',
+    },
+    solubility: {
+      name: 'Differential Solubility',
+      symbol: 'Soluble vs Insoluble',
+      definition: 'Exploiting how one component dissolves in water while the other remains suspended as solid particles.',
+      explanation: 'Polar water molecules hydrate Na⁺ and Cl⁻ ions into solution, whereas covalent SiO₂ sand networks cannot dissolve.',
+      formula: 'NaCl(s) → Na⁺(aq) + Cl⁻(aq)',
+    },
+  },
+  applications: [
+    { title: 'Municipal Water Purification', description: 'Sand/charcoal filtration removes suspended grit before disinfection.' },
+    { title: 'Solar Sea-Salt Harvesting', description: 'Coastal evaporation pans crystallize pure sea salt using sunlight.' },
+  ],
+  comparisonSchema: {
+    id: 'separation-of-mixtures',
+    lawTitle: 'Mixture Separation Stage Comparison',
+    analyze(a, b) {
+      return {
+        trialALines: [a.stage || 'Stage A', a.detail || '—'],
+        trialBLines: [b.stage || 'Stage B', b.detail || '—'],
+        deltaLines: ['Physical Separation Sequence', `${a.resultValue || 'Start'} → ${b.resultValue || 'End'}`],
+        explanation:
+          'Separating a sand + salt mixture requires two ordered physical properties: first solubility + particle size (dissolve & filter), then boiling-point difference (evaporate water).',
+      };
+    },
+  },
+  reportBuilder: ({ stagesCompleted = 0, totalStages = 3, measurementsCount = 0 }) => ({
+    experimentTitle: 'Separation of Mixtures Mastery',
+    principles: [
+      'Differential solubility lets water dissolve salt (NaCl) while leaving insoluble sand (SiO₂) suspended.',
+      'Gravity filtration traps insoluble sand as residue on filter paper while clear saltwater filtrate passes through.',
+      'Evaporation boils away water at 100 °C to crystallize solid NaCl without altering chemical identity.',
+    ],
+    formulas: ['Sand (SiO₂) = Insoluble Residue', 'NaCl(aq) + Δ → NaCl(s) + H₂O(g)↑'],
+    measurementsCount,
+    score: { correct: stagesCompleted, total: totalStages },
+    realWorldApp: 'Water treatment plants, salt pans, and pharmaceutical purification depend on sequential filtration and crystallization.',
+  }),
+});
+
+export const changesConfig = createExperimentConfig({
+  id: 'physical-chemical-changes',
+  subject: 'Chemistry',
+  title: 'Physical vs. Chemical Changes',
+  subtitle: 'Matter & Reactivity',
+  terms: {
+    'physical-change': {
+      name: 'Physical Change',
+      symbol: 'Same Composition',
+      definition: 'Alters the state, shape, or dispersion of matter without breaking or forming chemical bonds.',
+      explanation: 'Ice melting or sugar dissolving leaves the H₂O and C₁₂H₂₂O₁₁ molecules intact and is typically reversible.',
+      formula: 'H₂O(s) ⇌ H₂O(l)',
+    },
+    'chemical-change': {
+      name: 'Chemical Change',
+      symbol: 'New Substance Formed',
+      definition: 'Rearranges atoms into new chemical products with different properties.',
+      explanation: 'Evidence includes color change (iron rusting), gas evolution, light/heat release, or irreversible char formation (burning paper).',
+      formula: '4Fe + 3O₂ → 2Fe₂O₃ (Rust)',
+    },
+  },
+  applications: [
+    { title: 'Corrosion Prevention', description: 'Galvanizing and painting steel prevents oxygen and moisture from causing chemical rusting.' },
+    { title: 'Ice & Cryogenics', description: 'Reversible phase changes power refrigeration cycles without altering refrigerant molecules.' },
+  ],
+  comparisonSchema: {
+    id: 'physical-chemical-changes',
+    lawTitle: 'Matter Transformation Comparison',
+    analyze(a, b) {
+      return {
+        trialALines: [a.station || 'Station A', a.classification || '—'],
+        trialBLines: [b.station || 'Station B', b.classification || '—'],
+        deltaLines: ['Reversibility & Bonds', `${a.classification || '?'} vs ${b.classification || '?'}`],
+        explanation:
+          'Physical changes alter appearance or state while keeping molecules identical; chemical reactions produce new substances with changed bonds and energy release/absorption.',
+      };
+    },
+  },
+  reportBuilder: ({ classifiedCount = 0, total = 4, measurementsCount = 0 }) => ({
+    experimentTitle: 'Physical vs. Chemical Changes Mastery',
+    principles: [
+      'Melting ice and dissolving sugar change physical state or dispersion while keeping original molecules intact.',
+      'Iron rusting and burning paper rearrange chemical bonds to create iron(III) oxide, CO₂, water vapor, and ash.',
+      'Reversibility, gas bubbles, color shift, and heat/flame are key classroom indicators of chemical reactions.',
+    ],
+    formulas: ['H₂O(s) ⇌ H₂O(l) (Physical)', '4Fe + 3O₂ → 2Fe₂O₃ (Chemical)'],
+    measurementsCount,
+    score: { correct: classifiedCount, total },
+    realWorldApp: 'Metallurgy, battery electrochemistry, food cooking, and alloy recycling distinguish reversible physical processing from irreversible chemical reactions.',
+  }),
+});

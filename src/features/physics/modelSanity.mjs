@@ -54,6 +54,8 @@ console.log('ALL PHYSICS MODEL SANITY CHECKS PASSED');
 // 6. Chemistry: Acids & Bases pH -> indicator color mapping
 import { phToUniversalColor, getSolutionCategory } from '../chemistry/acids-bases/model.js';
 import { calculateRateMultiplier, computeParticleSpeedFactor } from '../chemistry/reaction-rate/model.js';
+import { canPerformSeparationStep } from '../chemistry/separation/model.js';
+import { evaluateChangeClassification } from '../chemistry/changes/model.js';
 import { getOrganellesForCellType } from '../biology/cell-explorer/model.js';
 import { computeTotalMagnification, computeFocusMetrics } from '../biology/microscope/model.js';
 
@@ -95,3 +97,19 @@ assert.equal(blurry4x.isInFocus, false);
 assert.ok(blurry4x.blurPx > 2);
 
 console.log('ALL BIOLOGY GROUP B SANITY CHECKS PASSED');
+
+// 10. Chemistry Group C: Step-locked Separation & Physical/Chemical Classification
+assert.equal(canPerformSeparationStep('initial', 'filter').allowed, false);
+assert.equal(canPerformSeparationStep('initial', 'evaporate').allowed, false);
+assert.equal(canPerformSeparationStep('initial', 'dissolve').allowed, true);
+assert.equal(canPerformSeparationStep('dissolved', 'filter').allowed, true);
+assert.equal(canPerformSeparationStep('dissolved', 'evaporate').allowed, false);
+assert.equal(canPerformSeparationStep('filtered', 'evaporate').allowed, true);
+
+assert.equal(evaluateChangeClassification('melting-ice', 'physical').correct, true);
+assert.equal(evaluateChangeClassification('dissolving-sugar', 'physical').correct, true);
+assert.equal(evaluateChangeClassification('rusting-nail', 'chemical').correct, true);
+assert.equal(evaluateChangeClassification('burning-paper', 'chemical').correct, true);
+assert.equal(evaluateChangeClassification('burning-paper', 'physical').correct, false);
+
+console.log('ALL CHEMISTRY GROUP C SANITY CHECKS PASSED');

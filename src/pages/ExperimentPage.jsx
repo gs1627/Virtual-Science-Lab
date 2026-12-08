@@ -30,14 +30,12 @@ const SimplePendulumExperiment = lazy(() => import('../features/physics/pendulum
 const RefractionExperiment = lazy(() => import('../features/physics/refraction/index'));
 const ProjectileExperiment = lazy(() => import('../features/physics/projectile/index'));
 
-// Chemistry 3D modules (Phase 4 Group A)
+// Chemistry 3D modules (Phase 4 Group A & C)
 const AcidsBasesExperiment = lazy(() => import('../features/chemistry/acids-bases/index'));
 const ReactionRateExperiment = lazy(() => import('../features/chemistry/reaction-rate/index'));
-const SeparationExperiment = lazy(() =>
-  import('../components/experiments/chemistry/SeparationExperiment')
-);
+const SeparationExperiment = lazy(() => import('../features/chemistry/separation/index'));
 const PhysicalChemicalChangesExperiment = lazy(() =>
-  import('../components/experiments/chemistry/PhysicalChemicalChangesExperiment')
+  import('../features/chemistry/changes/index')
 );
 
 // Biology 3D modules (Phase 5 Group B)
@@ -52,6 +50,8 @@ const MIGRATED_AURORA_IDS = new Set([
   'projectile-motion',
   'acids-and-bases',
   'reaction-rate',
+  'separation-of-mixtures',
+  'physical-chemical-changes',
   'cell-explorer',
   'virtual-microscope',
 ]);
