@@ -208,3 +208,7 @@
 - Created `docs/TEACHER_GUIDE.md` covering opening the lab, choosing `High`/`Balanced`/`Low-Power` (`2D Classic`) modes for older hardware, offline availability checks, Notebook/Completion Report exporting & printing, a full directory table of all 12 Physics/Chemistry/Biology experiments, tips for 3–4 students per shared PC, and simple troubleshooting + end-of-class data clearing.
 - Linked `docs/TEACHER_GUIDE.md` from `README.md` and added a dedicated **Help for Teachers** card in `src/pages/Settings.jsx`.
 - Verified cleanly with `npm run verify`.
+
+### 6. Final Release Verification & Deploy Docs (Completed)
+- Added **Deploy Options** section in `README.md` covering Netlify, Cloudflare Pages, Vercel, GitHub Pages, and school LAN/USB deployment.
+- Executed `npm run verify`: `oxlint` (`0 warnings, 0 errors` on `135` files), `modelSanity.mjs` (all 5 subject test suites passed), `vite build` (`16.43s`, shell `94.17 kB` gzip / `90.99 KiB` gzip), and `check:release` (`92` precached assets, `2.69 MB`, zero external URLs/CDN domains).

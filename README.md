@@ -47,11 +47,25 @@ npm run lint
 # Build production bundle + precache sw.js + manifest.webmanifest
 npm run build
 
+# Run full release smoke suite (lint + sanity + build + check:release)
+npm run verify
+
 # Preview production build locally (to test offline service worker)
 npm run preview
 ```
 
 For teacher classroom instructions, see [`docs/TEACHER_GUIDE.md`](docs/TEACHER_GUIDE.md). For offline school LAN/USB deployment instructions, see [`docs/DEPLOY_OFFLINE.md`](docs/DEPLOY_OFFLINE.md). For manual GPU memory & CPU-throttle verification steps, see [`docs/PERF_TEST.md`](docs/PERF_TEST.md).
+
+---
+
+## Deploy Options
+
+The `dist/` output is 100% static (`base: '/'` in `vite.config.js`) and ready for deep-link SPA routing and offline PWA caching:
+
+- **Netlify & Cloudflare Pages:** Preconfigured via `public/_redirects` (`/* /index.html 200`) and `public/_headers` (`no-cache` for `sw.js`, `index.html`, `manifest.webmanifest`; 1-year `immutable` for `/assets/*`). Build command: `npm run build`, publish directory: `dist`.
+- **Vercel:** Preconfigured via `vercel.json` (rewrites non-file routes to `/index.html` with matching cache headers).
+- **GitHub Pages:** Set `base: '/<repo-name>/'` in `vite.config.js` if hosting on a project subpath, then copy `dist/index.html` to `dist/404.html` after building so deep links resolve.
+- **School LAN / USB Stick:** Copy `dist/` (~`2.7 MB`) and serve via `npx serve -s dist -l 4173` (or Nginx `try_files $uri $uri/ /index.html;`). See [`docs/DEPLOY_OFFLINE.md`](docs/DEPLOY_OFFLINE.md) for per-PC first-load caching steps.
 
 ---
 
