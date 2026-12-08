@@ -224,3 +224,10 @@
   - Detailed organelles color-coded by function: double-envelope Nucleus with pores/chromatin/nucleolus, cutaway Mitochondria with folded cristae, Chloroplasts with stacked thylakoid grana, Rough ER + instanced streaming ribosomes, Smooth ER tubules, Golgi cisternae + vesicles, animal Lysosomes + paired Centrioles, Cytoskeleton filaments, and Central Vacuole turgor response.
   - Added hover tooltip, click-to-fly + 6.5s function animation sparks, guided **Protein's Journey** tour (`Nucleus → Rough ER → Golgi → Membrane`), Explode slider with 3D leader lines, layer visibility toggles, `10 µm` scale bar + µm size readouts, and side-by-side **Plant vs Animal Compare** view + comparison table.
   - Verified cleanly via `npm run verify`: `cell-explorer` chunk `40.82 kB` (**`11.75 kB` gzip**), `oxlint` 0 errors/warnings across 138 files, all organelle sanity assertions passed.
+
+### Group 2: Realistic Virtual Microscope Eyepiece & Mechanics (Completed)
+- **2048px Cached Offscreen Slide Rendering (`src/features/biology/microscope/`):**
+  - Pre-draws each slide (`Onion Epidermis` iodine-stained brick cells + nuclei/nucleoli, `Human Cheek Cells` methylene-blue irregular overlapping squamous clusters + debris, `Pond Water` Spirogyra algae + Volvox + live animated Paramecium/Amoeba/Euglena) ONCE onto two `2048×2048` offscreen focal-plane canvases, including coverslip edge, mounting meniscus, and air bubble artifacts.
+  - Circular optical eyepiece viewport renders soft vignette, brighter center illumination, faint chromatic aberration rim at `40×`, fixed optical dust specks, µm scale bar, and live FOV diameter readout (`4500 µm` → `1800 µm` → `450 µm`, scaling `~ 1/magnification`).
+  - Added Iris Diaphragm contrast control, shallower `40×` depth of field (`1.8` vs `6.0` at `4×`), `"Focus Lower"` coarse-knob safeguard at `40×`, 4-step Microscopy Workflow Checklist, and 3D clickable **Label Parts** mode on `LabRoom`.
+  - Verified cleanly via `npm run verify`: `microscope` chunk `31.12 kB` (**`9.44 kB` gzip**), all magnification, FOV, DOF, and 40× safeguard sanity checks passed.

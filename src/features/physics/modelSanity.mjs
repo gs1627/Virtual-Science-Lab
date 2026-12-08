@@ -57,7 +57,7 @@ import { calculateRateMultiplier, computeParticleSpeedFactor } from '../chemistr
 import { canPerformSeparationStep } from '../chemistry/separation/model.js';
 import { evaluateChangeClassification } from '../chemistry/changes/model.js';
 import { getOrganellesForCellType } from '../biology/cell-explorer/model.js';
-import { computeTotalMagnification, computeFocusMetrics } from '../biology/microscope/model.js';
+import { computeTotalMagnification, computeFovMicrons, computeFocusMetrics } from '../biology/microscope/model.js';
 import { getMitosisStageFromTimeline, checkMitosisOrder } from '../biology/mitosis/model.js';
 
 assert.equal(phToUniversalColor(1), '#DC2626');
@@ -91,13 +91,20 @@ assert.ok(animalOrgs.includes('lysosome') && animalOrgs.includes('centriole'));
 assert.ok(animalOrgs.includes('nucleus') && animalOrgs.includes('mitochondria') && animalOrgs.includes('smooth-er'));
 assert.ok(plantList.every((o) => Boolean(o.sizeMicrons)));
 
-// 9. Biology: Virtual Microscope magnification & focus blur
+// 9. Biology: Virtual Microscope magnification, FOV ~ 1/mag, shallow 40x DOF & safeguard
 assert.equal(computeTotalMagnification(4), 40);
 assert.equal(computeTotalMagnification(10), 100);
 assert.equal(computeTotalMagnification(40), 400);
+assert.equal(computeFovMicrons(4), 4500);
+assert.equal(computeFovMicrons(10), 1800);
+assert.equal(computeFovMicrons(40), 450);
 const sharp4x = computeFocusMetrics({ coarse: 42, fine: 0, objectivePower: 4 });
+const sharp40x = computeFocusMetrics({ coarse: 76, fine: 0, objectivePower: 40 });
 assert.equal(sharp4x.isInFocus, true);
 assert.equal(sharp4x.blurPx, 0);
+assert.ok(sharp40x.dofTolerance < sharp4x.dofTolerance, '40x must have shallower depth of field');
+const unsafe40x = computeFocusMetrics({ coarse: 88, fine: 0, objectivePower: 40 });
+assert.equal(unsafe40x.nearSlideLimit40x, true);
 const blurry4x = computeFocusMetrics({ coarse: 10, fine: 0, objectivePower: 4 });
 assert.equal(blurry4x.isInFocus, false);
 assert.ok(blurry4x.blurPx > 2);
