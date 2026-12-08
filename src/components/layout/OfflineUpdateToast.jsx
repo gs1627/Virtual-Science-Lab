@@ -18,10 +18,10 @@ export default function OfflineUpdateToast() {
     >
       <div className="flex-1 min-w-0">
         <p className="text-xs font-bold" style={{ color: 'var(--aurora-text)' }}>
-          New version ready
+          New version ready, reload
         </p>
         <p className="text-[11px]" style={{ color: 'var(--aurora-text-muted)' }}>
-          Reload to apply the latest offline lab modules.
+          Apply the latest cached offline lab modules.
         </p>
       </div>
       <button

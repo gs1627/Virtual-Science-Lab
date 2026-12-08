@@ -52,8 +52,16 @@ export function initOfflinePwa() {
   }
 
   let refreshing = false;
+  let userRequestedReload = false;
+
+  const triggerUserUpdate = (worker) => {
+    if (!worker) return;
+    userRequestedReload = true;
+    worker.postMessage({ type: 'SKIP_WAITING' });
+  };
+
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshing) return;
+    if (!userRequestedReload || refreshing) return;
     refreshing = true;
     window.location.reload();
   });
@@ -63,9 +71,7 @@ export function initOfflinePwa() {
       .register('/sw.js', { scope: '/' })
       .then((reg) => {
         if (reg.waiting) {
-          usePwaStore.getState().setNeedRefresh(() => {
-            reg.waiting?.postMessage({ type: 'SKIP_WAITING' });
-          });
+          usePwaStore.getState().setNeedRefresh(() => triggerUserUpdate(reg.waiting));
         } else if (reg.active) {
           usePwaStore.getState().setOfflineReady();
         }
@@ -76,9 +82,7 @@ export function initOfflinePwa() {
           installing.addEventListener('statechange', () => {
             if (installing.state === 'installed') {
               if (navigator.serviceWorker.controller) {
-                usePwaStore.getState().setNeedRefresh(() => {
-                  installing.postMessage({ type: 'SKIP_WAITING' });
-                });
+                usePwaStore.getState().setNeedRefresh(() => triggerUserUpdate(installing));
               } else {
                 usePwaStore.getState().setOfflineReady();
               }

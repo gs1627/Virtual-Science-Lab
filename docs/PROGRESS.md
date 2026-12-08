@@ -195,3 +195,7 @@
 - Added empty-string-safe inputs with helpful placeholders (`"Your name"`, `"Class / Grade"`, `"Email (optional)"`) in `src/pages/Settings.jsx`.
 - Updated `src/components/layout/Header.jsx` and `src/components/dashboard/HeroSection.jsx` to show personalized greetings only when `displayName` is entered, defaulting otherwise to `"Welcome to the Lab"` (and fixed Hero subtitle to include Biology).
 - Confirmed `MOCK_REMAINS=0` across all `src/` files (zero `lorem`, `TODO`, `FIXME`, `console.log`, or mock `progressData` references).
+
+### 3. Service Worker Update Flow & Release Verification Script (Completed)
+- Audited `src/app/pwa/pwaState.js` and `public/sw.js`: guarded `controllerchange` reload behind explicit `userRequestedReload = true` so `clients.claim()` on first install never interrupts or reloads active sessions, while clicking **Reload** on the `"New version ready, reload"` toast (`OfflineUpdateToast.jsx`) sends `SKIP_WAITING` and reloads once.
+- Created `scripts/check-release.mjs` (`npm run check:release`) verifying `dist/sw.js` version & precache completeness (`/index.html` + all 83 JS/CSS chunks + icons/manifest), zero external URLs/CDN domains, precache total size (`2.69 MB`), and shell JS gzip size against the `250 KB` budget (`npm run lint && npm run build && npm run check:release` passed).
