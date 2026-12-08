@@ -51,7 +51,7 @@ npm run build
 npm run preview
 ```
 
-For offline school LAN/USB deployment instructions, see [`docs/DEPLOY_OFFLINE.md`](docs/DEPLOY_OFFLINE.md). For manual GPU memory & CPU-throttle verification steps, see [`docs/PERF_TEST.md`](docs/PERF_TEST.md).
+For teacher classroom instructions, see [`docs/TEACHER_GUIDE.md`](docs/TEACHER_GUIDE.md). For offline school LAN/USB deployment instructions, see [`docs/DEPLOY_OFFLINE.md`](docs/DEPLOY_OFFLINE.md). For manual GPU memory & CPU-throttle verification steps, see [`docs/PERF_TEST.md`](docs/PERF_TEST.md).
 
 ---
 

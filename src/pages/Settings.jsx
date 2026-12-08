@@ -13,6 +13,7 @@ import {
   Copy,
   Trash2,
   Compass,
+  GraduationCap,
 } from 'lucide-react';
 import { useQualityStore } from '../core3d/quality/qualityStore';
 import { GRAPHICS_MODE_OPTIONS, QUALITY_PRESETS } from '../core3d/quality/presets';
@@ -709,6 +710,85 @@ export default function Settings() {
               </button>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Help for Teachers Quick-Reference */}
+      <div className="aurora-card rounded-2xl p-6 space-y-4">
+        <div
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b"
+          style={{ borderColor: 'var(--aurora-border)' }}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className="w-9 h-9 rounded-xl border flex items-center justify-center"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--accent-physics)',
+              }}
+            >
+              <GraduationCap className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold" style={{ color: 'var(--aurora-text)' }}>
+                Help for Teachers
+              </h2>
+              <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+                Classroom setup tips, shared-PC reset workflow, and full guide link (<code className="font-mono">docs/TEACHER_GUIDE.md</code>)
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={replayTour}
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+            style={{
+              backgroundColor: 'var(--aurora-pill-bg)',
+              borderColor: 'var(--aurora-border)',
+              color: 'var(--aurora-text)',
+            }}
+          >
+            <Compass className="w-3.5 h-3.5" style={{ color: 'var(--accent-physics)' }} />
+            <span>Show 3-Step Student Tour</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div
+            className="p-3.5 rounded-xl border space-y-1.5"
+            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}
+          >
+            <h3 className="font-bold" style={{ color: 'var(--aurora-text)' }}>
+              Older Lab PCs
+            </h3>
+            <p className="leading-relaxed" style={{ color: 'var(--aurora-text-muted)' }}>
+              Select <strong>Low-Power</strong> (or <strong>2D Classic Mode</strong>) above if animations stutter or a machine lacks WebGL2.
+            </p>
+          </div>
+          <div
+            className="p-3.5 rounded-xl border space-y-1.5"
+            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}
+          >
+            <h3 className="font-bold" style={{ color: 'var(--aurora-text)' }}>
+              Groups of 3–4 Students
+            </h3>
+            <p className="leading-relaxed" style={{ color: 'var(--aurora-text-muted)' }}>
+              Assign roles—Predictor, Driver, Notebook Recorder, Reporter—and turn on <strong>Daylight Classroom</strong> or <strong>High Contrast</strong> for projectors.
+            </p>
+          </div>
+          <div
+            className="p-3.5 rounded-xl border space-y-1.5"
+            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}
+          >
+            <h3 className="font-bold" style={{ color: 'var(--aurora-text)' }}>
+              Between Classes
+            </h3>
+            <p className="leading-relaxed" style={{ color: 'var(--aurora-text-muted)' }}>
+              Have groups export Notebook <code className="font-mono">.csv</code> or print their Mastery Report, then click <strong>Clear All Saved Data</strong> above.
+            </p>
+          </div>
         </div>
       </div>
     </div>

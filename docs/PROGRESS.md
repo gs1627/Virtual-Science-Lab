@@ -203,3 +203,8 @@
 ### 4. Production Smoke Pipeline (`npm run verify`) (Completed)
 - Created `scripts/verify.mjs` and added `"sanity"` and `"verify"` scripts in `package.json` to run `npm run lint`, `node src/features/physics/modelSanity.mjs`, `npm run build`, and `npm run check:release` sequentially, stopping immediately on the first non-zero exit code.
 - Executed `npm run verify`: all 4 stages passed in `14s`.
+
+### 5. Teacher Quick-Start Guide & In-App Help (Completed)
+- Created `docs/TEACHER_GUIDE.md` covering opening the lab, choosing `High`/`Balanced`/`Low-Power` (`2D Classic`) modes for older hardware, offline availability checks, Notebook/Completion Report exporting & printing, a full directory table of all 12 Physics/Chemistry/Biology experiments, tips for 3–4 students per shared PC, and simple troubleshooting + end-of-class data clearing.
+- Linked `docs/TEACHER_GUIDE.md` from `README.md` and added a dedicated **Help for Teachers** card in `src/pages/Settings.jsx`.
+- Verified cleanly with `npm run verify`.
