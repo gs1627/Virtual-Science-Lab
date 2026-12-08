@@ -53,3 +53,20 @@
   - `Hero3DCluster`: `9.73 kB` gzip (lazy).
   - Per-experiment chunks: `Refraction` (`2.71 kB`), `Separation` (`3.06 kB`), `PhysicalChemicalChanges` (`4.18 kB`), `ReactionRate` (`11.35 kB`), `AcidsBases` (`11.64 kB`), `SimplePendulum` (`13.28 kB`), `OhmsLaw` (`14.15 kB`), `ReflectionOfLight` (`22.85 kB`) — all **PASS** (`≤ 150 KB` gzip).
 - **Skipped / Deferred:** Runtime browser visual inspection at `1366×768` & `1024×600` (user manual verification checklist provided at end of run).
+
+---
+
+## Phase 2: Shared Learning Tools Generalisation (Completed)
+
+- **Config Contract & Adapters (`src/learning/schema.js`, `src/learning/configs/`):** Created `createExperimentConfig`, `normalizeTermEntry`, `normalizeAppEntry`, `resolveComparisonSchema` (`ohms`, `pendulum`, `reflection`, generic), plus config adapters for Reflection, Ohm's Law, Simple Pendulum, Acids & Bases, and Reaction Rate.
+- **Generalized Components (`src/learning/`):**
+  - `TermExplanationModal.jsx`: unified glossary/laws/apps modal resolving the `reflectionData.js` vs modal field mismatches (`simpleExplanation`/`practicalExample` and `desc`) and folding in `OhmsTermModal` and `PendulumTermModal`.
+  - `LabNotebookModal.jsx`: schema-driven trial comparator (`comparisonSchema` + legacy `comparisonType` fallback), per-experiment `localStorage` note persistence (capped at 50 notes), `.txt` and `.csv` export.
+  - `CompletionReportModal.jsx`: supports `reportBuilder(state)` + direct props, plus `window.print()` PDF export with clean `@media print` CSS.
+  - `LabAssistantPanel.jsx`, `ExperimentGuidePanel.jsx`, `ContextualPopup.jsx`, `ResetConfirmationModal.jsx`: generalized and restyled with Aurora tokens.
+  - Added Section 10 teaching components: `LessonBeatsPlayer.jsx`, `PredictFirstPrompt.jsx`, `CauseEffectBanner.jsx`.
+- **Backwards Compatibility:** Re-exported legacy paths in `src/components/experiments/common/`, `reflection/`, and thin wrappers for `OhmsTermModal` and `PendulumTermModal`.
+
+### Phase 2 Verification
+- `npm run lint` (`oxlint`): **0 warnings, 0 errors** (80 files).
+- `npm run build` (`vite build`): **Passed** (`7.18s`); initial shell `90.24 kB` gzip; all experiment chunks `2.71 kB` – `16.16 kB` gzip.

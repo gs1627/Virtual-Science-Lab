@@ -89,3 +89,29 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--aurora-text-muted);
 }
+
+/* Clean Print Stylesheet for Completion Report PDF export */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .print-report-target,
+  .print-report-target * {
+    visibility: visible !important;
+  }
+  .print-report-target {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
