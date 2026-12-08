@@ -58,7 +58,7 @@ import { canPerformSeparationStep } from '../chemistry/separation/model.js';
 import { evaluateChangeClassification } from '../chemistry/changes/model.js';
 import { getOrganellesForCellType } from '../biology/cell-explorer/model.js';
 import { computeTotalMagnification, computeFovMicrons, computeFocusMetrics } from '../biology/microscope/model.js';
-import { getMitosisStageFromTimeline, checkMitosisOrder } from '../biology/mitosis/model.js';
+import { getDnaMetrics, getMitosisStageFromTimeline, checkMitosisOrder } from '../biology/mitosis/model.js';
 
 assert.equal(phToUniversalColor(1), '#DC2626');
 assert.equal(phToUniversalColor(7), '#10B981');
@@ -127,14 +127,31 @@ assert.equal(evaluateChangeClassification('burning-paper', 'physical').correct, 
 
 console.log('ALL CHEMISTRY GROUP C SANITY CHECKS PASSED');
 
-// 11. Biology Group D: Mitosis timeline stage mapping & PMAT ordering challenge
-assert.equal(getMitosisStageFromTimeline(10).stage.id, 'prophase');
-assert.equal(getMitosisStageFromTimeline(40).stage.id, 'metaphase');
-assert.equal(getMitosisStageFromTimeline(62).stage.id, 'anaphase');
-assert.equal(getMitosisStageFromTimeline(90).stage.id, 'telophase');
-assert.ok(getMitosisStageFromTimeline(90).pinch > 0.5);
-assert.ok(getMitosisStageFromTimeline(40).separation === 0);
-assert.ok(getMitosisStageFromTimeline(75).separation > 0.5);
+// 11. Biology Group D: Full Cell Cycle & Mitosis timeline + DNA content 2C -> 4C -> 2C
+assert.equal(getDnaMetrics(4).chromosomes, 4);
+assert.equal(getDnaMetrics(4).chromatids, 4);
+assert.equal(getDnaMetrics(4).dnaC, 2.0);
+assert.equal(getDnaMetrics(30).chromosomes, 4);
+assert.equal(getDnaMetrics(30).chromatids, 8);
+assert.equal(getDnaMetrics(30).dnaC, 4.0);
+assert.equal(getDnaMetrics(72).chromosomes, 8);
+assert.equal(getDnaMetrics(72).chromatids, 8);
+assert.equal(getDnaMetrics(72).dnaC, 4.0);
+assert.equal(getDnaMetrics(96).chromosomes, 4);
+assert.equal(getDnaMetrics(96).chromatids, 4);
+assert.equal(getDnaMetrics(96).dnaC, 2.0);
+assert.equal(getDnaMetrics(96).perDaughter, true);
+
+assert.equal(getMitosisStageFromTimeline(12).stage.id, 'interphase');
+assert.equal(getMitosisStageFromTimeline(33).stage.id, 'prophase');
+assert.equal(getMitosisStageFromTimeline(46).stage.id, 'prometaphase');
+assert.equal(getMitosisStageFromTimeline(59).stage.id, 'metaphase');
+assert.equal(getMitosisStageFromTimeline(73).stage.id, 'anaphase');
+assert.equal(getMitosisStageFromTimeline(86).stage.id, 'telophase');
+assert.equal(getMitosisStageFromTimeline(96).stage.id, 'cytokinesis');
+assert.ok(getMitosisStageFromTimeline(96).divisionProgress > 0.7);
+assert.ok(getMitosisStageFromTimeline(59).separation === 0);
+assert.ok(getMitosisStageFromTimeline(78).separation > 0.7);
 assert.equal(checkMitosisOrder(['prophase', 'metaphase', 'anaphase', 'telophase']).correct, true);
 assert.equal(checkMitosisOrder(['metaphase', 'prophase', 'anaphase', 'telophase']).correct, false);
 

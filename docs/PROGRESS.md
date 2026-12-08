@@ -231,3 +231,9 @@
   - Circular optical eyepiece viewport renders soft vignette, brighter center illumination, faint chromatic aberration rim at `40×`, fixed optical dust specks, µm scale bar, and live FOV diameter readout (`4500 µm` → `1800 µm` → `450 µm`, scaling `~ 1/magnification`).
   - Added Iris Diaphragm contrast control, shallower `40×` depth of field (`1.8` vs `6.0` at `4×`), `"Focus Lower"` coarse-knob safeguard at `40×`, 4-step Microscopy Workflow Checklist, and 3D clickable **Label Parts** mode on `LabRoom`.
   - Verified cleanly via `npm run verify`: `microscope` chunk `31.12 kB` (**`9.44 kB` gzip**), all magnification, FOV, DOF, and 40× safeguard sanity checks passed.
+
+### Group 3: Mitosis 3D Full Cell Cycle Rebuild (Completed)
+- **Full 7-Stage Cell Cycle (`src/features/biology/mitosis/`, `biologyConfigs.js`):**
+  - Expanded timeline across `Interphase (G1→S→G2)`, `Prophase`, `Prometaphase`, `Metaphase`, `Anaphase`, `Telophase`, and `Cytokinesis` with coiled `TubeGeometry` sister chromatids, centromeres, kinetochores, migrating orthogonal centriole pairs, dynamic `Float32Array` spindle fibers, nuclear envelope dissolution/re-formation, and Animal cleavage furrow vs Plant cell-plate toggle.
+  - Added 4 camera presets (`1` Side, `2` Pole, `3` Cross-Section, `4` Follow Chromosome), `0.5×` slow-motion toggle, live Chromosomes/Chromatids/DNA-content (`2C → 4C → 2C`) tracker + `"In humans: 46 → 92 → 46"` note, live inline SVG DNA-content curve, procedural `"Real cell"` stained micrograph `<canvas>` per stage, **Identify Stage** challenge, **Order PMAT** challenge, and Anaphase nondisjunction Predict-First prompt.
+  - Verified cleanly via `npm run verify`: `mitosis` chunk `33.59 kB` (**`9.92 kB` gzip**), `oxlint` 0 warnings/errors across 138 files, all full cell-cycle & DNA sanity assertions passed.
