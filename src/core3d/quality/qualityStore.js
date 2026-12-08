@@ -35,9 +35,9 @@ export const useQualityStore = create(
       soundEnabled: true,
       autoHints: true,
       profile: {
-        displayName: 'Alex Chen (Student)',
-        grade: 'Grade 9 - Advanced Sciences',
-        email: 'alex.chen@school.edu',
+        displayName: '',
+        grade: '',
+        email: '',
       },
       notifications: {
         dailyReminders: true,
@@ -104,6 +104,11 @@ export const useQualityStore = create(
           highContrast: false,
           soundEnabled: true,
           autoHints: true,
+          profile: {
+            displayName: '',
+            grade: '',
+            email: '',
+          },
           perfToast: null,
         });
       },

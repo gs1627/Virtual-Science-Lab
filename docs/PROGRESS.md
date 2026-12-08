@@ -189,3 +189,9 @@
 - Added `public/_redirects` (`/* /index.html 200`), `public/_headers` (`no-cache` for `/sw.js`, `/index.html`, `/manifest.webmanifest`; 1-year `immutable` for `/assets/*`), and `vercel.json` (non-file SPA rewrites + matching headers).
 - Set explicit `base: '/'` in `vite.config.js` and excluded `_redirects` / `_headers` from `dist/sw.js` precache URLs so Netlify/Cloudflare deploys never abort `cache.addAll`.
 - Documented GitHub Pages subpath `base` and `404.html` fallback in `docs/DEPLOY_OFFLINE.md`.
+
+### 2. Placeholder & Mock Content Cleanup (Completed)
+- Cleared hard-coded demo identity (`"Alex Chen (Student)"`, `"Grade 9 - Advanced Sciences"`, `"alex.chen@school.edu"`) in `src/core3d/quality/qualityStore.js` (initial state and `resetPreferences`).
+- Added empty-string-safe inputs with helpful placeholders (`"Your name"`, `"Class / Grade"`, `"Email (optional)"`) in `src/pages/Settings.jsx`.
+- Updated `src/components/layout/Header.jsx` and `src/components/dashboard/HeroSection.jsx` to show personalized greetings only when `displayName` is entered, defaulting otherwise to `"Welcome to the Lab"` (and fixed Hero subtitle to include Biology).
+- Confirmed `MOCK_REMAINS=0` across all `src/` files (zero `lorem`, `TODO`, `FIXME`, `console.log`, or mock `progressData` references).

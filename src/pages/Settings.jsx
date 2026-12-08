@@ -477,9 +477,9 @@ export default function Settings() {
         </div>
 
         {[
-          { id: 'profile-name', label: 'Display Name', key: 'displayName', type: 'text' },
-          { id: 'profile-grade', label: 'Academic Grade', key: 'grade', type: 'text' },
-          { id: 'profile-email', label: 'Registered Email', key: 'email', type: 'email' },
+          { id: 'profile-name', label: 'Display Name', key: 'displayName', type: 'text', placeholder: 'Your name' },
+          { id: 'profile-grade', label: 'Class / Grade', key: 'grade', type: 'text', placeholder: 'Class / Grade' },
+          { id: 'profile-email', label: 'School Email', key: 'email', type: 'email', placeholder: 'Email (optional)' },
         ].map((field) => (
           <div key={field.id} className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
             <label htmlFor={field.id} className="text-sm font-medium" style={{ color: 'var(--aurora-text)' }}>
@@ -488,7 +488,8 @@ export default function Settings() {
             <input
               id={field.id}
               type={field.type}
-              value={profile[field.key]}
+              value={profile[field.key] || ''}
+              placeholder={field.placeholder}
               onChange={(e) => updateProfile({ [field.key]: e.target.value })}
               className="sm:col-span-2 px-3.5 py-2 min-h-[44px] rounded-xl border text-sm outline-none transition-all"
               style={{

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Sparkles, ArrowRight, Award } from 'lucide-react';
 import { useQuality } from '../../core3d/hooks/useQuality';
+import { useQualityStore } from '../../core3d/quality/qualityStore';
 import { useReducedMotion } from '../../core3d/hooks/useReducedMotion';
 import { getMotionTransition, MOTION_STAGGER } from '../../core3d/motion';
 
@@ -81,6 +82,7 @@ export default function HeroSection() {
   const navigate = useNavigate();
   const containerRef = useRef(null);
   const { isLowPower, classic2DMode, webgl2 } = useQuality();
+  const profileName = useQualityStore((s) => (s.profile?.displayName || '').trim());
   const reducedMotion = useReducedMotion();
 
   const [idleReady, setIdleReady] = useState(false);
@@ -192,7 +194,11 @@ export default function HeroSection() {
             }}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Aurora Observatory • Offline-Ready STEM</span>
+            <span>
+              {profileName
+                ? `Welcome, ${profileName} • Offline-Ready STEM`
+                : 'Welcome to the Lab • Offline-Ready STEM'}
+            </span>
           </div>
 
           <h1
@@ -239,7 +245,7 @@ export default function HeroSection() {
             style={{ color: 'var(--aurora-text-muted)' }}
           >
             Step into your calm, studio-lit virtual laboratory. Manipulate 3D apparatus, collect
-            readings in your Lab Notebook, and master Physics &amp; Chemistry even offline.
+            readings in your Lab Notebook, and master Physics, Chemistry &amp; Biology even offline.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">

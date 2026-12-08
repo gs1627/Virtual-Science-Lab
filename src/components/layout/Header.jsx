@@ -42,6 +42,8 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
 
   const activeTheme = themePreference === 'system' ? resolvedSystemTheme : themePreference;
   const isDaylight = activeTheme === 'daylight';
+  const studentName = (profile?.displayName || '').trim();
+  const greetingText = studentName ? `Welcome, ${studentName}` : 'Welcome to the Lab';
 
   const handleSearch = (query) => {
     setSearchQuery(query);
@@ -95,7 +97,7 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
               className="text-base sm:text-xl font-bold truncate leading-tight"
               style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}
             >
-              Aurora Science Observatory
+              {greetingText}
             </h2>
             <span
               className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border"
@@ -360,7 +362,7 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
             backgroundColor: 'var(--aurora-pill-bg)',
             borderColor: 'var(--aurora-border)',
           }}
-          title={`${profile.displayName} — Open Settings`}
+          title={studentName ? `${studentName} — Open Settings` : 'Student Profile & Settings'}
           aria-label="Open Settings"
         >
           <div
