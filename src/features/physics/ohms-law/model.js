@@ -36,3 +36,17 @@ export function buildOhmsIVCurve(resistance = 10, maxVoltage = 20, step = 2) {
   }
   return points;
 }
+
+export function computeOhmsMicroMetrics({ current = 0, powerWatts = 0, isSwitchClosed = true }) {
+  const activeI = isSwitchClosed ? Math.max(0, Number(current) || 0) : 0;
+  const activeP = isSwitchClosed ? Math.max(0, Number(powerWatts) || 0) : 0;
+  const driftSpeedFactor = Math.min(4.0, activeI * 0.65);
+  const latticeVibration = isSwitchClosed ? Math.min(1.0, 0.06 + Math.sqrt(activeP) * 0.14) : 0.04;
+  const resistorTempC = Math.round(22 + Math.min(220, activeP * 2.4));
+
+  return {
+    driftSpeedFactor: Number(driftSpeedFactor.toFixed(3)),
+    latticeVibration: Number(latticeVibration.toFixed(3)),
+    resistorTempC,
+  };
+}

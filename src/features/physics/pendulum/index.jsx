@@ -46,9 +46,24 @@ export default function SimplePendulumExperiment3D() {
   const [isRunning, setIsRunning] = useState(true);
   const [slowMo, setSlowMo] = useState(false);
   const [explainMode, setExplainMode] = useState(false);
+  const [showVectors, setShowVectors] = useState(true);
   const [resetSignal, setResetSignal] = useState(0);
 
-  const [telemetry, setTelemetry] = useState({ stopwatch: 0, thetaDeg: 15, cycles: 0 });
+  const [telemetry, setTelemetry] = useState({
+    stopwatch: 0,
+    thetaDeg: 15,
+    cycles: 0,
+    kePct: 0,
+    pePct: 100,
+    ke: 0,
+    pe: 0,
+  });
+  const [tenCycleTimer, setTenCycleTimer] = useState({
+    status: 'idle', // 'idle' | 'timing' | 'done'
+    startCycles: 0,
+    startTime: 0,
+    measuredT10: null,
+  });
   const [activePreset, setActivePreset] = useState('front');
   const [presetTrigger, setPresetTrigger] = useState(0);
 
@@ -100,6 +115,22 @@ export default function SimplePendulumExperiment3D() {
       ...prev.slice(0, 49),
     ]);
   }, []);
+
+  const handleTelemetryTick = useCallback(
+    (next) => {
+      setTelemetry(next);
+      setTenCycleTimer((prev) => {
+        if (prev.status !== 'timing') return prev;
+        const completed = next.cycles - prev.startCycles;
+        if (completed >= 10) {
+          const t10 = Math.max(0.01, next.stopwatch - prev.startTime);
+          return { ...prev, status: 'done', measuredT10: t10 };
+        }
+        return prev;
+      });
+    },
+    []
+  );
 
   const handleLengthChange = (newLen) => {
     const clamped = Math.max(10, Math.min(100, Math.round(newLen)));
@@ -398,6 +429,93 @@ export default function SimplePendulumExperiment3D() {
               ))}
             </div>
 
+            {/* Live Kinetic vs Potential Energy Bar + Vector Legend */}
+            <div className="p-3 rounded-xl border space-y-2" style={{ backgroundColor: 'var(--aurora-bg)', borderColor: 'var(--aurora-border)' }}>
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold" style={{ color: '#5EEAD4' }}>
+                  Kinetic Energy (Eₖ): {telemetry.kePct}%
+                </span>
+                <span className="text-[10px]" style={{ color: 'var(--aurora-text-muted)' }}>
+                  Vectors: <strong style={{ color: '#5EEAD4' }}>v</strong> tangent • <strong style={{ color: '#FB7185' }}>a</strong> restoring
+                </span>
+                <span className="font-bold" style={{ color: '#F6B73C' }}>
+                  Potential Energy (Eₚ): {telemetry.pePct}%
+                </span>
+              </div>
+              <div className="h-2.5 w-full rounded-full overflow-hidden flex border" style={{ borderColor: 'var(--aurora-border)' }}>
+                <div
+                  className="h-full transition-all duration-75"
+                  style={{ width: `${telemetry.kePct}%`, backgroundColor: '#5EEAD4' }}
+                />
+                <div
+                  className="h-full transition-all duration-75"
+                  style={{ width: `${telemetry.pePct}%`, backgroundColor: '#F6B73C' }}
+                />
+              </div>
+            </div>
+
+            {/* Dedicated 10-Oscillation Stopwatch */}
+            <div className="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-3" style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}>
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--aurora-text)' }}>
+                  <Clock className="w-3.5 h-3.5" style={{ color: 'var(--accent-physics)' }} />
+                  <span>10-Oscillation Lab Stopwatch</span>
+                </div>
+                <p className="text-[11px] font-mono mt-0.5" style={{ color: 'var(--aurora-text-muted)' }}>
+                  {tenCycleTimer.status === 'idle' && 'Click Start to time 10 complete swings and reduce reaction error.'}
+                  {tenCycleTimer.status === 'timing' &&
+                    `Timing: ${Math.min(10, telemetry.cycles - tenCycleTimer.startCycles)} / 10 swings (${Math.max(0, telemetry.stopwatch - tenCycleTimer.startTime).toFixed(2)} s)`}
+                  {tenCycleTimer.status === 'done' &&
+                    `t₁₀ = ${tenCycleTimer.measuredT10.toFixed(2)} s → T_avg = ${(tenCycleTimer.measuredT10 / 10).toFixed(3)} s (theory ${periodExact.toFixed(3)} s)`}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {tenCycleTimer.status !== 'timing' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsRunning(true);
+                      setTenCycleTimer({
+                        status: 'timing',
+                        startCycles: telemetry.cycles,
+                        startTime: telemetry.stopwatch,
+                        measuredT10: null,
+                      });
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent-physics)' }}
+                  >
+                    {tenCycleTimer.status === 'done' ? 'Re-time 10' : 'Start 10 Cycles'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setTenCycleTimer({ status: 'idle', startCycles: 0, startTime: 0, measuredT10: null })}
+                    className="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer"
+                    style={{ borderColor: 'var(--aurora-border)', color: 'var(--aurora-text-muted)' }}
+                  >
+                    Cancel
+                  </button>
+                )}
+                {tenCycleTimer.status === 'done' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addNotebookEntry(
+                        '10-Oscillation Timing Trial',
+                        `L = ${lengthCm}cm on ${gravity.name}: t₁₀ = ${tenCycleTimer.measuredT10.toFixed(2)}s`,
+                        `T_avg = ${(tenCycleTimer.measuredT10 / 10).toFixed(3)}s`
+                      )
+                    }
+                    className="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer"
+                    style={{ borderColor: '#5EEAD4', color: '#5EEAD4' }}
+                  >
+                    Log T_avg
+                  </button>
+                )}
+              </div>
+            </div>
+
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -411,6 +529,18 @@ export default function SimplePendulumExperiment3D() {
               >
                 {isRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                 <span>{isRunning ? 'Pause' : 'Release'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowVectors((v) => !v)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer"
+                style={{
+                  backgroundColor: showVectors ? 'rgba(94, 234, 212, 0.2)' : 'var(--aurora-bg)',
+                  borderColor: showVectors ? '#5EEAD4' : 'var(--aurora-border)',
+                  color: showVectors ? '#5EEAD4' : 'var(--aurora-text-muted)',
+                }}
+              >
+                <span>Vectors (v, a)</span>
               </button>
               <button
                 type="button"
@@ -439,8 +569,9 @@ export default function SimplePendulumExperiment3D() {
               isRunning={isRunning}
               slowMo={slowMo}
               explainMode={explainMode}
+              showVectors={showVectors}
               resetSignal={resetSignal}
-              onTelemetryTick={setTelemetry}
+              onTelemetryTick={handleTelemetryTick}
               activePreset={activePreset}
               presetTrigger={presetTrigger}
             />
@@ -476,6 +607,93 @@ export default function SimplePendulumExperiment3D() {
                   </span>
                 </div>
               ))}
+            </div>
+
+            {/* Live Kinetic vs Potential Energy Bar + Vector Legend */}
+            <div className="p-3 rounded-xl border space-y-2" style={{ backgroundColor: 'var(--aurora-bg)', borderColor: 'var(--aurora-border)' }}>
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold" style={{ color: '#5EEAD4' }}>
+                  Kinetic Energy (Eₖ): {telemetry.kePct}%
+                </span>
+                <span className="text-[10px]" style={{ color: 'var(--aurora-text-muted)' }}>
+                  Vectors: <strong style={{ color: '#5EEAD4' }}>v</strong> tangent • <strong style={{ color: '#FB7185' }}>a</strong> restoring
+                </span>
+                <span className="font-bold" style={{ color: '#F6B73C' }}>
+                  Potential Energy (Eₚ): {telemetry.pePct}%
+                </span>
+              </div>
+              <div className="h-2.5 w-full rounded-full overflow-hidden flex border" style={{ borderColor: 'var(--aurora-border)' }}>
+                <div
+                  className="h-full transition-all duration-75"
+                  style={{ width: `${telemetry.kePct}%`, backgroundColor: '#5EEAD4' }}
+                />
+                <div
+                  className="h-full transition-all duration-75"
+                  style={{ width: `${telemetry.pePct}%`, backgroundColor: '#F6B73C' }}
+                />
+              </div>
+            </div>
+
+            {/* Dedicated 10-Oscillation Stopwatch */}
+            <div className="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-3" style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}>
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--aurora-text)' }}>
+                  <Clock className="w-3.5 h-3.5" style={{ color: 'var(--accent-physics)' }} />
+                  <span>10-Oscillation Lab Stopwatch</span>
+                </div>
+                <p className="text-[11px] font-mono mt-0.5" style={{ color: 'var(--aurora-text-muted)' }}>
+                  {tenCycleTimer.status === 'idle' && 'Click Start to time 10 complete swings and reduce reaction error.'}
+                  {tenCycleTimer.status === 'timing' &&
+                    `Timing: ${Math.min(10, telemetry.cycles - tenCycleTimer.startCycles)} / 10 swings (${Math.max(0, telemetry.stopwatch - tenCycleTimer.startTime).toFixed(2)} s)`}
+                  {tenCycleTimer.status === 'done' &&
+                    `t₁₀ = ${tenCycleTimer.measuredT10.toFixed(2)} s → T_avg = ${(tenCycleTimer.measuredT10 / 10).toFixed(3)} s (theory ${periodExact.toFixed(3)} s)`}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {tenCycleTimer.status !== 'timing' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsRunning(true);
+                      setTenCycleTimer({
+                        status: 'timing',
+                        startCycles: telemetry.cycles,
+                        startTime: telemetry.stopwatch,
+                        measuredT10: null,
+                      });
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent-physics)' }}
+                  >
+                    {tenCycleTimer.status === 'done' ? 'Re-time 10' : 'Start 10 Cycles'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setTenCycleTimer({ status: 'idle', startCycles: 0, startTime: 0, measuredT10: null })}
+                    className="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer"
+                    style={{ borderColor: 'var(--aurora-border)', color: 'var(--aurora-text-muted)' }}
+                  >
+                    Cancel
+                  </button>
+                )}
+                {tenCycleTimer.status === 'done' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addNotebookEntry(
+                        '10-Oscillation Timing Trial',
+                        `L = ${lengthCm}cm on ${gravity.name}: t₁₀ = ${tenCycleTimer.measuredT10.toFixed(2)}s`,
+                        `T_avg = ${(tenCycleTimer.measuredT10 / 10).toFixed(3)}s`
+                      )
+                    }
+                    className="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer"
+                    style={{ borderColor: '#5EEAD4', color: '#5EEAD4' }}
+                  >
+                    Log T_avg
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Sliders */}

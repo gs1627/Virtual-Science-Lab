@@ -3,7 +3,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import LabCanvas from '../../../core3d/LabCanvas';
-import LabStage from '../../../core3d/LabStage';
+import LabRoom from '../../../core3d/LabRoom';
+import Annotation from '../../../core3d/Annotation';
 import CameraRig from '../../../core3d/CameraRig';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useReducedMotion } from '../../../core3d/hooks/useReducedMotion';
@@ -163,7 +164,7 @@ function ReflectionBenchContent({
   const labelY = originY + Math.max(0.9, labelRadius * Math.cos(rad / 2));
 
   return (
-    <LabStage subject="physics" platformRadius={4.6} platformY={-0.05}>
+    <LabRoom subject="physics" platformRadius={4.6} platformY={-0.05} benchWidth={5.4} benchDepth={2.4}>
       <CameraRig
         presets={reflectionConfig.cameraPresets}
         activePreset={activePreset}
@@ -186,16 +187,17 @@ function ReflectionBenchContent({
         </mesh>
       )}
 
-      {/* Plane Mirror with Bevelled Brass Frame */}
+      {/* Plane Mirror with Bevelled Brass Frame + Silver Backing */}
       <group position={[0, originY, 0]}>
         <mesh position={[0, -0.02, 0]} receiveShadow={!isLowPower}>
-          <boxGeometry args={[4.4, 0.08, 1.3]} />
-          <meshStandardMaterial color="#C89B3C" metalness={0.85} roughness={0.24} />
+          <boxGeometry args={[4.44, 0.08, 1.34]} />
+          <meshStandardMaterial color="#C89B3C" metalness={0.85} roughness={0.22} />
         </mesh>
         <mesh position={[0, 0.025, 0]}>
           <boxGeometry args={[4.1, 0.02, 1.05]} />
-          <meshStandardMaterial color="#CFE8FF" metalness={0.96} roughness={0.06} />
+          <meshStandardMaterial color="#CFE8FF" metalness={0.96} roughness={0.05} />
         </mesh>
+        <Annotation position={[-1.65, 0.05, 0.45]} label="Plane Mirror" color="#C89B3C" stemHeight={0.24} />
       </group>
 
       {/* Protractor Arc & Ticks */}
@@ -344,7 +346,7 @@ function ReflectionBenchContent({
           </span>
         </Html>
       </group>
-    </LabStage>
+    </LabRoom>
   );
 }
 

@@ -237,3 +237,15 @@
   - Expanded timeline across `Interphase (G1→S→G2)`, `Prophase`, `Prometaphase`, `Metaphase`, `Anaphase`, `Telophase`, and `Cytokinesis` with coiled `TubeGeometry` sister chromatids, centromeres, kinetochores, migrating orthogonal centriole pairs, dynamic `Float32Array` spindle fibers, nuclear envelope dissolution/re-formation, and Animal cleavage furrow vs Plant cell-plate toggle.
   - Added 4 camera presets (`1` Side, `2` Pole, `3` Cross-Section, `4` Follow Chromosome), `0.5×` slow-motion toggle, live Chromosomes/Chromatids/DNA-content (`2C → 4C → 2C`) tracker + `"In humans: 46 → 92 → 46"` note, live inline SVG DNA-content curve, procedural `"Real cell"` stained micrograph `<canvas>` per stage, **Identify Stage** challenge, **Order PMAT** challenge, and Anaphase nondisjunction Predict-First prompt.
   - Verified cleanly via `npm run verify`: `mitosis` chunk `33.59 kB` (**`9.92 kB` gzip**), `oxlint` 0 warnings/errors across 138 files, all full cell-cycle & DNA sanity assertions passed.
+
+### Group 4: Polish Physics (Ohm's Law, Pendulum, Reflection, Refraction) (Completed)
+- **Ohm's Law (`src/features/physics/ohms-law/`):**
+  - Switched 3D scene to `LabRoom`, added bevelled breadboard rim, brass resistor end caps, additive bulb glow halo in non-Low mode, and `Annotation` pins.
+  - Added `"What's happening inside?"` `ConceptLens` (**Particle View** `<canvas>`) showing free electrons drifting faster with higher current `I` and metallic lattice ions vibrating harder as thermal power `P = I²R` increases, plus live `V = I × R` formula readout.
+- **Simple Pendulum (`src/features/physics/pendulum/`):**
+  - Switched 3D scene to `LabRoom`, added brass gantry footings and `Annotation` on Pivot, plus toggling tangential velocity (`v`, cyan) and restoring acceleration (`a`, rose) 3D vectors on the swinging bob.
+  - Added live **Kinetic (`Eₖ`) vs Potential (`Eₚ`) Energy Bar** swapping during swing and a dedicated **10-Oscillation Lab Stopwatch** (`t₁₀ / 10` average period + Notebook logger).
+- **Reflection & Refraction (`src/features/physics/reflection/`, `refraction/`, `WavefrontViewCanvas.jsx`):**
+  - Switched both 3D scenes to `LabRoom` with bevelled optics, `Annotation` callouts, and Refraction `AngleArc` markers (`θ₁`, `θ₂` / `θᵣ` on TIR) + additive glow beams.
+  - Added `"What's happening inside?"` `ConceptLens` (**Wavefront View** `<canvas>`) visualizing parallel wavefronts reflecting symmetrically (`θᵢ = θᵣ`) or refracting across media boundaries with live speed readouts (`v = c/n`) and live updating Reflection & Snell formulas.
+- **Verification:** `npm run verify` passed cleanly (`oxlint`: 0 warnings/errors across 139 files; all 6 physics/chemistry/biology sanity check groups passed; `ohms-law` `8.77 kB` gzip, `pendulum` `8.70 kB` gzip, `reflection` `7.60 kB` gzip, `refraction` `5.34 kB` gzip; shell JS `91.00 kB` gzip).

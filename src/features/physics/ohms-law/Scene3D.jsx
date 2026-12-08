@@ -3,7 +3,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import LabCanvas from '../../../core3d/LabCanvas';
-import LabStage from '../../../core3d/LabStage';
+import LabRoom from '../../../core3d/LabRoom';
+import Annotation from '../../../core3d/Annotation';
 import CameraRig from '../../../core3d/CameraRig';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useReducedMotion } from '../../../core3d/hooks/useReducedMotion';
@@ -167,7 +168,7 @@ function CircuitBench({
     simState;
 
   return (
-    <LabStage subject="physics" platformRadius={4.3} platformY={-0.05}>
+    <LabRoom subject="physics" platformRadius={4.3} platformY={-0.05} benchWidth={6.1} benchDepth={3.7}>
       <CameraRig
         presets={ohmsConfig.cameraPresets}
         activePreset={activePreset}
@@ -177,10 +178,14 @@ function CircuitBench({
         maxDistance={13}
       />
 
-      {/* Breadboard Base Plate */}
+      {/* Breadboard Base Plate + Bevel Rim */}
       <mesh position={[0, 0.06, 0]} receiveShadow={!isLowPower}>
         <boxGeometry args={[5.8, 0.12, 3.4]} />
-        <meshStandardMaterial color="#141E33" roughness={0.75} metalness={0.18} />
+        <meshStandardMaterial color="#141E33" roughness={0.72} metalness={0.2} />
+      </mesh>
+      <mesh position={[0, 0.025, 0]}>
+        <boxGeometry args={[5.92, 0.05, 3.52]} />
+        <meshStandardMaterial color="#334155" roughness={0.35} metalness={0.75} />
       </mesh>
 
       {/* Main Conducting Wire Loop */}
@@ -215,11 +220,7 @@ function CircuitBench({
           <boxGeometry args={[0.72, 0.08, 1.12]} />
           <meshStandardMaterial color="#F6B73C" roughness={0.3} metalness={0.7} />
         </mesh>
-        <Html position={[0, 0.65, 0]} center>
-          <span className="px-2 py-0.5 rounded bg-slate-950/90 border border-amber-400/50 text-amber-300 text-[10px] font-mono font-bold whitespace-nowrap">
-            DC Source: {voltage} V
-          </span>
-        </Html>
+        <Annotation position={[0, 0.42, 0]} label="Battery" sublabel={`${voltage} V`} color="#F6B73C" stemHeight={0.28} />
       </group>
 
       {/* Resistor / Rheostat (Back Center) */}
@@ -233,18 +234,20 @@ function CircuitBench({
             roughness={0.4}
           />
         </mesh>
-        {/* Color bands */}
+        {/* Brass End Caps & Color bands */}
+        {[-0.64, 0.64].map((x, idx) => (
+          <mesh key={`cap-${idx}`} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.245, 0.245, 0.09, 14]} />
+            <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.22} />
+          </mesh>
+        ))}
         {[-0.3, 0, 0.3].map((x, idx) => (
           <mesh key={idx} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.23, 0.23, 0.08, 14]} />
             <meshStandardMaterial color={idx === 1 ? '#F6B73C' : '#DC2626'} />
           </mesh>
         ))}
-        <Html position={[0, 0.55, 0]} center>
-          <span className="px-2 py-0.5 rounded bg-slate-950/90 border border-white/15 text-slate-200 text-[10px] font-mono font-bold whitespace-nowrap">
-            Resistor: {resistance} Ω
-          </span>
-        </Html>
+        <Annotation position={[0, 0.24, 0]} label="Resistor" sublabel={`${resistance} Ω`} color="#FB923C" stemHeight={0.28} />
       </group>
 
       {/* Ammeter (Series, Back Right) */}
@@ -284,6 +287,19 @@ function CircuitBench({
             roughness={0.1}
           />
         </mesh>
+        {!isLowPower && isSwitchClosed && bulbIntensity > 0.15 && (
+          <mesh position={[0, 0.42, 0]}>
+            <sphereGeometry args={[0.44, 16, 14]} />
+            <meshBasicMaterial
+              color="#FBBF24"
+              transparent
+              opacity={Math.min(0.32, bulbIntensity * 0.16)}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
+        <Annotation position={[0, 0.72, 0]} label="Bulb" sublabel={`${simState.powerWatts.toFixed(1)} W`} color="#FBBF24" stemHeight={0.2} />
         {isSwitchClosed && bulbIntensity > 0.2 && !isLowPower && (
           <pointLight position={[0, 0.6, 0]} color="#F6B73C" intensity={bulbIntensity * 1.5} distance={4} />
         )}
@@ -318,7 +334,7 @@ function CircuitBench({
           </button>
         </Html>
       </group>
-    </LabStage>
+    </LabRoom>
   );
 }
 

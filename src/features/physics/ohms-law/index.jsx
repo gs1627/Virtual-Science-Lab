@@ -12,7 +12,9 @@ import {
   Gauge,
 } from 'lucide-react';
 import Scene3D from './Scene3D';
-import { computeOhmsState } from './model';
+import { computeOhmsState, computeOhmsMicroMetrics } from './model';
+import ConceptLens from '../../../core3d/ConceptLens';
+import { useReducedMotion } from '../../../core3d/hooks/useReducedMotion';
 import { ohmsConfig } from '../../../learning/configs/ohmsConfig';
 import OhmsGraph from '../../../components/experiments/physics/OhmsGraph';
 import { OHMS_CHALLENGES } from '../../../components/experiments/physics/ohmsData';
@@ -29,6 +31,119 @@ import { useQuality } from '../../../core3d/hooks/useQuality';
 const LegacyOhmsLawExperiment = lazy(() =>
   import('../../../components/experiments/physics/OhmsLawExperiment')
 );
+
+function ResistorParticleCanvas({ driftSpeedFactor, latticeVibration, resistorTempC, current, isSwitchClosed }) {
+  const canvasRef = useRef(null);
+  const reducedMotion = useReducedMotion();
+  const electronsRef = useRef(
+    Array.from({ length: 24 }, (_, idx) => ({
+      x: ((idx * 37) % 300),
+      y: 16 + ((idx * 29) % 86),
+      phase: idx * 0.7,
+    }))
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    let rafId = 0;
+    let lastTs = performance.now();
+
+    const drawFrame = (now) => {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const t = now * 0.001;
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.fillStyle = '#090F1E';
+      ctx.fillRect(0, 0, W, H);
+
+      // Conductor wire walls
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(0, 0, W, 10);
+      ctx.fillRect(0, H - 10, W, 10);
+
+      // Thermal glow tint in lattice when heated
+      const heatAlpha = Math.min(0.32, Math.max(0, (resistorTempC - 25) / 220) * 0.35);
+      if (heatAlpha > 0.01) {
+        const g = ctx.createLinearGradient(0, 0, W, 0);
+        g.addColorStop(0, 'rgba(249, 115, 22, 0.03)');
+        g.addColorStop(0.5, `rgba(249, 115, 22, ${heatAlpha})`);
+        g.addColorStop(1, 'rgba(249, 115, 22, 0.03)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 10, W, H - 20);
+      }
+
+      // Vibrating metallic cation lattice (+)
+      const cols = 7;
+      const rows = 3;
+      const vibAmp = reducedMotion ? 0 : latticeVibration * 5.2;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const baseX = 28 + c * 42;
+          const baseY = 30 + r * 30;
+          const vx = Math.sin(t * (10 + latticeVibration * 24) + c * 1.9 + r) * vibAmp;
+          const vy = Math.cos(t * (12 + latticeVibration * 22) + r * 2.3 + c) * vibAmp;
+
+          ctx.fillStyle = resistorTempC > 85 ? '#FB923C' : '#F59E0B';
+          ctx.beginPath();
+          ctx.arc(baseX + vx, baseY + vy, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#070B14';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('+', baseX + vx, baseY + vy + 0.5);
+        }
+      }
+
+      // Free electrons (-) drifting faster with higher current I
+      const pxPerSec = reducedMotion || !isSwitchClosed ? 0 : 18 + driftSpeedFactor * 52;
+      for (const el of electronsRef.current) {
+        el.x = (el.x + pxPerSec * dt) % W;
+        const jiggle = !reducedMotion && isSwitchClosed ? Math.sin(t * 9 + el.phase) * (2.5 + latticeVibration * 4) : 0;
+        const ey = Math.max(16, Math.min(H - 16, el.y + jiggle));
+
+        if (isSwitchClosed && current > 0.05) {
+          ctx.strokeStyle = 'rgba(94, 234, 212, 0.35)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(el.x - Math.min(14, 3 + driftSpeedFactor * 4), ey);
+          ctx.lineTo(el.x, ey);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = isSwitchClosed && current > 0 ? '#5EEAD4' : '#64748B';
+        ctx.beginPath();
+        ctx.arc(el.x, ey, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!reducedMotion) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    rafId = requestAnimationFrame(drawFrame);
+    return () => cancelAnimationFrame(rafId);
+  }, [driftSpeedFactor, latticeVibration, resistorTempC, current, isSwitchClosed, reducedMotion]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={300}
+      height={118}
+      className="w-full h-[112px] rounded-xl border block"
+      style={{ borderColor: 'var(--aurora-border)' }}
+      aria-label="Particle view of electron drift and vibrating resistor lattice ions"
+    />
+  );
+}
 
 export default function OhmsLawExperiment3D() {
   const { canRender3D } = useQuality();
@@ -68,6 +183,11 @@ export default function OhmsLawExperiment3D() {
     () => computeOhmsState({ voltage, resistance, isSwitchClosed }),
     [voltage, resistance, isSwitchClosed]
   );
+  const micro = computeOhmsMicroMetrics({
+    current: simState.current,
+    powerWatts: simState.powerWatts,
+    isSwitchClosed,
+  });
 
   const showCaption = useCallback((text) => {
     setCauseCaption(text);
@@ -521,10 +641,26 @@ export default function OhmsLawExperiment3D() {
                 />
               </div>
             </div>
+
+            {/* Live Updating Ohm's Law Formula Strip */}
+            <div
+              className="px-3 py-2 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+              style={{ backgroundColor: 'var(--aurora-bg)', borderColor: 'var(--aurora-border)' }}
+            >
+              <span style={{ color: 'var(--aurora-text)' }}>
+                <strong style={{ color: 'var(--accent-physics)' }}>V = I × R</strong>
+                <span className="ml-2" style={{ color: 'var(--aurora-text-muted)' }}>
+                  {isSwitchClosed ? `${voltage} V = ${simState.current.toFixed(2)} A × ${resistance} Ω` : 'Open circuit (I = 0.00 A)'}
+                </span>
+              </span>
+              <span style={{ color: '#FB923C' }}>
+                P = I²R = {simState.powerWatts.toFixed(1)} W
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Right: Docked I-V Graph + Challenges + Predict First */}
+        {/* Right: Docked I-V Graph + ConceptLens Particle View + Challenges + Predict First */}
         <div className="lg:col-span-5 flex flex-col space-y-4">
           <div className="legacy-surface">
             <OhmsGraph
@@ -534,6 +670,24 @@ export default function OhmsLawExperiment3D() {
               isSwitchClosed={isSwitchClosed}
             />
           </div>
+
+          <ConceptLens
+            title="What's happening inside?"
+            badge="Particle View"
+            summary="Electrons (cyan) drift faster with higher current I; resistor ions (+) vibrate harder as P = I²R heats the lattice."
+          >
+            <ResistorParticleCanvas
+              driftSpeedFactor={micro.driftSpeedFactor}
+              latticeVibration={micro.latticeVibration}
+              resistorTempC={micro.resistorTempC}
+              current={simState.current}
+              isSwitchClosed={isSwitchClosed}
+            />
+            <div className="flex items-center justify-between text-[11px] font-mono" style={{ color: 'var(--aurora-text-muted)' }}>
+              <span>Drift speed: {micro.driftSpeedFactor.toFixed(2)}×</span>
+              <span>Lattice temp: {micro.resistorTempC}°C</span>
+            </div>
+          </ConceptLens>
 
           <PredictFirstPrompt
             question="If you keep Voltage at 10V and double Resistance from 10Ω to 20Ω, what happens to Current?"

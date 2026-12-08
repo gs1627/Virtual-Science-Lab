@@ -22,3 +22,9 @@ export function computeSnellRefraction(n1, n2, incidentDeg) {
     isTIR,
   };
 }
+
+export function computeWaveSpeed(n = 1.0) {
+  const safeN = Math.max(1.0, Number(n) || 1.0);
+  // Returns speed in 10^8 m/s using c = 2.998 x 10^8 m/s
+  return Number((2.998 / safeN).toFixed(3));
+}

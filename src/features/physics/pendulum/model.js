@@ -58,3 +58,25 @@ export function buildPeriodLengthCurve(g = 9.8) {
   }
   return points;
 }
+
+export function computePendulumEnergy({
+  thetaRad = 0,
+  omegaRadPerSec = 0,
+  lengthMeters = 0.5,
+  g = 9.8,
+  massKg = 1.0,
+}) {
+  const h = Math.max(0, lengthMeters * (1 - Math.cos(thetaRad)));
+  const speed = lengthMeters * omegaRadPerSec;
+  const pe = massKg * g * h;
+  const ke = 0.5 * massKg * speed * speed;
+  const total = Math.max(1e-6, pe + ke);
+
+  return {
+    ke: Number(ke.toFixed(4)),
+    pe: Number(pe.toFixed(4)),
+    total: Number((pe + ke).toFixed(4)),
+    kePct: Math.round((ke / total) * 100),
+    pePct: Math.round((pe / total) * 100),
+  };
+}

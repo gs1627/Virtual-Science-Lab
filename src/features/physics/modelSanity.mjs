@@ -1,9 +1,9 @@
 // Sanity checks for Phase 3 Physics models (run via `node src/features/physics/modelSanity.mjs`)
 import assert from 'node:assert/strict';
 import { computeReflectionVectors, isReflectionTargetHit } from './reflection/model.js';
-import { computeOhmsState } from './ohms-law/model.js';
-import { smallAnglePeriod, largeAnglePeriodApprox, stepPendulumRK4 } from './pendulum/model.js';
-import { computeSnellRefraction } from './refraction/model.js';
+import { computeOhmsState, computeOhmsMicroMetrics } from './ohms-law/model.js';
+import { smallAnglePeriod, largeAnglePeriodApprox, stepPendulumRK4, computePendulumEnergy } from './pendulum/model.js';
+import { computeSnellRefraction, computeWaveSpeed } from './refraction/model.js';
 import { computeProjectileMetrics } from './projectile/model.js';
 
 // 1. Reflection: theta_i === theta_r and target hit at 55 deg
@@ -156,3 +156,24 @@ assert.equal(checkMitosisOrder(['prophase', 'metaphase', 'anaphase', 'telophase'
 assert.equal(checkMitosisOrder(['metaphase', 'prophase', 'anaphase', 'telophase']).correct, false);
 
 console.log('ALL BIOLOGY GROUP D SANITY CHECKS PASSED');
+
+// 12. Physics Quality Upgrade Group 4: Micro-metrics, Pendulum KE/PE energy balance, Wave speed v = c/n
+const ohmsLow = computeOhmsMicroMetrics({ current: 0.5, powerWatts: 2.5, isSwitchClosed: true });
+const ohmsHigh = computeOhmsMicroMetrics({ current: 3.0, powerWatts: 45, isSwitchClosed: true });
+assert.ok(ohmsHigh.driftSpeedFactor > ohmsLow.driftSpeedFactor);
+assert.ok(ohmsHigh.latticeVibration > ohmsLow.latticeVibration);
+assert.ok(ohmsHigh.resistorTempC > ohmsLow.resistorTempC);
+assert.equal(computeOhmsMicroMetrics({ current: 2.0, powerWatts: 20, isSwitchClosed: false }).driftSpeedFactor, 0);
+
+const topEnergy = computePendulumEnergy({ thetaRad: 0.3, omegaRadPerSec: 0, lengthMeters: 1.0, g: 9.8 });
+assert.equal(topEnergy.kePct, 0);
+assert.equal(topEnergy.pePct, 100);
+const bottomEnergy = computePendulumEnergy({ thetaRad: 0, omegaRadPerSec: 1.2, lengthMeters: 1.0, g: 9.8 });
+assert.equal(bottomEnergy.kePct, 100);
+assert.equal(bottomEnergy.pePct, 0);
+
+assert.equal(computeWaveSpeed(1.0), 2.998);
+assert.ok(computeWaveSpeed(1.5) < computeWaveSpeed(1.0));
+assert.ok(Math.abs(computeWaveSpeed(1.5) - 1.999) < 0.01);
+
+console.log('ALL PHYSICS GROUP 4 UPGRADE SANITY CHECKS PASSED');

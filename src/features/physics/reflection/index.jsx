@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import Scene3D from './Scene3D';
 import { clampIncidentAngle, isReflectionTargetHit } from './model';
+import ConceptLens from '../../../core3d/ConceptLens';
+import WavefrontViewCanvas from '../WavefrontViewCanvas';
 import { reflectionConfig } from '../../../learning/configs/reflectionConfig';
 import ExperimentGuidePanel from '../../../learning/GuidePanel/ExperimentGuidePanel';
 import LabAssistantPanel from '../../../learning/LabAssistant/LabAssistantPanel';
@@ -649,6 +651,26 @@ export default function ReflectionExperiment3D() {
                 )
               }
             />
+
+            <ConceptLens
+              title="What's happening inside?"
+              badge="Wavefront View"
+              summary="Each flat wavefront reflects off the mirror symmetrically, keeping wavelength λ and speed v = c/n constant."
+            >
+              <WavefrontViewCanvas mode="reflection" incidentDeg={angle} refractedDeg={angle} n1={1.0} n2={1.0} />
+              <div
+                className="px-3 py-2 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+                style={{ backgroundColor: 'var(--aurora-bg)', borderColor: 'var(--aurora-border)' }}
+              >
+                <span style={{ color: 'var(--aurora-text)' }}>
+                  <strong style={{ color: 'var(--accent-physics)' }}>θᵢ = θᵣ</strong>
+                  <span className="ml-2" style={{ color: 'var(--aurora-text-muted)' }}>
+                    {angle}° = {angle}°
+                  </span>
+                </span>
+                <span style={{ color: '#5EEAD4' }}>v = 3.00 × 10⁸ m/s</span>
+              </div>
+            </ConceptLens>
 
             {!canRender3D && (
               <p className="text-[11px]" style={{ color: 'var(--aurora-text-muted)' }}>

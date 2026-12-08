@@ -1,7 +1,9 @@
 import { lazy, Suspense, useState, useMemo, useCallback } from 'react';
 import { Compass, RotateCcw, BookMarked, Award, Sparkles } from 'lucide-react';
 import Scene3D from './Scene3D';
-import { OPTICAL_MEDIA, computeSnellRefraction } from './model';
+import { OPTICAL_MEDIA, computeSnellRefraction, computeWaveSpeed } from './model';
+import ConceptLens from '../../../core3d/ConceptLens';
+import WavefrontViewCanvas from '../WavefrontViewCanvas';
 import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
@@ -55,6 +57,8 @@ export default function RefractionExperiment3D() {
     () => computeSnellRefraction(m1.n, m2.n, incidentAngle),
     [m1.n, m2.n, incidentAngle]
   );
+  const v1 = computeWaveSpeed(m1.n);
+  const v2 = computeWaveSpeed(m2.n);
 
   const addRecord = useCallback((title, detail, resultValue) => {
     setRecords((prev) => [
@@ -293,6 +297,38 @@ export default function RefractionExperiment3D() {
               </div>
             )}
           </div>
+
+          <ConceptLens
+            title="What's happening inside?"
+            badge="Wavefront View"
+            summary="Light slows down in optically denser media (v = c/n), pivoting wavefronts toward the normal."
+          >
+            <WavefrontViewCanvas
+              mode="refraction"
+              incidentDeg={incidentAngle}
+              refractedDeg={snell.refractedDeg ?? incidentAngle}
+              isTIR={snell.isTIR}
+              n1={m1.n}
+              n2={m2.n}
+              m1Name={m1.name.split(' ')[0]}
+              m2Name={m2.name.split(' ')[0]}
+            />
+            <div
+              className="px-3 py-2 rounded-xl border space-y-1 text-[11px] font-mono"
+              style={{ backgroundColor: 'var(--aurora-bg)', borderColor: 'var(--aurora-border)' }}
+            >
+              <div style={{ color: 'var(--aurora-text)' }}>
+                <strong style={{ color: 'var(--accent-physics)' }}>n₁ sin(θ₁) = n₂ sin(θ₂)</strong>
+                <span className="ml-2" style={{ color: 'var(--aurora-text-muted)' }}>
+                  {m1.n}·sin({incidentAngle}°) = {snell.isTIR ? 'TIR (>1.0)' : `${m2.n}·sin(${snell.refractedDeg.toFixed(1)}°)`}
+                </span>
+              </div>
+              <div className="flex justify-between" style={{ color: '#5EEAD4' }}>
+                <span>v₁ = {v1.toFixed(2)}×10⁸ m/s</span>
+                <span style={{ color: '#C084FC' }}>v₂ = {v2.toFixed(2)}×10⁸ m/s</span>
+              </div>
+            </div>
+          </ConceptLens>
 
           <PredictFirstPrompt
             question="When light travels from Water (n=1.33) into Air (n=1.00), how does the refracted ray bend relative to the normal?"
