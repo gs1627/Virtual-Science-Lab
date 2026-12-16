@@ -37,6 +37,10 @@
   --aurora-border: var(--hairline);
   --aurora-input-bg: rgba(7, 11, 20, 0.75);
   --aurora-pill-bg: rgba(255, 255, 255, 0.06);
+  --aurora-on-accent: #070B14;
+  --aurora-success-tint: rgba(74, 222, 128, 0.14);
+  --aurora-warning-tint: rgba(251, 191, 36, 0.14);
+  --aurora-danger-tint: rgba(248, 113, 113, 0.14);
   --aurora-shadow: 0 18px 45px -20px rgba(0, 0, 0, 0.65);
 
   /* Strict Spacing Scale (4 / 8 / 12 / 16 / 24 / 32 / 48 / 72) */
@@ -78,6 +82,10 @@
   --aurora-border: rgba(27, 34, 51, 0.14);
   --aurora-input-bg: #FAF7F2;
   --aurora-pill-bg: rgba(27, 34, 51, 0.05);
+  --aurora-on-accent: #FFFFFF;
+  --aurora-success-tint: rgba(21, 128, 61, 0.12);
+  --aurora-warning-tint: rgba(180, 83, 9, 0.12);
+  --aurora-danger-tint: rgba(185, 28, 28, 0.12);
   --aurora-shadow: 0 12px 30px -16px rgba(27, 34, 51, 0.15);
 
   /* Deepened subject accents for WCAG AA on warm paper */
