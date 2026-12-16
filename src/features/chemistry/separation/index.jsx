@@ -3,9 +3,6 @@ import {
   Droplets,
   Filter,
   Flame,
-  RotateCcw,
-  BookMarked,
-  Award,
   BookOpen,
   Camera,
   Lock,
@@ -19,11 +16,10 @@ import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import ResetConfirmationModal from '../../../learning/ResetConfirmationModal';
 import TermExplanationModal from '../../../learning/TermExplanation/TermExplanationModal';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
@@ -198,24 +194,21 @@ export default function SeparationExperiment3D() {
   const stepIcons = { dissolve: Droplets, filter: Filter, evaporate: Flame };
 
   return (
-    <div className="space-y-4">
-      <LabSafetyOverlay />
-
-      {/* Top Toolbar */}
-      <div className="aurora-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
-            What to observe: dissolve salt in water, filter out sand, then boil away water to collect pure salt crystals.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+    <ExperimentShell
+      experimentId="separation-of-mixtures"
+      subject="Chemistry"
+      iconName="Droplets"
+      observation="What to observe: dissolve salt in water, filter out sand, then boil away water to collect pure salt crystals."
+      introBeats={SEPARATION_BEATS}
+      onBeatCaption={showCaption}
+      toolbarExtra={
+        <>
           {['solubility', 'filtration', 'evaporation'].map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setActiveTermKey(k)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-xl border text-xs font-medium cursor-pointer"
               style={{
                 backgroundColor: 'var(--aurora-pill-bg)',
                 borderColor: 'var(--aurora-border)',
@@ -226,70 +219,27 @@ export default function SeparationExperiment3D() {
               <span>{separationConfig.terms[k]?.name}</span>
             </button>
           ))}
-
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-          >
-            <BookMarked className="w-3.5 h-3.5" style={{ color: 'var(--accent-chemistry)' }} />
-            <span>Notebook ({notebookRecords.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-950 cursor-pointer ${
-              proc.activeControlHint === 'Report' ? 'procedure-control-active' : ''
-            }`}
-            style={{ backgroundColor: 'var(--accent-chemistry)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsResetConfirmOpen(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text-muted)',
-            }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Chemistry"
-        procedure={separationConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={separationConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
-      />
-
-      {/* Intro Beats */}
-      <LessonBeatsPlayer
-        experimentId="separation-of-mixtures"
-        beats={SEPARATION_BEATS}
-        accent="var(--accent-chemistry)"
-        onBeatCaption={showCaption}
-      />
+        </>
+      }
+      notebookCount={notebookRecords.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      reportHighlighted={proc.activeControlHint === 'Report'}
+      onReset={() => setIsResetConfirmOpen(true)}
+      procedureBarProps={{
+        procedure: separationConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: separationConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+      }}
+    >
+      <LabSafetyOverlay />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left: 3D Apparatus Bench */}
@@ -300,22 +250,26 @@ export default function SeparationExperiment3D() {
           >
             <div className="flex items-center gap-1.5">
               <Camera className="w-3.5 h-3.5" style={{ color: 'var(--aurora-text-muted)' }} />
-              {['bench', 'filtration', 'evaporation'].map((p) => (
+              {[
+                { id: 'bench', label: '1. Bench' },
+                { id: 'filtration', label: '2. Filtration' },
+                { id: 'evaporation', label: '3. Evaporation' },
+              ].map((p) => (
                 <button
-                  key={p}
+                  key={p.id}
                   type="button"
                   onClick={() => {
-                    setActivePreset(p);
+                    setActivePreset(p.id);
                     setPresetTrigger((n) => n + 1);
                   }}
-                  className="px-2 py-0.5 rounded text-[11px] capitalize font-medium border cursor-pointer"
+                  className="px-2 py-0.5 rounded text-[11px] font-medium border cursor-pointer"
                   style={{
-                    backgroundColor: activePreset === p ? 'var(--accent-chemistry)' : 'var(--aurora-pill-bg)',
-                    borderColor: activePreset === p ? 'var(--accent-chemistry)' : 'var(--aurora-border)',
-                    color: activePreset === p ? '#0F172A' : 'var(--aurora-text-muted)',
+                    backgroundColor: activePreset === p.id ? 'var(--accent-chemistry)' : 'var(--aurora-pill-bg)',
+                    borderColor: activePreset === p.id ? 'var(--accent-chemistry)' : 'var(--aurora-border)',
+                    color: activePreset === p.id ? 'var(--aurora-on-accent)' : 'var(--aurora-text-muted)',
                   }}
                 >
-                  {p}
+                  {p.label}
                 </button>
               ))}
             </div>
@@ -325,7 +279,7 @@ export default function SeparationExperiment3D() {
             </span>
           </div>
 
-          <div className="relative h-[400px] w-full">
+          <div className="relative h-[340px] sm:h-[380px] w-full">
             <Scene3D
               stage={stage}
               crystalGrowth={crystalGrowth}
@@ -441,6 +395,6 @@ export default function SeparationExperiment3D() {
       <LiveReadoutRegion
         message={`Separation stage: ${stage}, progress ${stagesCompleted} of 3 complete.`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

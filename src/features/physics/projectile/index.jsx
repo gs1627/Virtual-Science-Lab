@@ -1,14 +1,13 @@
 import { useState, useMemo, useCallback } from 'react';
-import { Target, Play, RotateCcw, BookMarked, Award } from 'lucide-react';
+import { Play } from 'lucide-react';
 import Scene3D from './Scene3D';
 import { computeProjectileMetrics } from './model';
 import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { projectileConfig } from '../../../learning/configs/physicsConfigs';
 import { useQuality } from '../../../core3d/hooks/useQuality';
@@ -115,7 +114,47 @@ export default function ProjectileMotionExperiment() {
   );
 
   return (
-    <div className="w-full flex flex-col space-y-4">
+    <ExperimentShell
+      experimentId="projectile-motion"
+      subject="Physics"
+      iconName="Target"
+      observation={
+        <>
+          What to observe: complementary angles &amp;{' '}
+          <strong style={{ color: 'var(--accent-physics)' }}>45°</strong> maximum horizontal range
+        </>
+      }
+      introBeats={PROJECTILE_BEATS}
+      toolbarExtra={
+        <button
+          type="button"
+          onClick={handleFire}
+          className={`flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-xl text-xs font-bold cursor-pointer ${
+            proc.activeControlHint === 'Launch Projectile' ? 'procedure-control-active' : ''
+          }`}
+          style={{ backgroundColor: 'var(--accent-physics)', color: 'var(--aurora-on-accent)' }}
+        >
+          <Play className="w-3.5 h-3.5" />
+          <span>Launch Projectile</span>
+        </button>
+      }
+      notebookCount={records.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      onReset={handleResetStep}
+      procedureBarProps={{
+        procedure: projectileConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: projectileConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+      }}
+    >
       <LabNotebookModal
         isOpen={isNotebookOpen}
         onClose={() => setIsNotebookOpen(false)}
@@ -146,82 +185,6 @@ export default function ProjectileMotionExperiment() {
         measurementsCount={records.length}
         score={{ correct: Math.max(1, hits), total: Math.max(1, attempts) }}
         realWorldApp="Satellite launches, athletic long-jump optimization, and water-jet fountain engineering use parabolic kinematics."
-      />
-
-      <div className="aurora-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}>
-            <Target className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
-              What to observe: complementary angles &amp; <strong style={{ color: 'var(--accent-physics)' }}>45°</strong> maximum horizontal range
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LessonBeatsPlayer experimentId="projectile-motion" beats={PROJECTILE_BEATS} />
-          <button
-            type="button"
-            onClick={handleFire}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
-              proc.activeControlHint === 'Launch Projectile' ? 'procedure-control-active' : ''
-            }`}
-            style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>Launch Projectile</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--accent-physics)', color: 'var(--accent-physics)' }}
-          >
-            <BookMarked className="w-3.5 h-3.5" />
-            <span>Notebook ({records.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--sem-success)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSpeed(18);
-              setAngleDeg(45);
-              setLaunchHeight(0);
-              setGravity(9.8);
-              setTargetX(33);
-              setIsFiring(false);
-            }}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Physics"
-        procedure={projectileConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={projectileConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -313,6 +276,6 @@ export default function ProjectileMotionExperiment() {
       <LiveReadoutRegion
         message={`Speed ${speed} m/s, Angle ${angleDeg} degrees, Predicted range ${metrics.range.toFixed(1)} meters, Target ${targetX} meters.`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

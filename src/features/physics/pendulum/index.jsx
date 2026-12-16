@@ -3,13 +3,7 @@ import {
   Clock,
   Play,
   Pause,
-  RotateCcw,
-  BookMarked,
-  Award,
   Camera,
-  BookOpen,
-  Maximize2,
-  Minimize2,
   Gauge,
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts';
@@ -26,11 +20,10 @@ import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import ResetConfirmationModal from '../../../learning/ResetConfirmationModal';
 import TermExplanationModal from '../../../learning/TermExplanation/TermExplanationModal';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
@@ -41,7 +34,6 @@ const LegacyPendulumExperiment = lazy(() =>
 export default function SimplePendulumExperiment3D() {
   const { canRender3D } = useQuality();
 
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [lengthCm, setLengthCm] = useState(50);
   const [initialAngleDeg, setInitialAngleDeg] = useState(15);
   const [gravityKey, setGravityKey] = useState('earth');
@@ -284,11 +276,37 @@ export default function SimplePendulumExperiment3D() {
   };
 
   return (
-    <div
-      className={`w-full flex flex-col space-y-4 ${
-        isFullscreen ? 'fixed inset-0 z-50 overflow-y-auto p-4 sm:p-6' : 'relative'
-      }`}
-      style={isFullscreen ? { backgroundColor: 'var(--aurora-bg)' } : undefined}
+    <ExperimentShell
+      experimentId="simple-pendulum"
+      subject="Physics"
+      iconName="Clock"
+      observation={
+        <>
+          What to observe:{' '}
+          <strong style={{ color: 'var(--accent-physics)' }}>T = 2π√(L/g)</strong> as string length or gravity changes
+        </>
+      }
+      introBeats={pendulumConfig.introBeats}
+      onBeatAction={handleBeatAction}
+      notebookCount={notebookRecords.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      onOpenTerms={() => setActiveTermKey('simple-pendulum')}
+      onReset={() => (notebookRecords.length > 2 ? setIsResetConfirmOpen(true) : executeReset())}
+      procedureBarProps={{
+        procedure: pendulumConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: pendulumConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+        onOpenQuiz: () => document.getElementById('pendulum-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+        quizLabel: 'Go to Tasks',
+      }}
     >
       <TermExplanationModal
         activeTermKey={activeTermKey}
@@ -328,114 +346,6 @@ export default function SimplePendulumExperiment3D() {
         onClose={() => setIsResetConfirmOpen(false)}
         onConfirm={executeReset}
         recordsCount={notebookRecords.length}
-      />
-
-      {/* Top Toolbar */}
-      <div className="aurora-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}
-          >
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-semibold leading-tight" style={{ color: 'var(--aurora-text)' }}>
-              What to observe: <strong style={{ color: 'var(--accent-physics)' }}>T = 2π√(L/g)</strong> as string length or gravity changes
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LessonBeatsPlayer
-            experimentId="simple-pendulum"
-            beats={pendulumConfig.introBeats}
-            onBeatAction={handleBeatAction}
-          />
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--accent-physics)',
-              color: 'var(--accent-physics)',
-            }}
-          >
-            <BookMarked className="w-3.5 h-3.5" />
-            <span>Notebook ({notebookRecords.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--sem-success)',
-            }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTermKey('simple-pendulum')}
-            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--accent-chemistry)',
-            }}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Terms</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-2 rounded-xl border cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-            aria-label="Toggle Fullscreen"
-          >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              notebookRecords.length > 2 ? setIsResetConfirmOpen(true) : executeReset()
-            }
-            className="flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Physics"
-        procedure={pendulumConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={pendulumConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
-        onOpenQuiz={() => document.getElementById('pendulum-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-        quizLabel="Go to Tasks"
       />
 
       {/* Main Grid */}
@@ -594,20 +504,21 @@ export default function SimplePendulumExperiment3D() {
                   setSlowMo((v) => !v);
                   setExplainMode((v) => !v);
                 }}
+                title="Slow down the pendulum swing and show extra helper labels"
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer"
                 style={{
                   backgroundColor: slowMo ? 'var(--accent-chemistry)' : 'var(--aurora-bg)',
                   borderColor: 'var(--aurora-border)',
-                  color: slowMo ? '#070B14' : 'var(--aurora-text)',
+                  color: slowMo ? 'var(--aurora-on-accent)' : 'var(--aurora-text)',
                 }}
               >
                 <Gauge className="w-3 h-3" />
-                <span>Slow-mo / Explain</span>
+                <span>Slow Motion &amp; Labels</span>
               </button>
             </div>
           </div>
 
-          <div className="relative h-[380px] sm:h-[420px] w-full">
+          <div className="relative h-[340px] sm:h-[380px] w-full">
             <Scene3D
               lengthCm={lengthCm}
               initialAngleDeg={initialAngleDeg}
@@ -989,6 +900,6 @@ export default function SimplePendulumExperiment3D() {
       <LiveReadoutRegion
         message={`Length ${lengthCm} cm, Angle ${initialAngleDeg} degrees, ${gravityObj.name} gravity, Period ${theoreticalPeriod.toFixed(2)} seconds`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

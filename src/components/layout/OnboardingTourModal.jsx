@@ -5,22 +5,22 @@ import { useTourStore } from './tourStore';
 
 const TOUR_STEPS = [
   {
-    title: '1. Orbit, Zoom & Inspect in 3D',
-    icon: MousePointer2,
-    accent: 'var(--accent-physics)',
-    body: 'Drag anywhere on the 3D lab workbench to orbit around apparatus, and scroll or pinch to zoom closer to meters, lenses, or organelles.',
-  },
-  {
-    title: '2. Quick Camera Presets (Keys 1 / 2 / 3)',
-    icon: Camera,
-    accent: 'var(--accent-chemistry)',
-    body: 'Press keyboard keys 1, 2, or 3 (or click preset pills above the viewport) to jump straight to Student, Overhead, or Apparatus close-up views.',
-  },
-  {
-    title: '3. Lab Notebook & Mastery Reports',
+    title: '1. Start with Aim & Procedure',
     icon: BookMarked,
+    accent: 'var(--accent-physics)',
+    body: 'Every experiment opens with a quick Before you start brief (Aim, Requirements, Procedure) and a sticky Procedure bar above the stage that guides you step by step.',
+  },
+  {
+    title: '2. Orbit, Zoom & Camera Shortcuts (1 / 2 / 3)',
+    icon: MousePointer2,
+    accent: 'var(--accent-chemistry)',
+    body: 'Drag anywhere on the 3D lab bench to rotate, scroll or pinch to zoom, and press keys 1, 2, or 3 to jump straight to front, top, or side views.',
+  },
+  {
+    title: '3. Guided or Free Explore + Notebook',
+    icon: Camera,
     accent: 'var(--accent-biology)',
-    body: 'Open Notebook in any experiment to log measurements, compare Trial A vs B, export .txt/.csv files, and earn real mastery badges in My Progress.',
+    body: 'Switch between Guided and Free explore anytime in the Procedure bar, log measurements in Notebook, and export reports or earn mastery badges in My Progress.',
   },
 ];
 

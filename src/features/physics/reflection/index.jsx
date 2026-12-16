@@ -1,14 +1,8 @@
 import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
 import {
-  Compass,
   Power,
-  RotateCcw,
-  BookMarked,
-  Maximize2,
-  Minimize2,
   Eye,
   Layers,
-  Award,
   Gauge,
   Camera,
   BookOpen,
@@ -24,11 +18,10 @@ import TermExplanationModal from '../../../learning/TermExplanation/TermExplanat
 import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import ResetConfirmationModal from '../../../learning/ResetConfirmationModal';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
@@ -67,7 +60,6 @@ function LegacyReflection2DFallback({ angle, laserPower, targetHit }) {
 export default function ReflectionExperiment3D() {
   const { canRender3D } = useQuality();
   const [experimentMode, setExperimentMode] = useState('guided');
-  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const [angle, setAngle] = useState(45);
   const [currentStep, setCurrentStep] = useState(1);
@@ -281,11 +273,39 @@ export default function ReflectionExperiment3D() {
   };
 
   return (
-    <div
-      className={`w-full flex flex-col space-y-4 ${
-        isFullscreen ? 'fixed inset-0 z-50 overflow-y-auto p-4 sm:p-6' : 'relative'
-      }`}
-      style={isFullscreen ? { backgroundColor: 'var(--aurora-bg)' } : undefined}
+    <ExperimentShell
+      experimentId="reflection-of-light"
+      subject="Physics"
+      iconName="Compass"
+      observation={
+        <>
+          What to observe: <strong style={{ color: 'var(--accent-physics)' }}>∠i = ∠r</strong> relative to the 90° Normal line
+        </>
+      }
+      introBeats={reflectionConfig.introBeats}
+      onBeatAction={handleBeatAction}
+      notebookCount={notebookRecords.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      reportHighlighted={proc.activeControlHint === 'Report'}
+      onReset={() => (notebookRecords.length > 1 ? setIsResetConfirmOpen(true) : executeReset())}
+      procedureBarProps={{
+        procedure: reflectionConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: reflectionConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+        onOpenQuiz: () => {
+          setExperimentMode('guided');
+          setCurrentStep(8);
+        },
+        quizLabel: 'Go to Quiz',
+      }}
     >
       <TermExplanationModal activeTermKey={activeTermKey} onClose={() => setActiveTermKey(null)} />
 
@@ -319,110 +339,6 @@ export default function ReflectionExperiment3D() {
         onClose={() => setIsResetConfirmOpen(false)}
         onConfirm={executeReset}
         recordsCount={notebookRecords.length}
-      />
-
-      {/* Top Toolbar */}
-      <div className="aurora-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-            style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}
-          >
-            <Compass className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-semibold leading-tight" style={{ color: 'var(--aurora-text)' }}>
-              What to observe: <strong style={{ color: 'var(--accent-physics)' }}>∠i = ∠r</strong> relative to the 90° Normal line
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LessonBeatsPlayer
-            experimentId="reflection-of-light"
-            beats={reflectionConfig.introBeats}
-            onBeatAction={handleBeatAction}
-          />
-
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--accent-physics)',
-              color: 'var(--accent-physics)',
-            }}
-          >
-            <BookMarked className="w-3.5 h-3.5" />
-            <span>Notebook ({notebookRecords.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer ${
-              proc.activeControlHint === 'Report' ? 'procedure-control-active' : ''
-            }`}
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--sem-success)',
-            }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-2 rounded-xl border cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-            aria-label="Toggle Fullscreen"
-          >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              notebookRecords.length > 1 ? setIsResetConfirmOpen(true) : executeReset()
-            }
-            className="flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Physics"
-        procedure={reflectionConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={reflectionConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
-        onOpenQuiz={() => {
-          setExperimentMode('guided');
-          setCurrentStep(8);
-        }}
-        quizLabel="Go to Quiz"
       />
 
       {/* Main 3-Column Grid (Guide + 3D Bench + Assistant) */}
@@ -467,7 +383,7 @@ export default function ReflectionExperiment3D() {
                     setPresetTrigger((t) => t + 1);
                   }}
                   className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
-                    proc.activeControlHint === 'Student View' && key === 'student' ? 'procedure-control-active' : ''
+                    proc.activeControlHint === 'Front View' && key === 'student' ? 'procedure-control-active' : ''
                   }`}
                   style={{
                     backgroundColor: activePreset === key ? 'var(--accent-physics)' : 'var(--aurora-bg)',
@@ -513,8 +429,9 @@ export default function ReflectionExperiment3D() {
               <button
                 type="button"
                 onClick={() => setShowCoplanarPlane((v) => !v)}
+                title="Show the flat sheet where both light beams and the Normal line sit (2nd Law)"
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
-                  proc.activeControlHint === 'Coplanar' ? 'procedure-control-active' : ''
+                  proc.activeControlHint === 'Flat Beam Plane' ? 'procedure-control-active' : ''
                 }`}
                 style={{
                   backgroundColor: showCoplanarPlane ? 'var(--accent-chemistry)' : 'var(--aurora-bg)',
@@ -523,7 +440,7 @@ export default function ReflectionExperiment3D() {
                 }}
               >
                 <Layers className="w-3 h-3" />
-                <span>Coplanar</span>
+                <span>Flat Beam Plane</span>
               </button>
               <button
                 type="button"
@@ -531,6 +448,7 @@ export default function ReflectionExperiment3D() {
                   setSlowMo((v) => !v);
                   setExplainMode((v) => !v);
                 }}
+                title="Slow down beam animation and show extra helper labels"
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer"
                 style={{
                   backgroundColor: slowMo ? 'var(--accent-physics)' : 'var(--aurora-bg)',
@@ -539,13 +457,13 @@ export default function ReflectionExperiment3D() {
                 }}
               >
                 <Gauge className="w-3 h-3" />
-                <span>Slow-mo / Explain</span>
+                <span>Slow Motion &amp; Labels</span>
               </button>
             </div>
           </div>
 
           {/* 3D Viewport */}
-          <div className="relative h-[380px] sm:h-[430px] w-full">
+          <div className="relative h-[340px] sm:h-[380px] w-full">
             <Scene3D
               angle={angle}
               onAngleChange={handleAngleChange}
@@ -754,6 +672,6 @@ export default function ReflectionExperiment3D() {
       <LiveReadoutRegion
         message={`Incident angle ${angle} degrees, reflected angle ${angle} degrees${targetHit ? ', Target sensor hit!' : ''}`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

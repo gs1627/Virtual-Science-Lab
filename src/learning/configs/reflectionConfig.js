@@ -35,10 +35,10 @@ export const reflectionConfig = createExperimentConfig({
     {
       id: 1,
       title: 'Inspect the Optics Bench',
-      doThis: 'Drag the 3D scene or click "1. Student View" and "2. Top-Down (Measure)" to inspect the mirror.',
+      doThis: 'Drag the 3D scene or click "1. Front View" and "2. Top View (Measure)" to inspect the mirror.',
       observe: 'Notice the flat mirror, the vertical 90° Normal line, and the 55° Target Sensor.',
       expect: 'The incoming beam and reflected beam meet at the bright spot on the mirror.',
-      controlHint: 'Student View',
+      controlHint: 'Front View',
     },
     {
       id: 2,
@@ -85,10 +85,10 @@ export const reflectionConfig = createExperimentConfig({
     {
       id: 7,
       title: 'Check Flat Plane Rule (2nd Law)',
-      doThis: 'Click "Coplanar" and rotate the camera sideways to view the beam edge-on.',
+      doThis: 'Click "Flat Beam Plane" and rotate the camera sideways to view the beam edge-on.',
       observe: 'See how the incoming ray, Normal line, and reflected ray sit inside one flat sheet.',
       expect: 'Light never twists sideways out of that flat plane.',
-      controlHint: 'Coplanar',
+      controlHint: 'Flat Beam Plane',
     },
     {
       id: 8,
@@ -119,7 +119,7 @@ export const reflectionConfig = createExperimentConfig({
       statement:
         'The incident ray, the reflected ray, and the normal to the mirror at the point of incidence all lie in the same geometric plane.',
       detail:
-        'Light never deflects out of the plane defined by the incoming ray and the normal. Toggle the Coplanar Plane visualizer and view from the side to verify.',
+        'Light never deflects out of the plane defined by the incoming ray and the normal. Toggle "Flat Beam Plane" and view from the side to verify.',
     },
   ],
   introBeats: [
@@ -130,9 +130,9 @@ export const reflectionConfig = createExperimentConfig({
   ],
   comparisonType: 'reflection',
   cameraPresets: {
-    student: { position: [0, 4.2, 8.6], target: [0, 1.3, 0], label: 'Student View' },
-    topdown: { position: [0, 10.5, 0.01], target: [0, 0.2, 0], label: 'Top-Down (Measure)' },
-    cinematic: { position: [6.8, 3.2, 6.2], target: [0, 1.2, 0], label: 'Cinematic' },
+    student: { position: [0, 4.2, 8.6], target: [0, 1.3, 0], label: 'Front View' },
+    topdown: { position: [0, 10.5, 0.01], target: [0, 0.2, 0], label: 'Top View (Measure)' },
+    cinematic: { position: [6.8, 3.2, 6.2], target: [0, 1.2, 0], label: 'Side Angle' },
   },
   story: {
     title: 'The Mystery of the Mirror',

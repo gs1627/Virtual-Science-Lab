@@ -1,9 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import {
-  Dna,
-  RotateCcw,
-  BookMarked,
-  Award,
   BookOpen,
   Eye,
   HelpCircle,
@@ -24,11 +20,10 @@ import { cellExplorerConfig } from '../../../learning/configs/biologyConfigs';
 import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import TermExplanationModal from '../../../learning/TermExplanation/TermExplanationModal';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import ConceptLens from '../../../core3d/ConceptLens';
 import { useQuality } from '../../../core3d/hooks/useQuality';
@@ -220,7 +215,125 @@ export default function CellExplorerExperiment() {
   };
 
   return (
-    <div className="w-full flex flex-col space-y-4">
+    <ExperimentShell
+      experimentId="cell-explorer"
+      subject="Biology"
+      iconName="Dna"
+      toolbarLeftExtra={
+        <div
+          className="flex items-center gap-1 p-1 rounded-xl border"
+          style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}
+        >
+          {['plant', 'animal'].map((type) => (
+            <button
+              key={type}
+              type="button"
+              onClick={() => {
+                setCompareMode(false);
+                setCellType(type);
+                setSelectedOrg(null);
+                setActiveAnimId(null);
+                setActivePreset('overview');
+                setPresetTrigger((n) => n + 1);
+                if (type === 'animal' && QUIZ_TARGETS[quizIdx] === 'chloroplast') setQuizIdx(0);
+              }}
+              className="px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold capitalize cursor-pointer"
+              style={{
+                backgroundColor: !compareMode && cellType === type ? 'var(--accent-biology)' : 'transparent',
+                color: !compareMode && cellType === type ? 'var(--aurora-on-accent)' : 'var(--aurora-text)',
+              }}
+            >
+              {type} Cell
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              setCompareMode((c) => !c);
+              setPresetTrigger((n) => n + 1);
+            }}
+            className={`flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Compare Side-by-Side' ? 'procedure-control-active' : ''
+            }`}
+            style={{
+              backgroundColor: compareMode ? 'var(--accent-biology-chloroplast)' : 'transparent',
+              color: compareMode ? 'var(--aurora-on-accent)' : 'var(--aurora-text)',
+            }}
+          >
+            <Columns className="w-3.5 h-3.5" />
+            <span>Compare Side-by-Side</span>
+          </button>
+        </div>
+      }
+      introBeats={CELL_BEATS}
+      onBeatAction={(act) => {
+        setCompareMode(false);
+        setActivePreset(act);
+        setPresetTrigger((n) => n + 1);
+      }}
+      toolbarExtra={
+        <>
+          <button
+            type="button"
+            onClick={handleStartProteinJourney}
+            className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === "Protein's Journey (8s)" ? 'procedure-control-active' : ''
+            }`}
+            style={{ backgroundColor: 'var(--accent-chemistry)', color: 'var(--aurora-on-accent)' }}
+          >
+            <Play className="w-3.5 h-3.5" />
+            <span>Protein&apos;s Journey (8s)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setCompareMode(false);
+              setCellType(quizIdx === 4 ? 'animal' : 'plant');
+              setQuizActive(true);
+              setQuizIdx(0);
+              setQuizHits(0);
+              setCaption(`Find Organelle: Click the ${QUIZ_TARGETS[0]}!`);
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Quiz Mode' ? 'procedure-control-active' : ''
+            }`}
+            style={{
+              backgroundColor: quizActive ? 'var(--accent-biology)' : 'var(--aurora-pill-bg)',
+              borderColor: 'var(--accent-biology)',
+              color: quizActive ? 'var(--aurora-on-accent)' : 'var(--accent-biology)',
+            }}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>{quizActive ? `Find: ${QUIZ_TARGETS[quizIdx]}` : 'Quiz Mode'}</span>
+          </button>
+        </>
+      }
+      notebookCount={records.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      onReset={handleReset}
+      procedureBarProps={{
+        procedure: cellExplorerConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleReset,
+        takeaway: cellExplorerConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+        onOpenQuiz: () => {
+          setCompareMode(false);
+          setCellType('plant');
+          setQuizActive(true);
+          setQuizIdx(0);
+          setQuizHits(0);
+        },
+        quizLabel: 'Start Quiz',
+      }}
+    >
       <TermExplanationModal
         activeTermKey={activeTermKey}
         onClose={() => setActiveTermKey(null)}
@@ -249,157 +362,6 @@ export default function CellExplorerExperiment() {
         reportBuilder={cellExplorerConfig.reportBuilder}
         reportState={{ quizHits, quizTotal: QUIZ_TARGETS.length, measurementsCount: records.length }}
         onRetry={handleReset}
-      />
-
-      {/* Top Toolbar */}
-      <div className="aurora-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent-biology)', color: '#070B14' }}>
-            <Dna className="w-5 h-5" />
-          </div>
-
-          <div className="flex items-center gap-1 p-1 rounded-xl border" style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}>
-            {['plant', 'animal'].map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => {
-                  setCompareMode(false);
-                  setCellType(type);
-                  setSelectedOrg(null);
-                  setActiveAnimId(null);
-                  setActivePreset('overview');
-                  setPresetTrigger((n) => n + 1);
-                  if (type === 'animal' && QUIZ_TARGETS[quizIdx] === 'chloroplast') setQuizIdx(0);
-                }}
-                className="px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-bold capitalize cursor-pointer"
-                style={{
-                  backgroundColor: !compareMode && cellType === type ? 'var(--accent-biology)' : 'transparent',
-                  color: !compareMode && cellType === type ? '#070B14' : 'var(--aurora-text)',
-                }}
-              >
-                {type} Cell
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setCompareMode((c) => !c);
-                setPresetTrigger((n) => n + 1);
-              }}
-              className={`flex items-center gap-1 px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer ${
-                proc.activeControlHint === 'Compare Side-by-Side' ? 'procedure-control-active' : ''
-              }`}
-              style={{
-                backgroundColor: compareMode ? 'var(--accent-biology-chloroplast)' : 'transparent',
-                color: compareMode ? '#070B14' : 'var(--aurora-text)',
-              }}
-            >
-              <Columns className="w-3.5 h-3.5" />
-              <span>Compare Side-by-Side</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LessonBeatsPlayer
-            experimentId="cell-explorer"
-            beats={CELL_BEATS}
-            onBeatAction={(act) => {
-              setCompareMode(false);
-              setActivePreset(act);
-              setPresetTrigger((n) => n + 1);
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={handleStartProteinJourney}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold text-slate-950 cursor-pointer ${
-              proc.activeControlHint === "Protein's Journey (8s)" ? 'procedure-control-active' : ''
-            }`}
-            style={{ backgroundColor: 'var(--accent-chemistry)' }}
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>Protein&apos;s Journey (8s)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setCompareMode(false);
-              setCellType(quizIdx === 4 ? 'animal' : 'plant');
-              setQuizActive(true);
-              setQuizIdx(0);
-              setQuizHits(0);
-              setCaption(`Find Organelle: Click the ${QUIZ_TARGETS[0]}!`);
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
-              proc.activeControlHint === 'Quiz Mode' ? 'procedure-control-active' : ''
-            }`}
-            style={{
-              backgroundColor: quizActive ? 'var(--accent-biology)' : 'var(--aurora-pill-bg)',
-              borderColor: 'var(--accent-biology)',
-              color: quizActive ? '#070B14' : 'var(--accent-biology)',
-            }}
-          >
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>{quizActive ? `Find: ${QUIZ_TARGETS[quizIdx]}` : 'Quiz Mode'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-          >
-            <BookMarked className="w-3.5 h-3.5" />
-            <span>Notebook ({records.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--sem-success)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleReset}
-            aria-label="Reset cell view"
-            className="flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Biology"
-        procedure={cellExplorerConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleReset}
-        takeaway={cellExplorerConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
-        onOpenQuiz={() => {
-          setCompareMode(false);
-          setCellType('plant');
-          setQuizActive(true);
-          setQuizIdx(0);
-          setQuizHits(0);
-        }}
-        quizLabel="Start Quiz"
       />
 
       {/* Main Layout */}
@@ -668,6 +630,6 @@ export default function CellExplorerExperiment() {
       <LiveReadoutRegion
         message={`${compareMode ? 'Side-by-side compare' : `${cellType} cell`}, ${organelles.length} organelles${selectedOrg ? `, inspecting ${selectedOrg.name} (${selectedOrg.sizeMicrons})` : ''}`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

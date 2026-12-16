@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useMemo, useCallback } from 'react';
-import { Compass, RotateCcw, BookMarked, Award, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import Scene3D from './Scene3D';
 import { OPTICAL_MEDIA, computeSnellRefraction, computeWaveSpeed } from './model';
 import ConceptLens from '../../../core3d/ConceptLens';
@@ -7,10 +7,9 @@ import WavefrontViewCanvas from '../WavefrontViewCanvas';
 import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { refractionConfig } from '../../../learning/configs/physicsConfigs';
 import { useQuality } from '../../../core3d/hooks/useQuality';
@@ -106,7 +105,39 @@ export default function RefractionExperiment3D() {
   }
 
   return (
-    <div className="w-full flex flex-col space-y-4">
+    <ExperimentShell
+      experimentId="refraction-of-light"
+      subject="Physics"
+      iconName="Compass"
+      observation={
+        <>
+          What to observe:{' '}
+          <strong style={{ color: 'var(--accent-physics)' }}>n₁ sin(θ₁) = n₂ sin(θ₂)</strong> and Total Internal Reflection
+        </>
+      }
+      introBeats={REFRACTION_BEATS}
+      onBeatAction={() => {
+        setActivePreset('student');
+        setPresetTrigger((t) => t + 1);
+      }}
+      notebookCount={records.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      reportHighlighted={proc.activeControlHint === 'Report'}
+      onReset={handleResetStep}
+      procedureBarProps={{
+        procedure: refractionConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: refractionConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+      }}
+    >
       <LabNotebookModal
         isOpen={isNotebookOpen}
         onClose={() => setIsNotebookOpen(false)}
@@ -136,77 +167,6 @@ export default function RefractionExperiment3D() {
         measurementsCount={records.length}
         score={{ correct: 1, total: 1 }}
         realWorldApp="Optical fibers, diamond brilliance, and camera lenses rely on Snell's Law and Total Internal Reflection."
-      />
-
-      <div className="aurora-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}>
-            <Compass className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
-              What to observe: <strong style={{ color: 'var(--accent-physics)' }}>n₁ sin(θ₁) = n₂ sin(θ₂)</strong> and Total Internal Reflection
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LessonBeatsPlayer
-            experimentId="refraction-of-light"
-            beats={REFRACTION_BEATS}
-            onBeatAction={() => {
-              setActivePreset('student');
-              setPresetTrigger((t) => t + 1);
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--accent-physics)', color: 'var(--accent-physics)' }}
-          >
-            <BookMarked className="w-3.5 h-3.5" />
-            <span>Notebook ({records.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
-              proc.activeControlHint === 'Report' ? 'procedure-control-active' : ''
-            }`}
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--sem-success)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setM1Idx(0);
-              setM2Idx(1);
-              setIncidentAngle(45);
-            }}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Physics"
-        procedure={refractionConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={refractionConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -383,6 +343,6 @@ export default function RefractionExperiment3D() {
       <LiveReadoutRegion
         message={`Incident ${incidentAngle} deg, ${snell.isTIR ? 'Total Internal Reflection active' : `Refracted angle ${snell.refractedDeg.toFixed(1)} deg`}`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

@@ -116,8 +116,14 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
     setThemePreference(isDaylight ? 'observatory' : 'daylight');
   };
 
+  const isExperimentRoute = pageContext.kind === 'experiment';
+
   return (
-    <header className="aurora-glass flex items-center justify-between gap-4 mb-6 sm:mb-8 px-4 sm:px-6 py-3.5 rounded-2xl">
+    <header
+      className={`aurora-glass flex items-center justify-between gap-4 px-4 sm:px-6 rounded-2xl ${
+        isExperimentRoute ? 'mb-3 py-2.5' : 'mb-6 sm:mb-8 py-3.5'
+      }`}
+    >
       {/* Left: Mobile Menu Button & Greeting */}
       <div className="flex items-center gap-3.5 min-w-0">
         <button

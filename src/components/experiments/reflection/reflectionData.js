@@ -276,7 +276,7 @@ export const REFLECTION_STEPS = [
         feedback: 'Incorrect. The coplanar rule holds true for every single angle of incidence.',
       },
     ],
-    hint: 'Toggle the "Coplanar Plane" button in the simulation controls or rotate your 3D camera to side view.',
+    hint: 'Toggle the "Flat Beam Plane" button in the simulation controls or rotate your 3D camera to side view.',
   },
   {
     id: 8,

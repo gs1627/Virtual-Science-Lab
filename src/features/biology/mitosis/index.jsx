@@ -2,9 +2,6 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   Play,
   Pause,
-  RotateCcw,
-  BookMarked,
-  Award,
   BookOpen,
   Camera,
   CheckCircle2,
@@ -26,11 +23,10 @@ import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import ResetConfirmationModal from '../../../learning/ResetConfirmationModal';
 import TermExplanationModal from '../../../learning/TermExplanation/TermExplanationModal';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
@@ -455,22 +451,21 @@ export default function MitosisExperiment3D() {
   });
 
   return (
-    <div className="space-y-4">
-      {/* Top Toolbar */}
-      <div className="aurora-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
-            What to observe: how one cell copies its DNA and splits chromosomes evenly into two identical cells.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
+    <ExperimentShell
+      experimentId="mitosis-stages"
+      subject="Biology"
+      iconName="Split"
+      observation="What to observe: how one cell copies its DNA and splits chromosomes evenly into two identical cells."
+      introBeats={MITOSIS_BEATS}
+      onBeatCaption={showCaption}
+      toolbarExtra={
+        <>
           {['interphase', 'prophase', 'prometaphase', 'metaphase', 'anaphase', 'telophase', 'cytokinesis'].map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setActiveTermKey(k)}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-medium cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 min-h-[32px] rounded-lg border text-[11px] font-medium cursor-pointer"
               style={{
                 backgroundColor: 'var(--aurora-pill-bg)',
                 borderColor: 'var(--aurora-border)',
@@ -481,74 +476,30 @@ export default function MitosisExperiment3D() {
               <span>{mitosisConfig.terms[k]?.name || k}</span>
             </button>
           ))}
-
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-          >
-            <BookMarked className="w-3.5 h-3.5" style={{ color: 'var(--accent-biology)' }} />
-            <span>Notebook ({notebookRecords.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-950 cursor-pointer"
-            style={{ backgroundColor: 'var(--accent-biology)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsResetConfirmOpen(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text-muted)',
-            }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Biology"
-        procedure={mitosisConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={mitosisConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
-        onOpenQuiz={() => {
+        </>
+      }
+      notebookCount={notebookRecords.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      onReset={() => setIsResetConfirmOpen(true)}
+      procedureBarProps={{
+        procedure: mitosisConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: mitosisConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+        onOpenQuiz: () => {
           setChallengeTab('order');
           document.getElementById('mitosis-challenges')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }}
-        quizLabel="Order PMAT"
-      />
-
-      {/* Intro Beats */}
-      <LessonBeatsPlayer
-        experimentId="mitosis-stages"
-        beats={MITOSIS_BEATS}
-        accent="var(--accent-biology)"
-        onBeatCaption={showCaption}
-      />
-
+        },
+        quizLabel: 'Order PMAT',
+      }}
+    >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left: 3D Viewport + Timeline */}
         <div className="lg:col-span-8 aurora-card rounded-2xl overflow-hidden flex flex-col">
@@ -570,7 +521,7 @@ export default function MitosisExperiment3D() {
                   style={{
                     backgroundColor: activePreset === p.id ? 'var(--accent-biology)' : 'var(--aurora-pill-bg)',
                     borderColor: activePreset === p.id ? 'var(--accent-biology)' : 'var(--aurora-border)',
-                    color: activePreset === p.id ? '#0F172A' : 'var(--aurora-text-muted)',
+                    color: activePreset === p.id ? 'var(--aurora-on-accent)' : 'var(--aurora-text-muted)',
                   }}
                 >
                   {p.label}
@@ -618,7 +569,7 @@ export default function MitosisExperiment3D() {
             </div>
           </div>
 
-          <div className="relative h-[390px] w-full">
+          <div className="relative h-[340px] sm:h-[370px] w-full">
             {canRender3D ? (
               <Scene3D
                 timeline={timeline}
@@ -1010,6 +961,6 @@ export default function MitosisExperiment3D() {
       <LiveReadoutRegion
         message={`Cell cycle: ${stage.name} at ${Math.round(timeline)} percent, ${dna.chromosomes} chromosomes, ${dna.chromatids} chromatids, ${dna.dnaC}C DNA.`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

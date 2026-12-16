@@ -18,7 +18,13 @@ const TABS = [
   { id: 'procedure', label: 'Procedure', icon: ListChecks },
 ];
 
-export default function ExperimentBrief({ experimentId, config, isOpen: controlledOpen, onToggleOpen }) {
+export default function ExperimentBrief({
+  experimentId,
+  config,
+  isOpen: controlledOpen,
+  onToggleOpen,
+  hideCollapsedButton = false,
+}) {
   const briefSeen = useProgressStore((s) => Boolean(s.briefSeen?.[experimentId]));
   const markBriefSeen = useProgressStore((s) => s.markBriefSeen);
 
@@ -47,6 +53,7 @@ export default function ExperimentBrief({ experimentId, config, isOpen: controll
   };
 
   if (!isOpen) {
+    if (hideCollapsedButton) return null;
     return (
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <button

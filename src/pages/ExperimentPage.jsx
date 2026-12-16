@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -6,6 +6,9 @@ import {
   Clock,
   BarChart3,
   Beaker,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { experimentsData, allExperimentsData } from '../data/experiments';
 import { EXPERIMENT_ICON_MAP, getSubjectAccent, getSubjectLabPath } from '../components/labs/experimentIcons';
@@ -16,6 +19,7 @@ import ExperimentErrorBoundary from '../components/experiments/common/Experiment
 import AuroraLoader from '../components/layout/AuroraLoader';
 import ExperimentBrief from '../learning/Brief/ExperimentBrief';
 import { getExperimentConfig } from '../learning/configs';
+import { useProgressStore } from '../learning/progressStore';
 
 // Phase 3 Physics 3D feature modules (each internally falls back to Legacy* when !canRender3D)
 const ReflectionOfLightExperiment = lazy(() => import('../features/physics/reflection/index'));
@@ -82,11 +86,163 @@ function ExperimentLoader() {
   return <AuroraLoader label="Loading laboratory workbench…" />;
 }
 
-export default function ExperimentPage() {
-  const { id } = useParams();
+function ExperimentWorkspace({
+  experiment,
+  renderExperimentComponent,
+  renderLegacyFallback,
+}) {
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
   const { isLowPower, canRender3D } = useQuality();
+  const briefSeen = useProgressStore((s) => Boolean(s.briefSeen?.[experiment.id]));
+  const [briefOpen, setBriefOpen] = useState(() => !briefSeen);
+
+  const accent = getSubjectAccent(experiment.subject);
+  const labPath = getSubjectLabPath(experiment.subject);
+  const Icon = EXPERIMENT_ICON_MAP[experiment.icon] || Beaker;
+  const isMigrated = MIGRATED_AURORA_IDS.has(experiment.id);
+  const modeLabel = isMigrated && canRender3D ? '3D' : '2D';
+  const experimentConfig = getExperimentConfig(experiment.id);
+
+  return (
+    <div className="space-y-3 pb-8 w-full">
+      {/* Compact merged top bar: Back + Single H1 + Meta + Mode + Aim & Procedure toggle */}
+      <motion.div
+        initial={{ opacity: 0, y: reducedMotion || isLowPower ? 0 : 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={getMotionTransition('quick', { reducedMotion, isLowPower })}
+        className="aurora-glass relative rounded-2xl overflow-hidden px-3.5 py-2.5 sm:px-4 sm:py-3"
+      >
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate(labPath)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold transition-colors cursor-pointer shrink-0"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--aurora-text)',
+              }}
+              title={`Back to ${experiment.subject} Lab`}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Back to {experiment.subject} Lab</span>
+            </button>
+
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
+              style={{ backgroundColor: accent, color: 'var(--aurora-on-accent)' }}
+            >
+              <Icon className="w-4 h-4" />
+            </div>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1
+                  className="text-base sm:text-lg md:text-xl font-extrabold leading-tight truncate"
+                  style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}
+                >
+                  {experiment.title}
+                </h1>
+                <span
+                  className="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0"
+                  style={{
+                    backgroundColor: 'var(--aurora-pill-bg)',
+                    borderColor: 'var(--aurora-border)',
+                    color: accent,
+                  }}
+                  title={modeLabel === '3D' ? 'Interactive 3D view active' : '2D Classic view active'}
+                >
+                  {modeLabel}
+                </span>
+              </div>
+
+              {!briefSeen && (
+                <p
+                  className="text-xs max-w-3xl leading-snug mt-0.5"
+                  style={{ color: 'var(--aurora-text-muted)' }}
+                >
+                  {experiment.description}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <div
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-medium"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--aurora-text)',
+              }}
+            >
+              <Clock className="w-3 h-3" style={{ color: accent }} />
+              <span>{experiment.estimatedTime}</span>
+            </div>
+            <div
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-medium"
+              style={{
+                backgroundColor: 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: 'var(--aurora-text)',
+              }}
+            >
+              <BarChart3 className="w-3 h-3" style={{ color: accent }} />
+              <span>{experiment.difficulty}</span>
+            </div>
+
+            {experimentConfig && (
+              <button
+                type="button"
+                onClick={() => setBriefOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer"
+                style={{
+                  backgroundColor: briefOpen ? accent : 'var(--aurora-pill-bg)',
+                  borderColor: accent,
+                  color: briefOpen ? 'var(--aurora-on-accent)' : accent,
+                }}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Aim &amp; Procedure</span>
+                {briefOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </button>
+            )}
+          </div>
+        </div>
+      </motion.div>
+
+      <ExperimentBrief
+        experimentId={experiment.id}
+        config={experimentConfig}
+        isOpen={briefOpen}
+        onToggleOpen={setBriefOpen}
+        hideCollapsedButton
+      />
+
+      <section className="space-y-2">
+        <ExperimentErrorBoundary
+          key={experiment.id}
+          experimentId={experiment.id}
+          legacyFallback={renderLegacyFallback()}
+        >
+          <Suspense fallback={<ExperimentLoader />}>
+            {isMigrated ? (
+              renderExperimentComponent()
+            ) : (
+              <div className="legacy-surface">{renderExperimentComponent()}</div>
+            )}
+          </Suspense>
+        </ExperimentErrorBoundary>
+      </section>
+    </div>
+  );
+}
+
+export default function ExperimentPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
 
   const experiment = (allExperimentsData || experimentsData).find((e) => e.id === id);
 
@@ -103,20 +259,13 @@ export default function ExperimentPage() {
         <button
           onClick={() => navigate('/')}
           className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition-colors cursor-pointer"
-          style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}
+          style={{ backgroundColor: 'var(--accent-physics)', color: 'var(--aurora-on-accent)' }}
         >
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </button>
       </div>
     );
   }
-
-  const accent = getSubjectAccent(experiment.subject);
-  const labPath = getSubjectLabPath(experiment.subject);
-  const Icon = EXPERIMENT_ICON_MAP[experiment.icon] || Beaker;
-  const isMigrated = MIGRATED_AURORA_IDS.has(experiment.id);
-  const modeLabel = isMigrated && canRender3D ? '3D' : '2D';
-  const experimentConfig = getExperimentConfig(experiment.id);
 
   const renderExperimentComponent = () => {
     switch (experiment.id) {
@@ -173,145 +322,11 @@ export default function ExperimentPage() {
   };
 
   return (
-    <div className="space-y-4 pb-8 w-full">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <button
-          type="button"
-          onClick={() => navigate(labPath)}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer group min-h-[40px]"
-          style={{ color: 'var(--aurora-text-muted)' }}
-        >
-          <div
-            className="p-2 rounded-lg border transition-colors"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </div>
-          <span>Back to {experiment.subject} Lab</span>
-        </button>
-
-        <span
-          className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border"
-          style={{
-            backgroundColor: 'var(--aurora-pill-bg)',
-            borderColor: 'var(--aurora-border)',
-            color: accent,
-          }}
-          title={modeLabel === '3D' ? 'Interactive 3D view active' : '2D Classic view active'}
-        >
-          {modeLabel}
-        </span>
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: reducedMotion || isLowPower ? 0 : 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={getMotionTransition('quick', { reducedMotion, isLowPower })}
-        className="aurora-glass relative rounded-2xl overflow-hidden p-4 sm:p-5"
-      >
-        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
-              style={{ backgroundColor: accent, color: 'var(--aurora-on-accent)' }}
-            >
-              <Icon className="w-6 h-6" />
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                  style={{
-                    backgroundColor: 'var(--aurora-pill-bg)',
-                    borderColor: 'var(--aurora-border)',
-                    color: accent,
-                  }}
-                >
-                  {experiment.subject}
-                </span>
-                <span
-                  className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                  style={{
-                    backgroundColor: 'var(--aurora-pill-bg)',
-                    borderColor: 'var(--aurora-border)',
-                    color: 'var(--aurora-text-muted)',
-                  }}
-                >
-                  {experiment.difficulty}
-                </span>
-                <span
-                  className="text-[10px] font-semibold px-2 py-0.5 rounded-full border"
-                  style={{
-                    backgroundColor: 'var(--aurora-pill-bg)',
-                    borderColor: 'var(--aurora-border)',
-                    color: 'var(--aurora-text)',
-                  }}
-                >
-                  {modeLabel}
-                </span>
-              </div>
-
-              <h1
-                className="text-lg sm:text-xl md:text-2xl font-extrabold leading-tight"
-                style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}
-              >
-                {experiment.title}
-              </h1>
-              <p className="text-xs sm:text-sm max-w-3xl leading-relaxed mt-0.5" style={{ color: 'var(--aurora-text-muted)' }}>
-                {experiment.description}
-              </p>
-            </div>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-3 shrink-0">
-            <div
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--aurora-pill-bg)',
-                borderColor: 'var(--aurora-border)',
-                color: 'var(--aurora-text)',
-              }}
-            >
-              <Clock className="w-3.5 h-3.5" style={{ color: accent }} />
-              <span>{experiment.estimatedTime}</span>
-            </div>
-            <div
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--aurora-pill-bg)',
-                borderColor: 'var(--aurora-border)',
-                color: 'var(--aurora-text)',
-              }}
-            >
-              <BarChart3 className="w-3.5 h-3.5" style={{ color: 'var(--accent-physics)' }} />
-              <span>{experiment.difficulty}</span>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      <ExperimentBrief key={experiment.id} experimentId={experiment.id} config={experimentConfig} />
-
-      <section className="space-y-2 pt-0.5">
-        <ExperimentErrorBoundary
-          key={experiment.id}
-          experimentId={experiment.id}
-          legacyFallback={renderLegacyFallback()}
-        >
-          <Suspense fallback={<ExperimentLoader />}>
-            {isMigrated ? (
-              renderExperimentComponent()
-            ) : (
-              <div className="legacy-surface">{renderExperimentComponent()}</div>
-            )}
-          </Suspense>
-        </ExperimentErrorBoundary>
-      </section>
-    </div>
+    <ExperimentWorkspace
+      key={experiment.id}
+      experiment={experiment}
+      renderExperimentComponent={renderExperimentComponent}
+      renderLegacyFallback={renderLegacyFallback}
+    />
   );
 }

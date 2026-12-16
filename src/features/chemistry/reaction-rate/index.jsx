@@ -1,12 +1,7 @@
 import { lazy, Suspense, useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
-  Gauge,
   Play,
   Pause,
-  RotateCcw,
-  BookMarked,
-  Award,
-  BookOpen,
   Camera,
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts';
@@ -23,11 +18,10 @@ import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import ResetConfirmationModal from '../../../learning/ResetConfirmationModal';
 import TermExplanationModal from '../../../learning/TermExplanation/TermExplanationModal';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
@@ -161,7 +155,57 @@ export default function ReactionRateExperiment3D() {
   }
 
   return (
-    <div className="w-full flex flex-col space-y-4">
+    <ExperimentShell
+      experimentId="reaction-rate"
+      subject="Chemistry"
+      iconName="Gauge"
+      observation={
+        <>
+          What to observe:{' '}
+          <span style={{ color: 'var(--accent-chemistry)' }}>CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑</span> speed with heat, strength, powder &amp; catalyst
+        </>
+      }
+      introBeats={RATE_BEATS}
+      onBeatAction={(a) => {
+        if (['bench', 'particles', 'vessels'].includes(a)) {
+          setActiveCamPreset(a);
+          setPresetTrigger((t) => t + 1);
+        }
+      }}
+      toolbarExtra={
+        <button
+          type="button"
+          onClick={() => {
+            const next = !isAnyRunning;
+            setVesselA((p) => ({ ...p, isRunning: next }));
+            setVesselB((p) => ({ ...p, isRunning: next }));
+            showCaption(next ? 'Both reactions running!' : 'Paused reactions');
+          }}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 min-h-[36px] rounded-xl text-xs font-bold cursor-pointer"
+          style={{ backgroundColor: 'var(--accent-chemistry)', color: 'var(--aurora-on-accent)' }}
+        >
+          {isAnyRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+          <span>{isAnyRunning ? 'Pause Both' : 'Start Both Vessels'}</span>
+        </button>
+      }
+      notebookCount={notebookRecords.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      onOpenTerms={() => setActiveTermKey('collision-theory')}
+      onReset={() => setIsResetConfirmOpen(true)}
+      procedureBarProps={{
+        procedure: reactionRateConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: reactionRateConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+      }}
+    >
       <LabSafetyOverlay />
 
       <TermExplanationModal
@@ -206,97 +250,6 @@ export default function ReactionRateExperiment3D() {
           setVesselB({ ...INITIAL_VESSEL_STATE, temperature: 45, surfaceArea: 'powder' });
         }}
         recordsCount={notebookRecords.length}
-      />
-
-      {/* Toolbar */}
-      <div className="aurora-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-chemistry)', color: '#070B14' }}>
-            <Gauge className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
-              What to observe: <span style={{ color: 'var(--accent-chemistry)' }}>CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑</span> speed with heat, strength, powder &amp; catalyst
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LessonBeatsPlayer
-            experimentId="reaction-rate"
-            beats={RATE_BEATS}
-            onBeatAction={(a) => {
-              if (['bench', 'particles', 'vessels'].includes(a)) {
-                setActiveCamPreset(a);
-                setPresetTrigger((t) => t + 1);
-              }
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => {
-              const next = !isAnyRunning;
-              setVesselA((p) => ({ ...p, isRunning: next }));
-              setVesselB((p) => ({ ...p, isRunning: next }));
-              showCaption(next ? 'Both reactions running!' : 'Paused reactions');
-            }}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
-            style={{ backgroundColor: 'var(--accent-chemistry)', color: '#070B14' }}
-          >
-            {isAnyRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{isAnyRunning ? 'Pause Both' : 'Start Both Vessels'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--accent-chemistry)', color: 'var(--accent-chemistry)' }}
-          >
-            <BookMarked className="w-3.5 h-3.5" />
-            <span>Notebook ({notebookRecords.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--sem-success)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTermKey('collision-theory')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--accent-physics)' }}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Terms</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsResetConfirmOpen(true)}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Chemistry"
-        procedure={reactionRateConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={reactionRateConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
       />
 
       {/* Investigation Presets */}
@@ -524,6 +477,6 @@ export default function ReactionRateExperiment3D() {
       <LiveReadoutRegion
         message={`Flask A: ${vesselA.gasVolume.toFixed(0)} mL at ${vesselA.temperature}°C; Flask B: ${vesselB.gasVolume.toFixed(0)} mL at ${vesselB.temperature}°C`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

@@ -1,10 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
-  Microscope,
-  RotateCcw,
-  BookMarked,
-  Award,
-  BookOpen,
   CheckCircle2,
   Trash2,
   AlertTriangle,
@@ -24,11 +19,10 @@ import { microscopeConfig } from '../../../learning/configs/biologyConfigs';
 import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import TermExplanationModal from '../../../learning/TermExplanation/TermExplanationModal';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useReducedMotion } from '../../../core3d/hooks/useReducedMotion';
@@ -596,7 +590,77 @@ export default function VirtualMicroscopeExperiment() {
   };
 
   return (
-    <div className="w-full flex flex-col space-y-4">
+    <ExperimentShell
+      experimentId="virtual-microscope"
+      subject="Biology"
+      iconName="Microscope"
+      toolbarLeftExtra={
+        <div className="flex flex-wrap gap-1.5">
+          {SLIDE_SPECIMENS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => {
+                setSlideId(s.id);
+                setCaption(`Mounted ${s.name}. Pan stage X/Y at 4× first!`);
+              }}
+              className={`px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer ${
+                proc.activeControlHint === s.name.split(' (')[0] ? 'procedure-control-active' : ''
+              }`}
+              style={{
+                backgroundColor: slideId === s.id ? s.accent : 'var(--aurora-pill-bg)',
+                borderColor: 'var(--aurora-border)',
+                color: slideId === s.id ? 'var(--aurora-on-accent)' : 'var(--aurora-text)',
+              }}
+            >
+              {s.name.split(' (')[0]}
+            </button>
+          ))}
+        </div>
+      }
+      introBeats={MICROSCOPE_BEATS}
+      onBeatAction={(act) => selectScopePreset(act)}
+      toolbarExtra={
+        <button
+          type="button"
+          onClick={() => {
+            setLabelPartsMode((v) => !v);
+            setSelectedPart(null);
+          }}
+          className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer ${
+            proc.activeControlHint === 'Label Parts' ? 'procedure-control-active' : ''
+          }`}
+          style={{
+            backgroundColor: labelPartsMode ? 'var(--accent-biology)' : 'var(--aurora-pill-bg)',
+            borderColor: 'var(--accent-biology)',
+            color: labelPartsMode ? 'var(--aurora-on-accent)' : 'var(--accent-biology)',
+          }}
+        >
+          <Tag className="w-3.5 h-3.5" />
+          <span>{labelPartsMode ? 'Labels On' : 'Label Parts'}</span>
+        </button>
+      }
+      notebookCount={records.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      onOpenTerms={() => setActiveTermKey('magnification')}
+      onReset={() => {
+        handleResetStep();
+        clearSketch();
+      }}
+      procedureBarProps={{
+        procedure: microscopeConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: microscopeConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+      }}
+    >
       <TermExplanationModal
         activeTermKey={activeTermKey}
         onClose={() => setActiveTermKey(null)}
@@ -628,130 +692,6 @@ export default function VirtualMicroscopeExperiment() {
         config={microscopeConfig}
         reportBuilder={microscopeConfig.reportBuilder}
         reportState={{ sketchesSaved, measurementsCount: records.length }}
-      />
-
-      {/* Top Toolbar */}
-      <div className="aurora-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 flex-wrap">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--accent-biology)', color: '#070B14' }}>
-            <Microscope className="w-5 h-5" />
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {SLIDE_SPECIMENS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  setSlideId(s.id);
-                  setCaption(`Mounted ${s.name}. Pan stage X/Y at 4× first!`);
-                }}
-                className={`px-3 py-1.5 min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer ${
-                  proc.activeControlHint === s.name.split(' (')[0] ? 'procedure-control-active' : ''
-                }`}
-                style={{
-                  backgroundColor: slideId === s.id ? s.accent : 'var(--aurora-pill-bg)',
-                  borderColor: 'var(--aurora-border)',
-                  color: slideId === s.id ? '#070B14' : 'var(--aurora-text)',
-                }}
-              >
-                {s.name.split(' (')[0]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LessonBeatsPlayer
-            experimentId="virtual-microscope"
-            beats={MICROSCOPE_BEATS}
-            onBeatAction={(act) => selectScopePreset(act)}
-          />
-          <button
-            type="button"
-            onClick={() => {
-              setLabelPartsMode((v) => !v);
-              setSelectedPart(null);
-            }}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
-              proc.activeControlHint === 'Label Parts' ? 'procedure-control-active' : ''
-            }`}
-            style={{
-              backgroundColor: labelPartsMode ? 'var(--accent-biology)' : 'var(--aurora-pill-bg)',
-              borderColor: 'var(--accent-biology)',
-              color: labelPartsMode ? '#070B14' : 'var(--accent-biology)',
-            }}
-          >
-            <Tag className="w-3.5 h-3.5" />
-            <span>{labelPartsMode ? 'Labels On' : 'Label Parts'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTermKey('magnification')}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
-              proc.activeControlHint === 'Label Parts' ? 'procedure-control-active' : ''
-            }`}
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-          >
-            <BookOpen className="w-3.5 h-3.5" style={{ color: 'var(--accent-biology)' }} />
-            <span>Terms</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
-              proc.activeControlHint === 'Label Parts' ? 'procedure-control-active' : ''
-            }`}
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-          >
-            <BookMarked className="w-3.5 h-3.5" />
-            <span>Notebook ({records.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
-              proc.activeControlHint === 'Label Parts' ? 'procedure-control-active' : ''
-            }`}
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--sem-success)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setObjectivePower(4);
-              setCoarseFocus(32);
-              setFineFocus(0);
-              setStageX(-14);
-              setStageY(-10);
-              setDiaphragm(65);
-              setLightIntensity(0.8);
-              setSafeguardWarning(false);
-              clearSketch();
-            }}
-            aria-label="Reset microscope"
-            className="flex items-center gap-1 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Biology"
-        procedure={microscopeConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={microscopeConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
       />
 
       {/* Main Split View: 3D Microscope Bench vs Optical Eyepiece & Controls */}
@@ -1032,6 +972,6 @@ export default function VirtualMicroscopeExperiment() {
       <LiveReadoutRegion
         message={`Slide ${slide.name}, magnification ${totalMag}x, field of view ${fovUm} micrometers, stage X ${stageX} Y ${stageY}, ${focusMetrics.isInFocus ? 'in focus' : `blurred ${focusMetrics.blurPx.toFixed(1)} px`}`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

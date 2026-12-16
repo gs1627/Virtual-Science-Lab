@@ -113,7 +113,7 @@ export const ohmsConfig = createExperimentConfig({
   cameraPresets: {
     overview: { position: [0, 4.4, 6.8], target: [0, 0.3, 0], label: 'Overview' },
     meters: { position: [2.2, 2.2, 3.6], target: [1.4, 0.5, 0.2], label: 'Meter Close-Up' },
-    topdown: { position: [0, 8.2, 0.01], target: [0, 0, 0], label: 'Top Schematic' },
+    topdown: { position: [0, 8.2, 0.01], target: [0, 0, 0], label: 'Top Circuit View' },
   },
   reportBuilder: ({ challengeScore, measurementsCount }) => ({
     experimentTitle: "Ohm's Law Mastery Certificate",

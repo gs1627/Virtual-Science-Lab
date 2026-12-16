@@ -2,9 +2,6 @@ import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } fro
 import {
   Flame,
   Play,
-  RotateCcw,
-  BookMarked,
-  Award,
   BookOpen,
   Camera,
   CheckCircle2,
@@ -18,11 +15,10 @@ import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import ResetConfirmationModal from '../../../learning/ResetConfirmationModal';
 import TermExplanationModal from '../../../learning/TermExplanation/TermExplanationModal';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
@@ -210,24 +206,21 @@ export default function PhysicalChemicalChangesExperiment3D() {
   });
 
   return (
-    <div className="space-y-4">
-      <LabSafetyOverlay />
-
-      {/* Top Toolbar */}
-      <div className="aurora-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
-            What to observe: whether molecules stay the same (physical) or form brand-new substances (chemical).
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+    <ExperimentShell
+      experimentId="physical-chemical-changes"
+      subject="Chemistry"
+      iconName="Flame"
+      observation="What to observe: whether molecules stay the same (physical) or form brand-new substances (chemical)."
+      introBeats={CHANGES_BEATS}
+      onBeatCaption={showCaption}
+      toolbarExtra={
+        <>
           {['physical-change', 'chemical-change'].map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setActiveTermKey(k)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-xl border text-xs font-medium cursor-pointer"
               style={{
                 backgroundColor: 'var(--aurora-pill-bg)',
                 borderColor: 'var(--aurora-border)',
@@ -238,70 +231,27 @@ export default function PhysicalChemicalChangesExperiment3D() {
               <span>{changesConfig.terms[k]?.name}</span>
             </button>
           ))}
-
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-          >
-            <BookMarked className="w-3.5 h-3.5" style={{ color: 'var(--accent-chemistry)' }} />
-            <span>Notebook ({notebookRecords.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-950 cursor-pointer ${
-              proc.activeControlHint === 'Report' ? 'procedure-control-active' : ''
-            }`}
-            style={{ backgroundColor: 'var(--accent-chemistry)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsResetConfirmOpen(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text-muted)',
-            }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Chemistry"
-        procedure={changesConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={changesConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
-      />
-
-      {/* Intro Beats */}
-      <LessonBeatsPlayer
-        experimentId="physical-chemical-changes"
-        beats={CHANGES_BEATS}
-        accent="var(--accent-chemistry)"
-        onBeatCaption={showCaption}
-      />
+        </>
+      }
+      notebookCount={notebookRecords.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      reportHighlighted={proc.activeControlHint === 'Report'}
+      onReset={() => setIsResetConfirmOpen(true)}
+      procedureBarProps={{
+        procedure: changesConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: changesConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+      }}
+    >
+      <LabSafetyOverlay />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left: 3D Four-Station Bench */}
@@ -312,22 +262,26 @@ export default function PhysicalChemicalChangesExperiment3D() {
           >
             <div className="flex items-center gap-1.5">
               <Camera className="w-3.5 h-3.5" style={{ color: 'var(--aurora-text-muted)' }} />
-              {['bench', 'physical', 'chemical'].map((p) => (
+              {[
+                { id: 'bench', label: '1. Bench' },
+                { id: 'physical', label: '2. Physical' },
+                { id: 'chemical', label: '3. Chemical' },
+              ].map((p) => (
                 <button
-                  key={p}
+                  key={p.id}
                   type="button"
                   onClick={() => {
-                    setActivePreset(p);
+                    setActivePreset(p.id);
                     setPresetTrigger((n) => n + 1);
                   }}
-                  className="px-2 py-0.5 rounded text-[11px] capitalize font-medium border cursor-pointer"
+                  className="px-2 py-0.5 rounded text-[11px] font-medium border cursor-pointer"
                   style={{
-                    backgroundColor: activePreset === p ? 'var(--accent-chemistry)' : 'var(--aurora-pill-bg)',
-                    borderColor: activePreset === p ? 'var(--accent-chemistry)' : 'var(--aurora-border)',
-                    color: activePreset === p ? '#0F172A' : 'var(--aurora-text-muted)',
+                    backgroundColor: activePreset === p.id ? 'var(--accent-chemistry)' : 'var(--aurora-pill-bg)',
+                    borderColor: activePreset === p.id ? 'var(--accent-chemistry)' : 'var(--aurora-border)',
+                    color: activePreset === p.id ? 'var(--aurora-on-accent)' : 'var(--aurora-text-muted)',
                   }}
                 >
-                  {p}
+                  {p.label}
                 </button>
               ))}
             </div>
@@ -518,6 +472,6 @@ export default function PhysicalChemicalChangesExperiment3D() {
       <LiveReadoutRegion
         message={`Selected station: ${selectedStation.name}, classified ${classifiedCount} of ${CHANGE_STATIONS.length}.`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

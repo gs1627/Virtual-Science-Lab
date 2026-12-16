@@ -1,11 +1,6 @@
 import { lazy, Suspense, useState, useCallback, useRef, useMemo } from 'react';
 import {
-  FlaskConical,
-  RotateCcw,
-  BookMarked,
-  Award,
   Droplets,
-  BookOpen,
   Camera,
 } from 'lucide-react';
 import Scene3D from './Scene3D';
@@ -18,11 +13,10 @@ import LabNotebookModal from '../../../learning/LabNotebook/LabNotebookModal';
 import CompletionReportModal from '../../../learning/CompletionReport/CompletionReportModal';
 import ResetConfirmationModal from '../../../learning/ResetConfirmationModal';
 import TermExplanationModal from '../../../learning/TermExplanation/TermExplanationModal';
-import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
-import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
@@ -225,7 +219,37 @@ export default function AcidsBasesExperiment3D() {
   }
 
   return (
-    <div className="w-full flex flex-col space-y-4">
+    <ExperimentShell
+      experimentId="acids-and-bases"
+      subject="Chemistry"
+      iconName="FlaskConical"
+      observation={
+        <>
+          What to observe:{' '}
+          <strong style={{ color: 'var(--accent-chemistry)' }}>pH 0–14</strong> indicator colors &amp; litmus transitions
+        </>
+      }
+      introBeats={ACIDS_BEATS}
+      onBeatAction={handleBeatAction}
+      notebookCount={notebookRecords.length}
+      onOpenNotebook={() => setIsNotebookOpen(true)}
+      onOpenReport={() => setIsCompletionOpen(true)}
+      reportHighlighted={proc.activeControlHint === 'Report'}
+      onOpenTerms={() => setActiveTermKey('ph')}
+      onReset={() => setIsResetConfirmOpen(true)}
+      procedureBarProps={{
+        procedure: acidsBasesConfig.procedure,
+        currentStep: proc.currentStep,
+        onStepChange: proc.setCurrentStep,
+        completedStepIds: proc.completedStepIds,
+        autoCompletedSteps,
+        mode: proc.mode,
+        onModeChange: proc.setMode,
+        onResetStep: handleResetStep,
+        takeaway: acidsBasesConfig.takeaway,
+        onOpenReport: () => setIsCompletionOpen(true),
+      }}
+    >
       <LabSafetyOverlay />
 
       <TermExplanationModal
@@ -278,76 +302,6 @@ export default function AcidsBasesExperiment3D() {
           setFeedbackAlert(null);
         }}
         recordsCount={notebookRecords.length}
-      />
-
-      {/* Toolbar */}
-      <div className="aurora-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--accent-chemistry)', color: '#070B14' }}>
-            <FlaskConical className="w-5 h-5" />
-          </div>
-          <div>
-            <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
-              What to observe: <strong style={{ color: 'var(--accent-chemistry)' }}>pH 0–14</strong> indicator colors &amp; litmus transitions
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <LessonBeatsPlayer experimentId="acids-and-bases" beats={ACIDS_BEATS} onBeatAction={handleBeatAction} />
-          <button
-            type="button"
-            onClick={() => setIsNotebookOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--accent-chemistry)', color: 'var(--accent-chemistry)' }}
-          >
-            <BookMarked className="w-3.5 h-3.5" />
-            <span>Notebook ({notebookRecords.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsCompletionOpen(true)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
-              proc.activeControlHint === 'Report' ? 'procedure-control-active' : ''
-            }`}
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--sem-success)' }}
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>Report</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTermKey('ph')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--accent-physics)' }}
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Terms</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsResetConfirmOpen(true)}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <ProcedureBar
-        subject="Chemistry"
-        procedure={acidsBasesConfig.procedure}
-        currentStep={proc.currentStep}
-        onStepChange={proc.setCurrentStep}
-        completedStepIds={proc.completedStepIds}
-        autoCompletedSteps={autoCompletedSteps}
-        mode={proc.mode}
-        onModeChange={proc.setMode}
-        onResetStep={handleResetStep}
-        takeaway={acidsBasesConfig.takeaway}
-        onOpenReport={() => setIsCompletionOpen(true)}
       />
 
       {/* 3D Bench + Quick Action Controls */}
@@ -507,6 +461,6 @@ export default function AcidsBasesExperiment3D() {
       <LiveReadoutRegion
         message={`${currentSolution.name} (${currentSolution.formula}), pH ${currentSolution.ph}, ${indicatorAdded ? 'indicator dyed' : 'untested'}`}
       />
-    </div>
+    </ExperimentShell>
   );
 }

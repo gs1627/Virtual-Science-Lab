@@ -163,10 +163,10 @@ export default function LabAssistantPanel({
             borderColor: 'var(--aurora-border)',
             color: 'var(--accent-physics)',
           }}
-          title="Open Science Guide & Laws"
+          title="Open scientific laws and everyday uses"
         >
           <BookMarked className="w-3.5 h-3.5" />
-          <span>Laws &amp; Apps</span>
+          <span>Laws &amp; Real Uses</span>
         </button>
       </div>
 
