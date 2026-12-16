@@ -362,6 +362,7 @@ export default function OhmsLawExperiment3D() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        config={ohmsConfig}
         reportBuilder={ohmsConfig.reportBuilder}
         reportState={{ challengeScore, measurementsCount: notebookRecords.length }}
         onRetry={() => {

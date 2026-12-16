@@ -20,11 +20,25 @@ export const useProgressStore = create(
   persist(
     (set) => ({
       completedExperiments: {}, // { [id]: { id, title, subject, bestPercent, completedAt } }
+      briefSeen: {}, // { [id]: true }
       notebookActionsCount: 0,
       exportsCount: 0,
       totalMinutes: 0,
       weeklyHours: makeEmptyWeekly(),
       monthlyHours: {},
+
+      markBriefSeen: (id) => {
+        if (!id) return;
+        set((state) => {
+          if (state.briefSeen?.[id]) return state;
+          return {
+            briefSeen: {
+              ...state.briefSeen,
+              [id]: true,
+            },
+          };
+        });
+      },
 
       recordCompletion: ({ id, title, subject, percentage = 100 }) => {
         if (!id && !title) return;
@@ -84,6 +98,7 @@ export const useProgressStore = create(
       resetProgress: () =>
         set({
           completedExperiments: {},
+          briefSeen: {},
           notebookActionsCount: 0,
           exportsCount: 0,
           totalMinutes: 0,

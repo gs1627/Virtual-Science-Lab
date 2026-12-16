@@ -177,6 +177,44 @@ export function resolveComparisonSchema(comparisonSchema, comparisonType) {
 }
 
 /**
+ * Normalizes ExperimentBrief requirements structure with safe defaults.
+ */
+export function normalizeRequirements(raw = {}) {
+  const vars = raw.variables || {};
+  return {
+    apparatus: Array.isArray(raw.apparatus)
+      ? raw.apparatus.map((item) =>
+          typeof item === 'string'
+            ? { name: item, role: '' }
+            : { name: item?.name || '', role: item?.role || '' }
+        )
+      : [],
+    variables: {
+      change: Array.isArray(vars.change) ? vars.change : [],
+      measure: Array.isArray(vars.measure) ? vars.measure : [],
+      keepSame: Array.isArray(vars.keepSame) ? vars.keepSame : [],
+    },
+    priorKnowledge: Array.isArray(raw.priorKnowledge) ? raw.priorKnowledge : [],
+  };
+}
+
+/**
+ * Normalizes unified procedure steps with safe defaults.
+ */
+export function normalizeProcedure(rawSteps = []) {
+  if (!Array.isArray(rawSteps)) return [];
+  return rawSteps.map((step, idx) => ({
+    id: step?.id ?? idx + 1,
+    title: step?.title || `Step ${idx + 1}`,
+    doThis: step?.doThis || '',
+    observe: step?.observe || '',
+    expect: step?.expect || '',
+    recordThis: step?.recordThis || '',
+    controlHint: step?.controlHint || '',
+  }));
+}
+
+/**
  * Factory creating a complete experiment config with safe defaults.
  */
 export function createExperimentConfig(partial) {
@@ -186,6 +224,11 @@ export function createExperimentConfig(partial) {
     title: partial.title || 'Virtual Experiment',
     subtitle: partial.subtitle || '',
     categoryLabel: partial.categoryLabel || `${partial.subject || 'Science'} Curriculum`,
+    aim: partial.aim || '',
+    requirements: normalizeRequirements(partial.requirements),
+    procedure: normalizeProcedure(partial.procedure),
+    takeaway: partial.takeaway || '',
+    safetyNote: partial.safetyNote || '',
     steps: partial.steps || [],
     hints: partial.hints || {},
     terms: normalizeTermsMap(partial.terms || {}),

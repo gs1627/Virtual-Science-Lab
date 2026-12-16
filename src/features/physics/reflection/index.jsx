@@ -273,6 +273,7 @@ export default function ReflectionExperiment3D() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        config={reflectionConfig}
         reportBuilder={reflectionConfig.reportBuilder}
         reportState={{ quizScore, measurementsCount: notebookRecords.length }}
         onRetry={() => {

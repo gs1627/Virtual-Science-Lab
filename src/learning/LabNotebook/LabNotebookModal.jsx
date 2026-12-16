@@ -14,6 +14,7 @@ import {
 import { resolveComparisonSchema } from '../schema';
 import { useModalFocusTrap } from '../useModalFocusTrap';
 import { useProgressStore } from '../progressStore';
+import { getExperimentConfig } from '../configs';
 
 const MAX_PERSISTED_NOTES = 50;
 
@@ -38,9 +39,10 @@ export default function LabNotebookModal({
   comparisonSchema = null,
 }) {
   const resolvedId = experimentId || config?.id || '';
-  const resolvedTitle = experimentTitle || config?.title || 'Virtual Lab Notebook';
+  const resolvedConfig = config || getExperimentConfig(resolvedId);
+  const resolvedTitle = experimentTitle || resolvedConfig?.title || 'Virtual Lab Notebook';
   const resolvedClear = onClearRecords || onClear;
-  const resolvedSchema = comparisonSchema || config?.comparisonSchema || null;
+  const resolvedSchema = comparisonSchema || resolvedConfig?.comparisonSchema || null;
   const dialogRef = useRef(null);
 
   const [activeTab, setActiveTab] = useState('notebook'); // 'notebook' | 'compare'
@@ -109,8 +111,28 @@ export default function LabNotebookModal({
     let reportText = `=====================================================\n`;
     reportText += `       AURORA SCIENCE LAB - EXPERIMENT REPORT         \n`;
     reportText += `=====================================================\n\n`;
-    reportText += `Experiment: ${experimentTitle}\n`;
+    reportText += `Experiment: ${resolvedTitle}\n`;
     reportText += `Date: ${dateStr} at ${timeStr}\n\n`;
+
+    if (resolvedConfig?.aim || (resolvedConfig?.procedure || []).length > 0) {
+      reportText += `-----------------------------------------------------\n`;
+      reportText += `0. AIM & PROCEDURE\n`;
+      reportText += `-----------------------------------------------------\n`;
+      if (resolvedConfig?.aim) {
+        reportText += `Aim: ${resolvedConfig.aim}\n`;
+      }
+      if (resolvedConfig?.safetyNote) {
+        reportText += `Safety Note: ${resolvedConfig.safetyNote}\n`;
+      }
+      if ((resolvedConfig?.procedure || []).length > 0) {
+        reportText += `Procedure:\n`;
+        resolvedConfig.procedure.forEach((step, idx) => {
+          reportText += `  ${idx + 1}. ${step.title} — ${step.doThis}\n`;
+        });
+      }
+      reportText += `\n`;
+    }
+
     reportText += `-----------------------------------------------------\n`;
     reportText += `1. CURRENT LABORATORY STATE\n`;
     reportText += `-----------------------------------------------------\n`;
@@ -164,7 +186,16 @@ export default function LabNotebookModal({
 
   const handleExportCsv = () => {
     const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-    const rows = [['Index', 'Time', 'Title', 'Details', 'Result']];
+    const rows = [];
+    if (resolvedConfig?.aim) {
+      rows.push(['Aim', '', resolvedTitle, resolvedConfig.aim, '']);
+    }
+    if ((resolvedConfig?.procedure || []).length > 0) {
+      resolvedConfig.procedure.forEach((step, idx) => {
+        rows.push([`Step-${idx + 1}`, '', step.title, step.doThis, step.expect || '']);
+      });
+    }
+    rows.push(['Index', 'Time', 'Title', 'Details', 'Result']);
     records.forEach((rec, idx) => {
       rows.push([
         idx + 1,

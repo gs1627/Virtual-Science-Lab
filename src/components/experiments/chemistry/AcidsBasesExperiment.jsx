@@ -321,6 +321,7 @@ export default function AcidsBasesExperiment() {
       <LabNotebookModal
         isOpen={isNotebookOpen}
         onClose={() => setIsNotebookOpen(false)}
+        experimentId="acids-and-bases"
         experimentTitle="Acids, Bases & Indicators Lab Notebook"
         records={notebookRecords}
         onClearRecords={() => setNotebookRecords([])}

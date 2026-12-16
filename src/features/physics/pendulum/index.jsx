@@ -286,6 +286,7 @@ export default function SimplePendulumExperiment3D() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        config={pendulumConfig}
         reportBuilder={pendulumConfig.reportBuilder}
         reportState={{ taskScore, measurementsCount: notebookRecords.length }}
         onRetry={() => {

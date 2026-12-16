@@ -340,6 +340,7 @@ export default function ReactionRateExperiment() {
       <LabNotebookModal
         isOpen={isNotebookOpen}
         onClose={() => setIsNotebookOpen(false)}
+        experimentId="reaction-rate"
         experimentTitle="Reaction Kinetics & Collision Dynamics"
         records={notebookRecords}
         onClearRecords={() => setNotebookRecords([])}

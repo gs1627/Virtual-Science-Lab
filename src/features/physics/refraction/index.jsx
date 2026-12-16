@@ -103,6 +103,7 @@ export default function RefractionExperiment3D() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        experimentId="refraction-of-light"
         experimentTitle="Refraction & Snell's Law Mastery"
         principles={[
           'Snell’s Law: n₁ sin(θ₁) = n₂ sin(θ₂).',

@@ -14,6 +14,8 @@ import { useQuality } from '../core3d/hooks/useQuality';
 import { getMotionTransition } from '../core3d/motion';
 import ExperimentErrorBoundary from '../components/experiments/common/ExperimentErrorBoundary';
 import AuroraLoader from '../components/layout/AuroraLoader';
+import ExperimentBrief from '../learning/Brief/ExperimentBrief';
+import { getExperimentConfig } from '../learning/configs';
 
 // Phase 3 Physics 3D feature modules (each internally falls back to Legacy* when !canRender3D)
 const ReflectionOfLightExperiment = lazy(() => import('../features/physics/reflection/index'));
@@ -114,6 +116,7 @@ export default function ExperimentPage() {
   const Icon = EXPERIMENT_ICON_MAP[experiment.icon] || Beaker;
   const isMigrated = MIGRATED_AURORA_IDS.has(experiment.id);
   const modeLabel = isMigrated && canRender3D ? '3D' : '2D';
+  const experimentConfig = getExperimentConfig(experiment.id);
 
   const renderExperimentComponent = () => {
     switch (experiment.id) {
@@ -291,6 +294,8 @@ export default function ExperimentPage() {
           </div>
         </div>
       </motion.div>
+
+      <ExperimentBrief key={experiment.id} experimentId={experiment.id} config={experimentConfig} />
 
       <section className="space-y-2 pt-0.5">
         <ExperimentErrorBoundary

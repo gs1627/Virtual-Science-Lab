@@ -228,6 +228,7 @@ export default function CellExplorerExperiment() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        config={cellExplorerConfig}
         reportBuilder={cellExplorerConfig.reportBuilder}
         reportState={{ quizHits, quizTotal: QUIZ_TARGETS.length, measurementsCount: records.length }}
         onRetry={handleReset}

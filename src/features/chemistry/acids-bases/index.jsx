@@ -231,6 +231,7 @@ export default function AcidsBasesExperiment3D() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        config={acidsBasesConfig}
         reportBuilder={acidsBasesConfig.reportBuilder}
         reportState={{
           classifiedCount: totalClassified,

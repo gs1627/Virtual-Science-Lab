@@ -108,6 +108,7 @@ export default function ProjectileMotionExperiment() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        experimentId="projectile-motion"
         experimentTitle="Projectile Kinematics Mastery"
         principles={[
           'Horizontal and vertical motions are independent: x(t) = v₀ cos(θ) t and y(t) = h₀ + v₀ sin(θ) t - ½gt².',

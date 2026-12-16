@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Award, CheckCircle2, Sparkles, RotateCcw, X, Printer } from 'lucide-react';
 import { useModalFocusTrap } from '../useModalFocusTrap';
 import { useProgressStore } from '../progressStore';
+import { getExperimentConfig } from '../configs';
 
 export default function CompletionReportModal({
   isOpen,
@@ -10,6 +11,7 @@ export default function CompletionReportModal({
   config = null,
   reportBuilder = null,
   reportState = null,
+  experimentId = '',
   experimentTitle,
   principles = [],
   formulas = [],
@@ -22,28 +24,31 @@ export default function CompletionReportModal({
   const dialogRef = useRef(null);
   useModalFocusTrap(isOpen, onClose, dialogRef);
 
-  const builderFn = reportBuilder || config?.reportBuilder;
+  const resolvedConfig = config || getExperimentConfig(experimentId);
+  const builderFn = reportBuilder || resolvedConfig?.reportBuilder;
   const built =
     typeof builderFn === 'function' && reportState ? builderFn(reportState) : null;
 
-  const finalTitle = experimentTitle || built?.experimentTitle || config?.title || 'Lab Mastery';
+  const finalTitle = experimentTitle || built?.experimentTitle || resolvedConfig?.title || 'Lab Mastery';
   const finalPrinciples = principles.length > 0 ? principles : built?.principles || [];
   const finalFormulas = formulas.length > 0 ? formulas : built?.formulas || [];
   const finalMeasurements = measurementsCount || built?.measurementsCount || 0;
   const finalScore = score || built?.score || { correct: 4, total: 4 };
   const finalApp = realWorldApp || built?.realWorldApp || '';
+  const finalAim = resolvedConfig?.aim || '';
+  const finalProcedure = resolvedConfig?.procedure || [];
 
   const percentage = Math.round((finalScore.correct / Math.max(1, finalScore.total)) * 100);
 
   useEffect(() => {
     if (!isOpen) return;
     useProgressStore.getState().recordCompletion({
-      id: config?.id || '',
+      id: resolvedConfig?.id || experimentId || '',
       title: finalTitle,
-      subject: config?.subject || 'Science',
+      subject: resolvedConfig?.subject || 'Science',
       percentage,
     });
-  }, [isOpen, config?.id, config?.subject, finalTitle, percentage]);
+  }, [isOpen, resolvedConfig?.id, resolvedConfig?.subject, experimentId, finalTitle, percentage]);
 
   if (!isOpen) return null;
 
@@ -186,6 +191,48 @@ export default function CompletionReportModal({
                 </span>
               </div>
             </div>
+
+            {(finalAim || finalProcedure.length > 0) && (
+              <div
+                className="p-4 rounded-2xl border space-y-2.5"
+                style={{
+                  backgroundColor: 'var(--aurora-pill-bg)',
+                  borderColor: 'var(--aurora-border)',
+                }}
+              >
+                {finalAim && (
+                  <div>
+                    <span
+                      className="font-bold uppercase tracking-wider text-[11px] block"
+                      style={{ color: 'var(--accent-physics)' }}
+                    >
+                      Experiment Aim:
+                    </span>
+                    <p className="leading-relaxed mt-0.5" style={{ color: 'var(--aurora-text)' }}>
+                      {finalAim}
+                    </p>
+                  </div>
+                )}
+
+                {finalProcedure.length > 0 && (
+                  <div>
+                    <span
+                      className="font-bold uppercase tracking-wider text-[11px] block mb-1"
+                      style={{ color: 'var(--accent-chemistry)' }}
+                    >
+                      Procedure Summary ({finalProcedure.length} steps):
+                    </span>
+                    <ol className="space-y-1 pl-4 list-decimal leading-relaxed" style={{ color: 'var(--aurora-text-muted)' }}>
+                      {finalProcedure.map((step, idx) => (
+                        <li key={step.id || idx}>
+                          <strong style={{ color: 'var(--aurora-text)' }}>{step.title}:</strong> {step.doThis}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+            )}
 
             <div
               className="p-4 rounded-2xl border space-y-2"

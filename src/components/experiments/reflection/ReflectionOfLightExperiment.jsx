@@ -239,6 +239,7 @@ export default function ReflectionOfLightExperiment() {
       <LabNotebookModal
         isOpen={isNotebookOpen}
         onClose={() => setIsNotebookOpen(false)}
+        experimentId="reflection-of-light"
         experimentTitle="Reflection of Light 3D Optics Lab"
         records={notebookRecords}
         onClearRecords={() => setNotebookRecords([])}
@@ -250,6 +251,7 @@ export default function ReflectionOfLightExperiment() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        experimentId="reflection-of-light"
         experimentTitle="Optics & Light Reflection Mastery"
         principles={[
           'First Law of Reflection: The angle of incidence equals the angle of reflection (∠i = ∠r).',

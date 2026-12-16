@@ -168,6 +168,7 @@ export default function ReactionRateExperiment3D() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        config={reactionRateConfig}
         reportBuilder={reactionRateConfig.reportBuilder}
         reportState={{ measurementsCount: notebookRecords.length }}
       />

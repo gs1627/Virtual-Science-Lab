@@ -603,6 +603,7 @@ export default function VirtualMicroscopeExperiment() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        config={microscopeConfig}
         reportBuilder={microscopeConfig.reportBuilder}
         reportState={{ sketchesSaved, measurementsCount: records.length }}
       />

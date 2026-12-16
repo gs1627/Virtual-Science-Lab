@@ -311,6 +311,7 @@ export default function OhmsLawExperiment() {
       <LabNotebookModal
         isOpen={isNotebookOpen}
         onClose={() => setIsNotebookOpen(false)}
+        experimentId="ohms-law"
         experimentTitle="Ohm's Law Electrical Circuit"
         records={notebookRecords}
         onClearRecords={() => setNotebookRecords([])}
@@ -322,6 +323,7 @@ export default function OhmsLawExperiment() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        experimentId="ohms-law"
         experimentTitle="Ohm's Law Mastery Certificate"
         principles={[
           'Ohm’s Law: Current is directly proportional to voltage and inversely proportional to resistance (I = V / R).',

@@ -406,6 +406,7 @@ export default function SimplePendulumExperiment() {
       <LabNotebookModal
         isOpen={isNotebookOpen}
         onClose={() => setIsNotebookOpen(false)}
+        experimentId="simple-pendulum"
         experimentTitle="Simple Pendulum Harmonic Oscillator"
         records={notebookRecords}
         onClearRecords={() => setNotebookRecords([])}
@@ -417,6 +418,7 @@ export default function SimplePendulumExperiment() {
       <CompletionReportModal
         isOpen={isCompletionOpen}
         onClose={() => setIsCompletionOpen(false)}
+        experimentId="simple-pendulum"
         experimentTitle="Simple Pendulum Mastery Certificate"
         principles={[
           'Length Dependency: Time period is directly proportional to the square root of string length (T ∝ √L).',
