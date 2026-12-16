@@ -220,7 +220,7 @@ function PendulumRig({
           <sphereGeometry args={[0.095, 14, 14]} />
           <meshStandardMaterial color="#F6B73C" metalness={0.85} roughness={0.2} />
         </mesh>
-        <Annotation position={[0, pivotY + 0.12, 0]} label="Pivot" sublabel={`L=${lengthCm}cm`} color="#F6B73C" stemHeight={0.22} />
+        <Annotation position={[0, pivotY + 0.12, 0]} label="Pivot" sublabel={`L=${lengthCm}cm`} color="#F6B73C" stemHeight={0.18} essential />
       </group>
 
       {/* Equilibrium Reference Line */}
@@ -279,8 +279,8 @@ function PendulumRig({
         </group>
 
         {explainMode && (
-          <Html position={[0.38, -visualLength, 0]} center>
-            <span className="px-2 py-0.5 rounded bg-slate-950/90 border border-amber-400/50 text-amber-300 text-[10px] font-mono whitespace-nowrap">
+          <Html position={[0.38, -visualLength, 0]} center style={{ pointerEvents: 'none' }}>
+            <span className="px-2 py-0.5 rounded-full bg-slate-950/75 border border-amber-400/40 text-amber-300 text-[10px] font-mono whitespace-nowrap pointer-events-none select-none">
               F = -mg sin(θ)
             </span>
           </Html>

@@ -468,6 +468,7 @@ export default function VirtualMicroscopeExperiment() {
 
   const sketchCanvasRef = useRef(null);
   const isDrawingRef = useRef(false);
+  const lastSketchPointRef = useRef(null);
 
   const [activeTermKey, setActiveTermKey] = useState(null);
   const [isNotebookOpen, setIsNotebookOpen] = useState(false);
@@ -566,27 +567,101 @@ export default function VirtualMicroscopeExperiment() {
     c.getContext('2d').clearRect(0, 0, c.width, c.height);
   };
 
+  useEffect(() => {
+    const canvas = sketchCanvasRef.current;
+    if (!canvas) return undefined;
+
+    const syncCanvasSize = () => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width === targetW && canvas.height === targetH) return;
+
+      // Preserve existing drawing across container resizes
+      let snapshot = null;
+      if (canvas.width > 0 && canvas.height > 0) {
+        snapshot = document.createElement('canvas');
+        snapshot.width = canvas.width;
+        snapshot.height = canvas.height;
+        const snapCtx = snapshot.getContext('2d');
+        if (snapCtx) snapCtx.drawImage(canvas, 0, 0);
+      }
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+
+      if (snapshot) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) ctx.drawImage(snapshot, 0, 0, targetW, targetH);
+      }
+    };
+
+    syncCanvasSize();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(syncCanvasSize);
+    ro.observe(canvas);
+    return () => ro.disconnect();
+  }, []);
+
+  const getSketchCoords = (canvas, e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width > 0 ? canvas.width / rect.width : 1;
+    const scaleY = rect.height > 0 ? canvas.height / rect.height : 1;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+      scale: (scaleX + scaleY) * 0.5,
+    };
+  };
+
   const handleSketchPointerDown = (e) => {
-    isDrawingRef.current = true;
     const c = sketchCanvasRef.current;
     if (!c) return;
-    const rect = c.getBoundingClientRect();
+    e.preventDefault();
+    c.setPointerCapture?.(e.pointerId);
+    isDrawingRef.current = true;
+    const pt = getSketchCoords(c, e);
+    lastSketchPointRef.current = pt;
+
     const ctx = c.getContext('2d');
     ctx.strokeStyle = '#FB7185';
-    ctx.lineWidth = 2.2;
+    ctx.fillStyle = '#FB7185';
+    ctx.lineWidth = 2.2 * pt.scale;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    ctx.arc(pt.x, pt.y, (2.2 * pt.scale) / 2, 0, Math.PI * 2);
+    ctx.fill();
   };
 
   const handleSketchPointerMove = (e) => {
     if (!isDrawingRef.current) return;
     const c = sketchCanvasRef.current;
     if (!c) return;
-    const rect = c.getBoundingClientRect();
+    const pt = getSketchCoords(c, e);
+    const prev = lastSketchPointRef.current || pt;
+
     const ctx = c.getContext('2d');
-    ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+    ctx.strokeStyle = '#FB7185';
+    ctx.lineWidth = 2.2 * pt.scale;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(prev.x, prev.y);
+    ctx.lineTo(pt.x, pt.y);
     ctx.stroke();
+
+    lastSketchPointRef.current = pt;
+  };
+
+  const handleSketchPointerUp = (e) => {
+    isDrawingRef.current = false;
+    lastSketchPointRef.current = null;
+    if (e.currentTarget?.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
   };
 
   return (
@@ -932,13 +1007,12 @@ export default function VirtualMicroscopeExperiment() {
               <div className="relative rounded-xl border overflow-hidden" style={{ borderColor: 'var(--aurora-border)', backgroundColor: '#FAF7F2', opacity: focusMetrics.isInFocus ? 1 : 0.45 }}>
                 <canvas
                   ref={sketchCanvasRef}
-                  width={420}
-                  height={120}
                   onPointerDown={focusMetrics.isInFocus ? handleSketchPointerDown : undefined}
                   onPointerMove={focusMetrics.isInFocus ? handleSketchPointerMove : undefined}
-                  onPointerUp={() => { isDrawingRef.current = false; }}
-                  onPointerLeave={() => { isDrawingRef.current = false; }}
-                  className="w-full h-[120px] cursor-crosshair touch-none"
+                  onPointerUp={handleSketchPointerUp}
+                  onPointerCancel={handleSketchPointerUp}
+                  style={{ touchAction: 'none' }}
+                  className="block w-full h-[120px] cursor-crosshair touch-none"
                 />
               </div>
 

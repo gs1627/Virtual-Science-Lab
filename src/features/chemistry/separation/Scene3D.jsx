@@ -186,8 +186,8 @@ function SeparationWorld({ stage, crystalGrowth, activePreset, presetTrigger }) 
           </mesh>
         )}
         <StirringRod active={isStirring} />
-        <Html position={[-2.2, 1.65, 0]} center distanceFactor={8}>
-          <div className="px-2 py-0.5 rounded bg-slate-950/85 border border-teal-400/40 text-[10px] font-semibold text-teal-200 whitespace-nowrap pointer-events-none">
+        <Html position={[-2.2, 1.65, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+          <div className="px-2 py-[2px] rounded-full bg-slate-950/75 border border-white/15 text-[10px] font-medium text-teal-200 whitespace-nowrap pointer-events-none select-none">
             1. Dissolve Beaker
           </div>
         </Html>
@@ -218,8 +218,8 @@ function SeparationWorld({ stage, crystalGrowth, activePreset, presetTrigger }) 
           hasResidue={hasResidue}
         />
         <FiltrateStream active={isFiltering} />
-        <Html position={[0, 2.5, 0]} center distanceFactor={8}>
-          <div className="px-2 py-0.5 rounded bg-slate-950/85 border border-teal-400/40 text-[10px] font-semibold text-teal-200 whitespace-nowrap pointer-events-none">
+        <Html position={[0, 2.5, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+          <div className="px-2 py-[2px] rounded-full bg-slate-950/75 border border-white/15 text-[10px] font-medium text-teal-200 whitespace-nowrap pointer-events-none select-none">
             2. Gravity Filtration
           </div>
         </Html>
@@ -246,8 +246,8 @@ function SeparationWorld({ stage, crystalGrowth, activePreset, presetTrigger }) 
         />
         <GrowingCrystals growth={isEvaporated ? 1 : crystalGrowth} />
         <SteamParticles active={isHeating} />
-        <Html position={[2.2, 2.1, 0]} center distanceFactor={8}>
-          <div className="px-2 py-0.5 rounded bg-slate-950/85 border border-amber-400/40 text-[10px] font-semibold text-amber-200 whitespace-nowrap pointer-events-none">
+        <Html position={[2.2, 2.1, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+          <div className="px-2 py-[2px] rounded-full bg-slate-950/75 border border-white/15 text-[10px] font-medium text-amber-200 whitespace-nowrap pointer-events-none select-none">
             3. Evaporation Dish
           </div>
         </Html>

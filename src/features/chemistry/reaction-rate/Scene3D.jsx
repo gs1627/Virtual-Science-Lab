@@ -111,8 +111,8 @@ function CollisionChamber({ vessel, position = [0, 2.55, -0.55] }) {
         <sphereGeometry args={[0.18, 10, 10]} />
         <meshBasicMaterial color="#F6B73C" transparent opacity={0} />
       </mesh>
-      <Html position={[0, halfH + 0.3, 0]} center>
-        <span className="px-2 py-0.5 rounded bg-slate-950/90 border border-teal-400/50 text-teal-300 text-[10px] font-mono whitespace-nowrap">
+      <Html position={[0, halfH + 0.3, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+        <span className="px-2 py-[2px] rounded-full bg-slate-950/75 border border-white/15 text-teal-300 text-[10px] font-mono whitespace-nowrap pointer-events-none select-none">
           Particle Chamber • v ∝ √T ({speedFactor.toFixed(2)}×)
         </span>
       </Html>

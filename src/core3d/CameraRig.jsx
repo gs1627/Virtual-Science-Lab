@@ -31,6 +31,7 @@ export default function CameraRig({
   const desiredPosRef = useRef(new THREE.Vector3(0, 3.2, 6.4));
   const desiredTargetRef = useRef(new THREE.Vector3(0, 0.5, 0));
   const isTransitioningRef = useRef(false);
+  const hasInitializedRef = useRef(false);
 
   useEffect(() => {
     const preset = presets[activePreset] || Object.values(presets)[0] || DEFAULT_PRESETS.overview;
@@ -39,7 +40,8 @@ export default function CameraRig({
     desiredPosRef.current.set(...preset.position);
     desiredTargetRef.current.set(...(preset.target || [0, 0, 0]));
 
-    if (reducedMotion || isLowPower) {
+    if (!hasInitializedRef.current || reducedMotion || isLowPower) {
+      hasInitializedRef.current = true;
       camera.position.copy(desiredPosRef.current);
       if (controlsRef.current) {
         controlsRef.current.target.copy(desiredTargetRef.current);

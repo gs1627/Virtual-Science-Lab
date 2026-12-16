@@ -14,10 +14,12 @@ export function GlassMaterial({ opacity = 0.28, color = '#D8F3FF' }) {
         transparent
         opacity={opacity}
         roughness={0.08}
-        metalness={0.05}
+        metalness={0.04}
         transmission={0.55}
         thickness={0.18}
         ior={1.45}
+        clearcoat={0.4}
+        clearcoatRoughness={0.1}
       />
     );
   }
@@ -28,8 +30,8 @@ export function GlassMaterial({ opacity = 0.28, color = '#D8F3FF' }) {
         color={color}
         transparent
         opacity={opacity}
-        roughness={0.14}
-        metalness={0.22}
+        roughness={0.18}
+        metalness={0.18}
       />
     );
   }
@@ -77,8 +79,8 @@ export function LiquidMaterial({ color = '#2DD4BF', opacity = 0.78 }) {
       color={color}
       transparent
       opacity={preset.glassMode === 'flat' ? Math.min(0.9, opacity + 0.1) : opacity}
-      roughness={preset.glassMode === 'flat' ? 0.5 : 0.15}
-      metalness={0.05}
+      roughness={preset.glassMode === 'flat' ? 0.45 : 0.18}
+      metalness={0.02}
     />
   );
 }

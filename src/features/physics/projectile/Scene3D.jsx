@@ -129,8 +129,8 @@ function ProjectileStage({
           <ringGeometry args={[0.5, 0.9, 24]} />
           <meshBasicMaterial color="#4ADE80" />
         </mesh>
-        <Html position={[0, 0.8, 0]} center>
-          <span className="px-2 py-0.5 rounded bg-slate-950/90 border border-emerald-400/60 text-emerald-300 text-[10px] font-mono whitespace-nowrap">
+        <Html position={[0, 0.8, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+          <span className="px-2 py-[2px] rounded-full bg-slate-950/75 border border-white/15 text-emerald-300 text-[10px] font-mono whitespace-nowrap pointer-events-none select-none">
             Target: {targetX} m
           </span>
         </Html>

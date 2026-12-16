@@ -1,7 +1,6 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import {
   BookOpen,
-  Eye,
   HelpCircle,
   Camera,
   Play,
@@ -27,6 +26,7 @@ import ExperimentShell from '../../../learning/ExperimentShell';
 import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import ConceptLens from '../../../core3d/ConceptLens';
 import { useQuality } from '../../../core3d/hooks/useQuality';
+import { useQualityStore } from '../../../core3d/quality/qualityStore';
 import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
 
 const CELL_PRESET_KEYS = { 1: 'overview', 2: 'top', 3: 'side' };
@@ -44,7 +44,7 @@ export default function CellExplorerExperiment() {
   const [cellType, setCellType] = useState('plant');
   const [compareMode, setCompareMode] = useState(false);
   const [explode, setExplode] = useState(0);
-  const [showLabels, setShowLabels] = useState(true);
+  const showLabels = useQualityStore((s) => s.showLabels);
   const [layers, setLayers] = useState({
     wall: true,
     membrane: true,
@@ -391,20 +391,6 @@ export default function CellExplorerExperiment() {
                   </button>
                 ))}
               </div>
-
-              <button
-                type="button"
-                onClick={() => setShowLabels((v) => !v)}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer"
-                style={{
-                  backgroundColor: showLabels ? 'var(--accent-chemistry)' : 'var(--aurora-pill-bg)',
-                  borderColor: 'var(--aurora-border)',
-                  color: showLabels ? '#070B14' : 'var(--aurora-text)',
-                }}
-              >
-                <Eye className="w-3 h-3" />
-                <span>{showLabels ? 'Labels On' : 'Labels Off'}</span>
-              </button>
             </div>
 
             <div className="relative h-[430px] w-full">

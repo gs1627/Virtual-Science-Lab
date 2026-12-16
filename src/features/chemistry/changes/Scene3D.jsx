@@ -223,15 +223,16 @@ function ChangesWorld({
       />
 
       {CHANGE_STATIONS.map((s) => (
-        <Html key={s.id} position={[s.position[0], 1.45, 0]} center distanceFactor={8}>
+        <Html key={s.id} position={[s.position[0], 1.45, 0]} center zIndexRange={[10, 0]}>
           <button
             type="button"
             onClick={() => onSelectStation(s.id)}
-            className="px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap border cursor-pointer transition-all"
+            className="px-2 py-[2px] rounded-full text-[10px] font-semibold whitespace-nowrap border cursor-pointer transition-all"
             style={{
-              backgroundColor: selectedStationId === s.id ? '#2DD4BF' : 'rgba(15, 23, 42, 0.85)',
-              borderColor: selectedStationId === s.id ? '#2DD4BF' : 'rgba(45, 212, 191, 0.35)',
-              color: selectedStationId === s.id ? '#0F172A' : '#E2E8F0',
+              backgroundColor: selectedStationId === s.id ? '#2DD4BF' : 'rgba(8, 12, 24, 0.74)',
+              borderColor: selectedStationId === s.id ? '#2DD4BF' : 'rgba(255, 255, 255, 0.16)',
+              color: selectedStationId === s.id ? '#070B14' : '#EAF0FA',
+              backdropFilter: 'blur(8px)',
             }}
           >
             {s.name}

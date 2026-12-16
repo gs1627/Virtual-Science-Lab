@@ -220,7 +220,7 @@ function CircuitBench({
           <boxGeometry args={[0.72, 0.08, 1.12]} />
           <meshStandardMaterial color="#F6B73C" roughness={0.3} metalness={0.7} />
         </mesh>
-        <Annotation position={[0, 0.42, 0]} label="Battery" sublabel={`${voltage} V`} color="#F6B73C" stemHeight={0.28} />
+        <Annotation position={[0, 0.42, 0]} label="Battery" sublabel={`${voltage} V`} color="#F6B73C" stemHeight={0.22} essential />
       </group>
 
       {/* Resistor / Rheostat (Back Center) */}
@@ -230,7 +230,7 @@ function CircuitBench({
           <meshStandardMaterial
             color="#C2A383"
             emissive="#F97316"
-            emissiveIntensity={Math.min(1.1, bulbIntensity * 0.4)}
+            emissiveIntensity={Math.min(0.65, bulbIntensity * 0.32)}
             roughness={0.4}
           />
         </mesh>
@@ -247,7 +247,7 @@ function CircuitBench({
             <meshStandardMaterial color={idx === 1 ? '#F6B73C' : '#DC2626'} />
           </mesh>
         ))}
-        <Annotation position={[0, 0.24, 0]} label="Resistor" sublabel={`${resistance} Ω`} color="#FB923C" stemHeight={0.28} />
+        <Annotation position={[0, 0.24, 0]} label="Resistor" sublabel={`${resistance} Ω`} color="#FB923C" stemHeight={0.22} />
       </group>
 
       {/* Ammeter (Series, Back Right) */}
@@ -299,7 +299,7 @@ function CircuitBench({
             />
           </mesh>
         )}
-        <Annotation position={[0, 0.72, 0]} label="Bulb" sublabel={`${simState.powerWatts.toFixed(1)} W`} color="#FBBF24" stemHeight={0.2} />
+        <Annotation position={[0, 0.72, 0]} label="Bulb" sublabel={`${simState.powerWatts.toFixed(1)} W`} color="#FBBF24" stemHeight={0.18} essential />
         {isSwitchClosed && bulbIntensity > 0.2 && !isLowPower && (
           <pointLight position={[0, 0.6, 0]} color="#F6B73C" intensity={bulbIntensity * 1.5} distance={4} />
         )}

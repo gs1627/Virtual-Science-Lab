@@ -700,7 +700,7 @@ function CellStageContent({
             onSelectOrg={onSelectOrg}
             onHoverOrg={onHoverOrg}
           />
-          <Annotation position={[-2.35, 1.3, 0]} label="Plant Cell (Wall + Chloroplasts + Large Vacuole)" color="#34D399" stemHeight={0.2} />
+          <Annotation position={[-2.35, 1.3, 0]} label="Plant Cell" sublabel="Wall + Chloroplasts" color="#34D399" stemHeight={0.18} essential />
 
           <SingleCellAssembly
             cellType="animal"
@@ -716,7 +716,7 @@ function CellStageContent({
             onSelectOrg={onSelectOrg}
             onHoverOrg={onHoverOrg}
           />
-          <Annotation position={[2.35, 1.3, 0]} label="Animal Cell (Flexible Membrane + Lysosomes + Centrioles)" color="#FB7185" stemHeight={0.2} />
+          <Annotation position={[2.35, 1.3, 0]} label="Animal Cell" sublabel="Membrane + Centrioles" color="#FB7185" stemHeight={0.18} essential />
         </>
       ) : (
         <SingleCellAssembly

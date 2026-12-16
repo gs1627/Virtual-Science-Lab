@@ -53,7 +53,7 @@ function LaserBeam({ start, end, color, isAnimated, slowMo, isLowPower, radius =
       )}
       <mesh>
         <cylinderGeometry args={[radius, radius, length, isLowPower ? 10 : 16]} />
-        <meshStandardMaterial color="#ffffff" emissive={color} emissiveIntensity={3.2} roughness={0.15} />
+        <meshStandardMaterial color="#ffffff" emissive={color} emissiveIntensity={1.35} roughness={0.18} />
       </mesh>
     </group>
   );
@@ -197,7 +197,7 @@ function ReflectionBenchContent({
           <boxGeometry args={[4.1, 0.02, 1.05]} />
           <meshStandardMaterial color="#CFE8FF" metalness={0.96} roughness={0.05} />
         </mesh>
-        <Annotation position={[-1.65, 0.05, 0.45]} label="Plane Mirror" color="#C89B3C" stemHeight={0.24} />
+        <Annotation position={[-1.65, 0.05, 0.45]} label="Plane Mirror" color="#C89B3C" stemHeight={0.2} essential />
       </group>
 
       {/* Protractor Arc & Ticks */}
@@ -267,7 +267,7 @@ function ReflectionBenchContent({
           <meshStandardMaterial
             color="#F6B73C"
             emissive="#F6B73C"
-            emissiveIntensity={laserPower ? 1.8 : 0.1}
+            emissiveIntensity={laserPower ? 1.0 : 0.1}
           />
         </mesh>
         {explainMode && (
@@ -331,7 +331,7 @@ function ReflectionBenchContent({
           <meshStandardMaterial
             color={targetHit ? '#4ADE80' : '#334155'}
             emissive={targetHit ? '#4ADE80' : '#F6B73C'}
-            emissiveIntensity={targetHit ? 2.2 : 0.25}
+            emissiveIntensity={targetHit ? 1.15 : 0.2}
           />
         </mesh>
         <Html position={[0, 0.45, 0]} center>

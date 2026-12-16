@@ -34,6 +34,7 @@ export const useQualityStore = create(
       // Lab Preferences & Profile
       soundEnabled: true,
       autoHints: true,
+      showLabels: false,
       profile: {
         displayName: '',
         grade: '',
@@ -74,6 +75,8 @@ export const useQualityStore = create(
       setHighContrast: (highContrast) => set({ highContrast }),
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
       setAutoHints: (autoHints) => set({ autoHints }),
+      setShowLabels: (showLabels) => set({ showLabels }),
+      toggleLabels: () => set((state) => ({ showLabels: !state.showLabels })),
 
       updateProfile: (partial) =>
         set((state) => ({

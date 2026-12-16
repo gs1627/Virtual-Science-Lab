@@ -29,17 +29,21 @@ export function Beaker({
         <cylinderGeometry args={[radius * 0.96, radius * 0.96, 0.04, seg]} />
         <GlassMaterial opacity={0.36} />
       </mesh>
-      {/* Rim */}
+      {/* Rim + Highlight */}
       <mesh position={[0, height, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[radius, 0.025, 10, seg]} />
-        <GlassMaterial opacity={0.45} />
+        <torusGeometry args={[radius, 0.024, 10, seg]} />
+        <GlassMaterial opacity={0.55} color="#E6F7FF" />
       </mesh>
-      {/* Liquid */}
+      {/* Liquid + Meniscus Ring */}
       {fillLevel > 0.02 && (
         <group position={[0, 0.04 + liquidH / 2, 0]}>
           <mesh>
             <cylinderGeometry args={[radius * 0.9, radius * 0.88, liquidH, seg]} />
             <LiquidMaterial color={liquidColor} />
+          </mesh>
+          <mesh position={[0, liquidH / 2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[radius * 0.89, 0.013, 8, seg]} />
+            <LiquidMaterial color={liquidColor} opacity={0.92} />
           </mesh>
           {bubbles && (
             <LiquidBubbles count={20} radius={radius * 0.78} height={liquidH} speed={bubbleSpeed} />
@@ -98,34 +102,49 @@ export function ConicalFlask({
 export function TestTube({
   position = [0, 0, 0],
   radius = 0.22,
-  height = 1.6,
+  height = 1.65,
   fillLevel = 0.65,
   liquidColor = '#34D399',
   isFilled = true,
 }) {
   const { preset } = useQuality();
   const seg = preset.segments.radial;
-  const liquidH = Math.max(0.05, (height - 0.15) * fillLevel);
+  const bodyH = Math.max(0.4, height - radius);
+  const liquidH = Math.max(0.05, (bodyH - 0.12) * fillLevel);
 
   return (
     <group position={position}>
-      <mesh position={[0, height / 2, 0]}>
-        <cylinderGeometry args={[radius, radius, height, seg, 1, true]} />
+      {/* Cylindrical Glass Wall */}
+      <mesh position={[0, radius + bodyH / 2, 0]}>
+        <cylinderGeometry args={[radius, radius, bodyH, seg, 1, true]} />
         <GlassMaterial opacity={0.3} />
       </mesh>
-      <mesh position={[0, 0.02, 0]}>
+      {/* Seamless Hemispherical Base */}
+      <mesh position={[0, radius, 0]}>
         <sphereGeometry args={[radius, seg, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
-        <GlassMaterial opacity={0.32} />
+        <GlassMaterial opacity={0.34} />
       </mesh>
-      <mesh position={[0, height, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[radius, 0.018, 8, seg]} />
-        <GlassMaterial opacity={0.45} />
+      {/* Flared Glass Rim Highlight */}
+      <mesh position={[0, radius + bodyH, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[radius * 1.04, 0.02, 10, seg]} />
+        <GlassMaterial opacity={0.58} color="#E6F7FF" />
       </mesh>
+      {/* Liquid Column + Meniscus Ring */}
       {isFilled && fillLevel > 0.02 && (
-        <mesh position={[0, 0.04 + liquidH / 2, 0]}>
-          <cylinderGeometry args={[radius * 0.86, radius * 0.86, liquidH, seg]} />
-          <LiquidMaterial color={liquidColor} />
-        </mesh>
+        <group position={[0, radius, 0]}>
+          <mesh position={[0, liquidH / 2, 0]}>
+            <cylinderGeometry args={[radius * 0.86, radius * 0.86, liquidH, seg]} />
+            <LiquidMaterial color={liquidColor} />
+          </mesh>
+          <mesh position={[0, 0, 0]}>
+            <sphereGeometry args={[radius * 0.86, seg, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
+            <LiquidMaterial color={liquidColor} />
+          </mesh>
+          <mesh position={[0, liquidH, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[radius * 0.85, 0.015, 8, seg]} />
+            <LiquidMaterial color={liquidColor} opacity={0.94} />
+          </mesh>
+        </group>
       )}
     </group>
   );
@@ -173,7 +192,7 @@ export function HotPlate({ position = [0, 0, 0], temperature = 20 }) {
         <meshStandardMaterial
           color="#334155"
           emissive="#EF4444"
-          emissiveIntensity={heatFrac * 1.4}
+          emissiveIntensity={heatFrac * 0.85}
           roughness={0.4}
         />
       </mesh>

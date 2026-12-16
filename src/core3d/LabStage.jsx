@@ -96,7 +96,7 @@ export default function LabStage({
       <Environment resolution={128} frames={1}>
         <Lightformer
           form="rect"
-          intensity={isDaylight ? 2.0 : 1.4}
+          intensity={isDaylight ? 1.45 : 1.3}
           color={isDaylight ? '#FFFDF8' : '#CFE0FF'}
           scale={[10, 4, 1]}
           position={[0, 6, -4]}
@@ -104,15 +104,15 @@ export default function LabStage({
         />
         <Lightformer
           form="ring"
-          intensity={1.1}
+          intensity={isDaylight ? 0.75 : 0.95}
           color={accentColor}
           scale={[6, 6, 1]}
-          position={[5, 3, 4]}
+          position={[5, 3.5, -4]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={0.8}
+          intensity={isDaylight ? 0.75 : 0.85}
           color={isDaylight ? '#E2E8F0' : '#4C6B9E'}
           scale={[8, 3, 1]}
           position={[-6, 2, 2]}
@@ -120,20 +120,25 @@ export default function LabStage({
         />
       </Environment>
 
-      {/* Key & Fill Lights */}
-      <ambientLight intensity={isDaylight ? 0.65 : 0.35} />
+      {/* Key, Fill & Rim Lights */}
+      <ambientLight intensity={isDaylight ? 0.52 : 0.36} />
       <directionalLight
         position={[5, 8, 5]}
-        intensity={isDaylight ? 1.4 : 1.25}
+        intensity={isDaylight ? 1.2 : 1.15}
         color={isDaylight ? '#FFFBEB' : '#F8FAFC'}
         castShadow={!isLowPower}
         shadow-mapSize-width={preset.shadowMapSize || 512}
         shadow-mapSize-height={preset.shadowMapSize || 512}
         shadow-bias={-0.0004}
       />
+      <directionalLight
+        position={[-5, 4, 3]}
+        intensity={isDaylight ? 0.35 : 0.28}
+        color={isDaylight ? '#E0F2FE' : '#93C5FD'}
+      />
       <pointLight
         position={[-4, 3, -3]}
-        intensity={0.65}
+        intensity={isDaylight ? 0.35 : 0.55}
         color={accentColor}
         distance={14}
         decay={2}

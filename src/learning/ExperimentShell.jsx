@@ -7,10 +7,12 @@ import {
   Maximize2,
   Minimize2,
   RotateCcw,
+  Tag,
 } from 'lucide-react';
 import LessonBeatsPlayer from './LessonBeats/LessonBeatsPlayer';
 import ProcedureBar from './ProcedureBar/ProcedureBar';
 import { EXPERIMENT_ICON_MAP, getSubjectAccent } from '../components/labs/experimentIcons';
+import { useQualityStore } from '../core3d/quality/qualityStore';
 
 export default function ExperimentShell({
   experimentId,
@@ -34,6 +36,8 @@ export default function ExperimentShell({
   children,
 }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const showLabels = useQualityStore((s) => s.showLabels);
+  const toggleLabels = useQualityStore((s) => s.toggleLabels);
 
   const accent = getSubjectAccent(subject);
   const Icon = EXPERIMENT_ICON_MAP[iconName] || Atom;
@@ -74,6 +78,22 @@ export default function ExperimentShell({
           )}
 
           {toolbarExtra}
+
+          <button
+            type="button"
+            onClick={toggleLabels}
+            aria-pressed={showLabels}
+            title={showLabels ? 'Hide 3D Labels' : 'Show All 3D Labels'}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xl border text-xs font-semibold cursor-pointer transition-colors"
+            style={{
+              backgroundColor: showLabels ? accent : 'var(--aurora-pill-bg)',
+              borderColor: showLabels ? accent : 'var(--aurora-border)',
+              color: showLabels ? 'var(--aurora-on-accent)' : 'var(--aurora-text)',
+            }}
+          >
+            <Tag className="w-3.5 h-3.5" style={!showLabels ? { color: accent } : undefined} />
+            <span>Labels</span>
+          </button>
 
           {onOpenNotebook && (
             <button

@@ -298,6 +298,7 @@ function MitosisWorld({ timeline, cellKind, activePreset, presetTrigger }) {
         sublabel={`${dna.dnaC.toFixed(1)}C`}
         color={stage.color}
         stemHeight={0.15}
+        essential
       />
     </LabRoom>
   );

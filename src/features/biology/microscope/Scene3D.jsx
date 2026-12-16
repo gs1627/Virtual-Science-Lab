@@ -123,7 +123,7 @@ function MicroscopeModel({
         <meshStandardMaterial
           color="#FFFBEB"
           emissive="#FDE68A"
-          emissiveIntensity={lightIntensity * (diaphragm / 100) * 1.9}
+          emissiveIntensity={lightIntensity * (diaphragm / 100) * 1.1}
         />
       </mesh>
       {lightIntensity > 0.1 && !isLowPower && (
@@ -166,6 +166,7 @@ function MicroscopeModel({
           label={`Objective: ${objectivePower}× • Total: ${objectivePower * 10}×`}
           color="#FB7185"
           stemHeight={0.12}
+          essential
         />
       )}
     </LabRoom>

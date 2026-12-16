@@ -41,7 +41,7 @@ function Beam({ start, end, color, radius = 0.032, showGlow = true }) {
       )}
       <mesh>
         <cylinderGeometry args={[radius, radius, len, 12]} />
-        <meshStandardMaterial color="#ffffff" emissive={color} emissiveIntensity={2.8} />
+        <meshStandardMaterial color="#ffffff" emissive={color} emissiveIntensity={1.3} roughness={0.18} />
       </mesh>
     </group>
   );
@@ -138,7 +138,7 @@ function RefractionStageContent({
         <cylinderGeometry args={[0.014, 0.014, 5.2, 8]} />
         <meshBasicMaterial color="#7DD3FC" transparent opacity={0.6} />
       </mesh>
-      <Annotation position={[0, 2.35, 0]} label="Normal" sublabel="90°" color="#7DD3FC" stemHeight={0.18} />
+      <Annotation position={[0, 2.35, 0]} label="Normal" sublabel="90°" color="#7DD3FC" stemHeight={0.16} essential />
 
       {/* Incident, Reflected & Refracted Rays */}
       <Beam start={src} end={origin} color="#5EEAD4" showGlow={!isLowPower} />
@@ -179,8 +179,8 @@ function RefractionStageContent({
       {incidentAngle > 0 && (
         <>
           <AngleArc startDeg={-incidentAngle} endDeg={0} radius={1.15} color="#5EEAD4" />
-          <Html position={incLabelPos} center>
-            <span className="px-2 py-0.5 rounded bg-slate-950/90 border border-teal-400/60 text-teal-300 text-[10px] font-mono font-bold whitespace-nowrap">
+          <Html position={incLabelPos} center style={{ pointerEvents: 'none' }}>
+            <span className="px-2 py-0.5 rounded-full bg-slate-950/75 border border-teal-400/50 text-teal-300 text-[10px] font-mono font-semibold whitespace-nowrap pointer-events-none select-none">
               θ₁ = {incidentAngle}°
             </span>
           </Html>
@@ -189,27 +189,27 @@ function RefractionStageContent({
           ) : (
             <AngleArc startDeg={0} endDeg={snell.refractedDeg || 0} radius={1.15} color="#C084FC" below />
           )}
-          <Html position={refLabelPos} center>
-            <span className="px-2 py-0.5 rounded bg-slate-950/90 border border-purple-400/60 text-purple-200 text-[10px] font-mono font-bold whitespace-nowrap">
+          <Html position={refLabelPos} center style={{ pointerEvents: 'none' }}>
+            <span className="px-2 py-0.5 rounded-full bg-slate-950/75 border border-purple-400/50 text-purple-200 text-[10px] font-mono font-semibold whitespace-nowrap pointer-events-none select-none">
               {snell.isTIR ? `θᵣ = ${incidentAngle}° (TIR)` : `θ₂ = ${snell.refractedDeg.toFixed(1)}°`}
             </span>
           </Html>
         </>
       )}
 
-      <Html position={[-2.05, 1.45, 0]} center>
-        <span className="px-2 py-0.5 rounded bg-slate-950/90 border border-white/15 text-slate-200 text-[10px] font-mono whitespace-nowrap">
+      <Html position={[-2.05, 1.45, 0]} center style={{ pointerEvents: 'none' }}>
+        <span className="px-2 py-0.5 rounded-full bg-slate-950/75 border border-white/15 text-slate-200 text-[10px] font-mono whitespace-nowrap pointer-events-none select-none">
           {m1.name} (n₁={m1.n})
         </span>
       </Html>
-      <Html position={[-2.05, -1.45, 0]} center>
-        <span className="px-2 py-0.5 rounded bg-slate-950/90 border border-white/15 text-teal-300 text-[10px] font-mono whitespace-nowrap">
+      <Html position={[-2.05, -1.45, 0]} center style={{ pointerEvents: 'none' }}>
+        <span className="px-2 py-0.5 rounded-full bg-slate-950/75 border border-white/15 text-teal-300 text-[10px] font-mono whitespace-nowrap pointer-events-none select-none">
           {m2.name} (n₂={m2.n})
         </span>
       </Html>
       {snell.isTIR && (
-        <Html position={[0, -0.45, 0]} center>
-          <span className="px-2.5 py-1 rounded bg-red-950/90 border border-red-400 text-red-200 text-[11px] font-bold whitespace-nowrap">
+        <Html position={[0, -0.45, 0]} center style={{ pointerEvents: 'none' }}>
+          <span className="px-2.5 py-0.5 rounded-full bg-red-950/85 border border-red-400/60 text-red-200 text-[10px] font-bold whitespace-nowrap pointer-events-none select-none">
             Total Internal Reflection (TIR)
           </span>
         </Html>
