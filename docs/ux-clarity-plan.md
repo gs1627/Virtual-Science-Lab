@@ -238,3 +238,19 @@ To guarantee **one unified step system per experiment**:
 - **Task 6 & Verification**:
   - Test `refraction-of-light` in 3D and 2D (note: Legacy 2D `RefractionExperiment.jsx:306-309` currently renders raw `$n_2 > n_1$` LaTeX syntax in JSX; will document in Task 6 report).
   - Add `scripts/check-procedure-labels.mjs` to verify every `controlHint` / quoted control label in `procedure[].doThis` exists in the corresponding experiment UI.
+
+---
+
+## Task 6: Catalogue Check — `refraction-of-light` (Report Only)
+
+Inspected `src/data/experiments.js`, `src/pages/ExperimentPage.jsx`, `src/learning/configs/physicsConfigs.js`, `src/features/physics/refraction/{index.jsx,model.js,Scene3D.jsx}`, `src/features/physics/WavefrontViewCanvas.jsx`, `src/components/experiments/physics/RefractionExperiment.jsx`, and `src/features/physics/modelSanity.mjs`. The `unlistedExperiments` array in `src/data/experiments.js` was **not** modified.
+
+- **Verdict: Nearly ready — keep in `unlistedExperiments` until one 2D text bug is fixed.**
+- **What already works well:**
+  - `model.js` passes `modelSanity.mjs` Snell's Law and Total Internal Reflection (TIR) checks.
+  - 3D mode (`refraction/index.jsx`, `Scene3D.jsx`) renders `ExperimentBrief`, `ExperimentShell`, unified 5-step `ProcedureBar`, `Medium 1:` / `Medium 2:` selectors, `Angle of Incidence (θ₁)` slider, live `WavefrontViewCanvas` wave-speed panel, `PredictFirstPrompt`, Notebook, Report, and `LiveReadoutRegion`.
+  - 2D Classic fallback (`RefractionExperiment.jsx`) provides a clear SVG protractor ray diagram, media dropdowns, slider, critical-angle card, and TIR banner when `!canRender3D`.
+- **Gaps found (why it should stay unlisted until a quick follow-up fix):**
+  1. **Raw LaTeX in Legacy 2D (`RefractionExperiment.jsx:305-308`):** The "Scientific Principle" box renders literal `$n_2 > n_1$`, `$\theta_2 < \theta_1$`, and `$n_1 > n_2$` strings in plain JSX instead of Unicode (`n₂ > n₁`, `θ₂ < θ₁`, `n₁ > n₂`). Students in 2D / Low-Power mode see raw dollar-sign syntax.
+  2. **Minor 3D parity polish (optional):** `refraction/index.jsx` binds keyboard presets `1`/`2` (`student` / `topdown`) via `useCameraPresetKeys` but does not show clickable camera-view buttons in the stage header or a `Terms` glossary modal button (`onOpenTerms`), unlike Reflection, Ohm's Law, and Pendulum.
+  3. **Browser verification note:** Static/code and build checks confirm component wiring and math sanity; live WebGL/canvas visual QA should be clicked through once after fixing lines 305–308 before promoting `refraction-of-light` into `experimentsData`.
