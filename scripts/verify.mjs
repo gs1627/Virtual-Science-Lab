@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 const steps = [
   { name: 'Lint (oxlint)', cmd: 'npm run lint' },
   { name: 'Model Sanity Checks', cmd: 'node src/features/physics/modelSanity.mjs' },
+  { name: 'Procedure Label Checks', cmd: 'node scripts/check-procedure-labels.mjs' },
   { name: 'Production Build (vite build)', cmd: 'npm run build' },
   { name: 'Release Checks (check:release)', cmd: 'npm run check:release' },
 ];
