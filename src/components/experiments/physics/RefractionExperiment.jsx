@@ -71,12 +71,11 @@ export default function RefractionExperiment() {
       {/* Header */}
       <div className="flex items-center justify-between pb-2 border-b border-slate-200">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Compass className="w-5 h-5 text-blue-600" />
-            <span>Refraction &amp; Snell&apos;s Law Simulator</span>
-          </h2>
-          <p className="text-xs text-slate-500">
-            Formula: <span className="font-mono font-bold text-blue-600">n₁ · sin(θ₁) = n₂ · sin(θ₂)</span> | Critical Angle: <span className="font-mono font-bold text-purple-600">θ_c = arcsin(n₂ / n₁)</span>
+          <p className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
+            <Compass className="w-4 h-4 text-blue-600" />
+            <span>
+              What to observe: <span className="font-mono font-bold text-blue-600">n₁ · sin(θ₁) = n₂ · sin(θ₂)</span> &amp; Critical Angle (2D Classic View)
+            </span>
           </p>
         </div>
 

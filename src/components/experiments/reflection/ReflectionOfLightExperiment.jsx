@@ -284,17 +284,8 @@ export default function ReflectionOfLightExperiment() {
             <Compass className="w-5 h-5 text-blue-600" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                Reflection of Light 3D Virtual Optics Lab
-              </h2>
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 uppercase tracking-wider">
-                Geometrical Optics
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Fundamental Law:{' '}
-              <span className="font-mono font-bold text-blue-600">∠i = ∠r</span> (Angle of Incidence = Angle of Reflection)
+            <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-tight">
+              What to observe: <span className="font-mono font-bold text-blue-600">∠i = ∠r</span> (2D Classic View)
             </p>
           </div>
         </div>

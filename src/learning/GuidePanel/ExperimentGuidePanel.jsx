@@ -66,11 +66,8 @@ export default function ExperimentGuidePanel({
           </div>
           <div>
             <h3 className="text-sm font-bold leading-tight" style={{ color: 'var(--aurora-text)' }}>
-              Experiment Guide
+              Experiment Guide · Step {currentStep} of {totalSteps}
             </h3>
-            <p className="text-[11px] font-semibold" style={{ color: 'var(--accent-physics)' }}>
-              {config.title}
-            </p>
           </div>
         </div>
 

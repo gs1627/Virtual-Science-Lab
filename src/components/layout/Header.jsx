@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bell,
@@ -15,8 +15,10 @@ import {
   DownloadCloud,
   AlertCircle,
   HelpCircle,
+  ChevronRight,
 } from 'lucide-react';
-import { experimentsData, getSubjectCounts } from '../../data/experiments';
+import { experimentsData, allExperimentsData, getSubjectCounts } from '../../data/experiments';
+import { getSubjectAccent, getSubjectLabPath } from '../labs/experimentIcons';
 import { useQualityStore } from '../../core3d/quality/qualityStore';
 import { useQuality } from '../../core3d/hooks/useQuality';
 import { QUALITY_PRESETS } from '../../core3d/quality/presets';
@@ -30,6 +32,7 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
   const [notificationOpen, setNotificationOpen] = useState(false);
   const searchContainerRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const themePreference = useQualityStore((s) => s.themePreference);
   const resolvedSystemTheme = useQualityStore((s) => s.resolvedSystemTheme);
@@ -44,6 +47,45 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
   const isDaylight = activeTheme === 'daylight';
   const studentName = (profile?.displayName || '').trim();
   const greetingText = studentName ? `Welcome, ${studentName}` : 'Welcome to the Lab';
+
+  const pathname = location.pathname;
+  const expMatch = pathname.match(/^\/experiment\/([^/]+)/);
+  const activeExperiment = expMatch
+    ? allExperimentsData.find((e) => e.id === expMatch[1]) || null
+    : null;
+
+  const getPageContext = () => {
+    if (activeExperiment) {
+      return {
+        kind: 'experiment',
+        labLabel: `${activeExperiment.subject} Lab`,
+        labPath: getSubjectLabPath(activeExperiment.subject),
+        accent: getSubjectAccent(activeExperiment.subject),
+        experimentTitle: activeExperiment.title,
+      };
+    }
+    if (pathname.startsWith('/physics')) {
+      return { kind: 'page', title: 'Physics Lab', subtitle: 'Light, circuits, pendulums, and motion' };
+    }
+    if (pathname.startsWith('/chemistry')) {
+      return { kind: 'page', title: 'Chemistry Lab', subtitle: 'Acids, bases, reactions, and mixtures' };
+    }
+    if (pathname.startsWith('/biology')) {
+      return { kind: 'page', title: 'Biology Lab', subtitle: 'Cells, microscope slides, and cell division' };
+    }
+    if (pathname.startsWith('/experiments')) {
+      return { kind: 'page', title: 'All Experiments', subtitle: `${counts.totalListed} science experiments` };
+    }
+    if (pathname.startsWith('/progress')) {
+      return { kind: 'page', title: 'My Progress', subtitle: 'Completed experiments, time, and badges' };
+    }
+    if (pathname.startsWith('/settings')) {
+      return { kind: 'page', title: 'Settings', subtitle: 'Display theme, speed mode, and profile' };
+    }
+    return { kind: 'dashboard', title: greetingText, subtitle: 'Explore. Experiment. Discover.' };
+  };
+
+  const pageContext = getPageContext();
 
   const handleSearch = (query) => {
     setSearchQuery(query);
@@ -93,12 +135,28 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
 
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h2
-              className="text-base sm:text-xl font-bold truncate leading-tight"
-              style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}
-            >
-              {greetingText}
-            </h2>
+            {pageContext.kind === 'experiment' ? (
+              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm sm:text-base font-bold min-w-0">
+                <Link
+                  to={pageContext.labPath}
+                  className="hover:underline shrink-0"
+                  style={{ color: pageContext.accent }}
+                >
+                  {pageContext.labLabel}
+                </Link>
+                <ChevronRight className="w-4 h-4 shrink-0" style={{ color: 'var(--aurora-text-muted)' }} aria-hidden="true" />
+                <span className="truncate" style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}>
+                  {pageContext.experimentTitle}
+                </span>
+              </nav>
+            ) : (
+              <h2
+                className="text-base sm:text-xl font-bold truncate leading-tight"
+                style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}
+              >
+                {pageContext.title}
+              </h2>
+            )}
             <span
               className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border"
               style={{
@@ -158,9 +216,11 @@ export default function Header({ searchQuery, setSearchQuery, onToggleMobileMenu
               </span>
             </span>
           </div>
-          <p className="text-xs sm:text-sm mt-0.5 truncate" style={{ color: 'var(--aurora-text-muted)' }}>
-            Explore. Experiment. Discover.
-          </p>
+          {pageContext.kind !== 'experiment' && pageContext.subtitle && (
+            <p className="text-xs sm:text-sm mt-0.5 truncate" style={{ color: 'var(--aurora-text-muted)' }}>
+              {pageContext.subtitle}
+            </p>
+          )}
         </div>
       </div>
 

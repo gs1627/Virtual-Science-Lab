@@ -300,10 +300,7 @@ export default function ReflectionExperiment3D() {
             <Compass className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold leading-tight" style={{ color: 'var(--aurora-text)' }}>
-              Reflection of Light 3D Optics Lab
-            </h2>
-            <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+            <p className="text-xs sm:text-sm font-semibold leading-tight" style={{ color: 'var(--aurora-text)' }}>
               What to observe: <strong style={{ color: 'var(--accent-physics)' }}>∠i = ∠r</strong> relative to the 90° Normal line
             </p>
           </div>

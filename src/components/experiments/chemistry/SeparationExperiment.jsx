@@ -51,12 +51,11 @@ export default function SeparationExperiment() {
       {/* Title */}
       <div className="flex items-center justify-between pb-2 border-b border-slate-200">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Filter className="w-5 h-5 text-purple-600" />
-            <span>Separation of Insoluble &amp; Soluble Mixtures</span>
-          </h2>
-          <p className="text-xs text-slate-500">
-            Separate a ternary mixture of <strong>Sand + Salt (NaCl) + Water</strong> using progressive dissolving, gravity filtration, and crystallization.
+          <p className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
+            <Filter className="w-4 h-4 text-purple-600" />
+            <span>
+              What to observe: separate <strong>Sand + Salt + Water</strong> by dissolving, filtering, and evaporating (2D Classic View)
+            </span>
           </p>
         </div>
 

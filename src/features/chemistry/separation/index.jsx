@@ -179,12 +179,9 @@ export default function SeparationExperiment3D() {
       {/* Top Toolbar */}
       <div className="aurora-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent-chemistry)' }}>
-            Chemistry • Physical Separation
-          </span>
-          <h2 className="text-lg font-display font-bold" style={{ color: 'var(--aurora-text)' }}>
-            Separation of Mixtures 3D
-          </h2>
+          <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
+            What to observe: dissolve salt in water, filter out sand, then boil away water to collect pure salt crystals.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

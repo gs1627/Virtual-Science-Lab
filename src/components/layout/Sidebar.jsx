@@ -87,12 +87,12 @@ export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobile
                 exit={{ opacity: 0, x: -6 }}
                 className="overflow-hidden"
               >
-                <h1
+                <p
                   className="text-sm font-bold whitespace-nowrap leading-tight tracking-tight"
                   style={{ fontFamily: 'var(--font-display)', color: 'var(--aurora-text)' }}
                 >
                   Aurora Lab
-                </h1>
+                </p>
                 <p
                   className="text-[11px] font-semibold tracking-wide"
                   style={{ color: 'var(--accent-chemistry)' }}

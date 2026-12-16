@@ -260,10 +260,7 @@ export default function AcidsBasesExperiment3D() {
             <FlaskConical className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold" style={{ color: 'var(--aurora-text)' }}>
-              Acids, Bases &amp; pH Indicators 3D
-            </h2>
-            <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+            <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
               What to observe: <strong style={{ color: 'var(--accent-chemistry)' }}>pH 0–14</strong> indicator colors &amp; litmus transitions
             </p>
           </div>

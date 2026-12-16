@@ -342,16 +342,8 @@ export default function AcidsBasesExperiment() {
             <FlaskConical className="w-5 h-5 text-purple-600" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                Acids, Bases &amp; pH Indicator Testing Lab
-              </h2>
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 uppercase tracking-wider">
-                Analytical Chemistry
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Interactive laboratory testing bench with live Universal pH spectrophotometry and litmus indicators.
+            <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-tight">
+              What to observe: Universal pH indicator colors and litmus paper changes (2D Classic View)
             </p>
           </div>
         </div>

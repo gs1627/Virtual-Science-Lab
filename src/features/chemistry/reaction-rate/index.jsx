@@ -189,11 +189,8 @@ export default function ReactionRateExperiment3D() {
             <Gauge className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold" style={{ color: 'var(--aurora-text)' }}>
-              Reaction Rate &amp; 3D Collision Theory
-            </h2>
-            <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-              CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑ • Rate scales with T, [HCl], Surface Area &amp; Catalyst
+            <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
+              What to observe: <span style={{ color: 'var(--accent-chemistry)' }}>CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑</span> speed with heat, strength, powder &amp; catalyst
             </p>
           </div>
         </div>

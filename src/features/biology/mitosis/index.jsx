@@ -435,12 +435,9 @@ export default function MitosisExperiment3D() {
       {/* Top Toolbar */}
       <div className="aurora-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent-biology)' }}>
-            Biology • Full Cell Cycle &amp; Division
-          </span>
-          <h2 className="text-lg font-display font-bold" style={{ color: 'var(--aurora-text)' }}>
-            Mitosis 3D (Interphase → Cytokinesis)
-          </h2>
+          <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
+            What to observe: how one cell copies its DNA and splits chromosomes evenly into two identical cells.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">

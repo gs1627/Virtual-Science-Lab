@@ -118,12 +118,11 @@ export default function PhysicalChemicalChangesExperiment() {
       {/* Title */}
       <div className="flex items-center justify-between pb-2 border-b border-slate-200">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-purple-600" />
-            <span>Physical vs. Chemical Changes Laboratory</span>
-          </h2>
-          <p className="text-xs text-slate-500">
-            Compare 5 real-world transformations to identify whether a new substance is formed and if the process is reversible.
+          <p className="text-xs sm:text-sm font-semibold text-slate-900 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-purple-600" />
+            <span>
+              What to observe: whether a new substance forms and whether the change can be reversed (2D Classic View)
+            </span>
           </p>
         </div>
 

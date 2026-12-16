@@ -184,12 +184,9 @@ export default function PhysicalChemicalChangesExperiment3D() {
       {/* Top Toolbar */}
       <div className="aurora-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--accent-chemistry)' }}>
-            Chemistry • Matter & Reactivity
-          </span>
-          <h2 className="text-lg font-display font-bold" style={{ color: 'var(--aurora-text)' }}>
-            Physical vs. Chemical Changes 3D
-          </h2>
+          <p className="text-xs sm:text-sm font-semibold" style={{ color: 'var(--aurora-text)' }}>
+            What to observe: whether molecules stay the same (physical) or form brand-new substances (chemical).
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

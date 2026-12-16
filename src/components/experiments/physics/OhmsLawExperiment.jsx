@@ -355,17 +355,9 @@ export default function OhmsLawExperiment() {
             <Zap className="w-5 h-5 fill-amber-500 text-amber-500" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                Ohm&apos;s Law Virtual Electrical Laboratory
-              </h2>
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase tracking-wider">
-                Electrical Circuit
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Governing Equation: <span className="font-mono font-bold text-blue-600">V = I × R</span> ⟺ Current:{' '}
-              <span className="font-mono font-bold text-blue-600">I = V / R</span>
+            <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-tight">
+              What to observe: <span className="font-mono font-bold text-blue-600">V = I × R</span> and{' '}
+              <span className="font-mono font-bold text-blue-600">I = V / R</span> (2D Classic View)
             </p>
           </div>
         </div>

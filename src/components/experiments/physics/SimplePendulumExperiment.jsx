@@ -450,17 +450,9 @@ export default function SimplePendulumExperiment() {
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                Simple Pendulum Harmonic Oscillator
-              </h2>
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 uppercase tracking-wider">
-                Physics Lab
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Governing Equation: <span className="font-mono font-bold text-blue-600">T = 2π√(L / g)</span> ⟺ Frequency:{' '}
-              <span className="font-mono font-bold text-blue-600">f = 1 / T</span>
+            <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-tight">
+              What to observe: <span className="font-mono font-bold text-blue-600">T = 2π√(L / g)</span> and{' '}
+              <span className="font-mono font-bold text-blue-600">f = 1 / T</span> (2D Classic View)
             </p>
           </div>
         </div>

@@ -5,21 +5,10 @@ import {
   ArrowLeft,
   Clock,
   BarChart3,
-  Zap,
-  Sun,
-  FlaskConical,
-  Atom,
-  Gauge,
   Beaker,
-  Sparkles,
-  Compass,
-  Filter,
-  Dna,
-  Target,
-  Microscope,
-  Split,
 } from 'lucide-react';
 import { experimentsData, allExperimentsData } from '../data/experiments';
+import { EXPERIMENT_ICON_MAP, getSubjectAccent, getSubjectLabPath } from '../components/labs/experimentIcons';
 import { useReducedMotion } from '../core3d/hooks/useReducedMotion';
 import { useQuality } from '../core3d/hooks/useQuality';
 import { getMotionTransition } from '../core3d/motion';
@@ -87,22 +76,6 @@ const MIGRATED_AURORA_IDS = new Set([
   'mitosis-stages',
 ]);
 
-const iconMap = {
-  Sun,
-  Zap,
-  Clock,
-  Compass,
-  FlaskConical,
-  Gauge,
-  Filter,
-  Sparkles,
-  Atom,
-  Dna,
-  Target,
-  Microscope,
-  Split,
-};
-
 function ExperimentLoader() {
   return <AuroraLoader label="Loading laboratory workbench…" />;
 }
@@ -111,7 +84,7 @@ export default function ExperimentPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
-  const { isLowPower } = useQuality();
+  const { isLowPower, canRender3D } = useQuality();
 
   const experiment = (allExperimentsData || experimentsData).find((e) => e.id === id);
 
@@ -136,14 +109,11 @@ export default function ExperimentPage() {
     );
   }
 
-  const accent =
-    experiment.subject === 'Physics'
-      ? 'var(--accent-physics)'
-      : experiment.subject === 'Chemistry'
-      ? 'var(--accent-chemistry)'
-      : 'var(--accent-biology)';
-  const Icon = iconMap[experiment.icon] || Atom;
+  const accent = getSubjectAccent(experiment.subject);
+  const labPath = getSubjectLabPath(experiment.subject);
+  const Icon = EXPERIMENT_ICON_MAP[experiment.icon] || Beaker;
   const isMigrated = MIGRATED_AURORA_IDS.has(experiment.id);
+  const modeLabel = isMigrated && canRender3D ? '3D' : '2D';
 
   const renderExperimentComponent = () => {
     switch (experiment.id) {
@@ -203,7 +173,8 @@ export default function ExperimentPage() {
     <div className="space-y-4 pb-8 w-full">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <button
-          onClick={() => navigate(-1)}
+          type="button"
+          onClick={() => navigate(labPath)}
           className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer group min-h-[40px]"
           style={{ color: 'var(--aurora-text-muted)' }}
         >
@@ -217,7 +188,7 @@ export default function ExperimentPage() {
           >
             <ArrowLeft className="w-4 h-4" />
           </div>
-          <span>Back to Laboratory</span>
+          <span>Back to {experiment.subject} Lab</span>
         </button>
 
         <span
@@ -225,11 +196,11 @@ export default function ExperimentPage() {
           style={{
             backgroundColor: 'var(--aurora-pill-bg)',
             borderColor: 'var(--aurora-border)',
-            color: 'var(--sem-success)',
+            color: accent,
           }}
+          title={modeLabel === '3D' ? 'Interactive 3D view active' : '2D Classic view active'}
         >
-          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--sem-success)' }} />
-          Simulation Active &amp; Ready
+          {modeLabel}
         </span>
       </div>
 
@@ -243,7 +214,7 @@ export default function ExperimentPage() {
           <div className="flex items-center gap-4">
             <div
               className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
-              style={{ backgroundColor: accent, color: '#070B14' }}
+              style={{ backgroundColor: accent, color: 'var(--aurora-on-accent)' }}
             >
               <Icon className="w-6 h-6" />
             </div>
@@ -278,7 +249,7 @@ export default function ExperimentPage() {
                     color: 'var(--aurora-text)',
                   }}
                 >
-                  {isMigrated ? 'Aurora 3D Module' : 'Interactive Module'}
+                  {modeLabel}
                 </span>
               </div>
 

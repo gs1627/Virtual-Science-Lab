@@ -387,10 +387,7 @@ export default function OhmsLawExperiment3D() {
             <Zap className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold leading-tight" style={{ color: 'var(--aurora-text)' }}>
-              Ohm&apos;s Law 3D Electrical Circuit
-            </h2>
-            <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
+            <p className="text-xs sm:text-sm font-semibold leading-tight" style={{ color: 'var(--aurora-text)' }}>
               What to observe: bead speed scales with <strong style={{ color: 'var(--accent-physics)' }}>I = V / R</strong>
             </p>
           </div>

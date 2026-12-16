@@ -311,11 +311,8 @@ export default function SimplePendulumExperiment3D() {
             <Clock className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold leading-tight" style={{ color: 'var(--aurora-text)' }}>
-              Simple Pendulum 3D Harmonic Lab
-            </h2>
-            <p className="text-xs" style={{ color: 'var(--aurora-text-muted)' }}>
-              What to observe: <strong style={{ color: 'var(--accent-physics)' }}>T = 2π√(L/g)</strong> via RK4 ODE integration
+            <p className="text-xs sm:text-sm font-semibold leading-tight" style={{ color: 'var(--aurora-text)' }}>
+              What to observe: <strong style={{ color: 'var(--accent-physics)' }}>T = 2π√(L/g)</strong> as string length or gravity changes
             </p>
           </div>
         </div>
