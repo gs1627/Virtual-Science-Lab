@@ -26,6 +26,8 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const LegacyOhmsLawExperiment = lazy(() =>
@@ -285,6 +287,28 @@ export default function OhmsLawExperiment3D() {
     return { correct, total: OHMS_CHALLENGES.length };
   }, [userPredictions]);
 
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (!isSwitchClosed) done.push(2);
+    if (voltage >= 15) done.push(3);
+    if (resistance >= 20) done.push(4);
+    if (Object.keys(submittedChallenges).length === OHMS_CHALLENGES.length) done.push(6);
+    return done;
+  }, [isSwitchClosed, voltage, resistance, submittedChallenges]);
+
+  const proc = useProcedureStep({
+    procedure: ohmsConfig.procedure,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    setVoltage(10);
+    setResistance(10);
+    setIsSwitchClosed(true);
+    setActivePreset('overview');
+    setPresetTrigger((t) => t + 1);
+  }, []);
+
   const executeReset = () => {
     setVoltage(10);
     setResistance(10);
@@ -470,6 +494,22 @@ export default function OhmsLawExperiment3D() {
         </div>
       </div>
 
+      <ProcedureBar
+        subject="Physics"
+        procedure={ohmsConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={ohmsConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+        onOpenQuiz={() => document.getElementById('ohms-challenges')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+        quizLabel="Go to Challenges"
+      />
+
       {/* Main 3D Circuit + Docked Graph & Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left: 3D Circuit Bench */}
@@ -491,7 +531,9 @@ export default function OhmsLawExperiment3D() {
                     setActivePreset(key);
                     setPresetTrigger((t) => t + 1);
                   }}
-                  className="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer"
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+                    proc.activeControlHint === 'Meter Close-Up' && key === 'meters' ? 'procedure-control-active' : ''
+                  }`}
                   style={{
                     backgroundColor: activePreset === key ? 'var(--accent-physics)' : 'var(--aurora-bg)',
                     borderColor: activePreset === key ? 'var(--accent-physics)' : 'var(--aurora-border)',
@@ -522,7 +564,9 @@ export default function OhmsLawExperiment3D() {
               <button
                 type="button"
                 onClick={handleToggleSwitch}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer"
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+                  proc.activeControlHint === 'Switch CLOSED' ? 'procedure-control-active' : ''
+                }`}
                 style={{
                   backgroundColor: isSwitchClosed ? 'var(--sem-success)' : 'var(--aurora-bg)',
                   borderColor: isSwitchClosed ? 'var(--sem-success)' : 'var(--aurora-border)',
@@ -613,7 +657,9 @@ export default function OhmsLawExperiment3D() {
                   value={voltage}
                   onChange={(e) => handleVoltageChange(Number(e.target.value))}
                   aria-label="Voltage in volts"
-                  className="w-full accent-amber-400 cursor-pointer"
+                  className={`w-full accent-amber-400 cursor-pointer rounded ${
+                    proc.activeControlHint === 'Voltage (V)' ? 'procedure-control-active' : ''
+                  }`}
                 />
               </div>
 
@@ -635,7 +681,9 @@ export default function OhmsLawExperiment3D() {
                   value={resistance}
                   onChange={(e) => handleResistanceChange(Number(e.target.value))}
                   aria-label="Resistance in ohms"
-                  className="w-full accent-teal-400 cursor-pointer"
+                  className={`w-full accent-teal-400 cursor-pointer rounded ${
+                    proc.activeControlHint === 'Resistance (Ω)' ? 'procedure-control-active' : ''
+                  }`}
                 />
               </div>
             </div>
@@ -701,7 +749,7 @@ export default function OhmsLawExperiment3D() {
           />
 
           {/* Guided Challenges */}
-          <div className="aurora-card rounded-2xl p-4 space-y-3">
+          <div id="ohms-challenges" className="aurora-card rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-physics)' }}>
                 Guided Challenges ({Object.keys(submittedChallenges).length}/{OHMS_CHALLENGES.length})
@@ -799,7 +847,9 @@ export default function OhmsLawExperiment3D() {
                     setTimeout(() => setIsCompletionOpen(true), 800);
                   }
                 }}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 cursor-pointer"
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 cursor-pointer ${
+                  proc.activeControlHint === 'Check Answer' ? 'procedure-control-active' : ''
+                }`}
                 style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}
               >
                 {isSubmitted ? 'Submitted' : 'Check Answer'}

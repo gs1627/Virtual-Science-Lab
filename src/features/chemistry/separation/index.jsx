@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   Droplets,
   Filter,
@@ -23,6 +23,8 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const LegacySeparationExperiment = lazy(() =>
@@ -155,6 +157,30 @@ export default function SeparationExperiment3D() {
     showCaption('Reset sand + salt mixture to initial state');
   };
 
+  const stagesCompleted = getStageProgressIndex(stage);
+
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (stagesCompleted >= 1) done.push(2);
+    if (stagesCompleted >= 2) done.push(3);
+    if (stagesCompleted >= 3) done.push(4);
+    return done;
+  }, [stagesCompleted]);
+
+  const proc = useProcedureStep({
+    procedure: separationConfig.procedure,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    timersRef.current.forEach((t) => clearTimeout(t));
+    timersRef.current = [];
+    setStage('initial');
+    setCrystalGrowth(0);
+    setActivePreset('bench');
+    setPresetTrigger((n) => n + 1);
+  }, []);
+
   if (!canRender3D) {
     return (
       <Suspense fallback={<div className="p-8 text-center text-sm">Loading Separation Lab...</div>}>
@@ -163,7 +189,6 @@ export default function SeparationExperiment3D() {
     );
   }
 
-  const stagesCompleted = getStageProgressIndex(stage);
   const reportData = separationConfig.reportBuilder({
     stagesCompleted,
     totalStages: 3,
@@ -219,7 +244,9 @@ export default function SeparationExperiment3D() {
           <button
             type="button"
             onClick={() => setIsCompletionOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-950 cursor-pointer"
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-950 cursor-pointer ${
+              proc.activeControlHint === 'Report' ? 'procedure-control-active' : ''
+            }`}
             style={{ backgroundColor: 'var(--accent-chemistry)' }}
           >
             <Award className="w-3.5 h-3.5" />
@@ -241,6 +268,20 @@ export default function SeparationExperiment3D() {
           </button>
         </div>
       </div>
+
+      <ProcedureBar
+        subject="Chemistry"
+        procedure={separationConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={separationConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+      />
 
       {/* Intro Beats */}
       <LessonBeatsPlayer
@@ -310,12 +351,15 @@ export default function SeparationExperiment3D() {
                 const Icon = stepIcons[step.id] || Droplets;
                 const check = canPerformSeparationStep(stage, step.id);
                 const done = stagesCompleted >= step.stepNumber;
+                const stepLabel = `Step ${step.stepNumber}: ${step.title}`;
                 return (
                   <button
                     key={step.id}
                     type="button"
                     onClick={() => handleAction(step.id)}
-                    className="w-full p-3 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3"
+                    className={`w-full p-3 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                      proc.activeControlHint === stepLabel ? 'procedure-control-active' : ''
+                    }`}
                     style={{
                       backgroundColor: done
                         ? 'rgba(16, 185, 129, 0.12)'

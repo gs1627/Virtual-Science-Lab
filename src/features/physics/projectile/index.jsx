@@ -8,6 +8,9 @@ import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
+import { projectileConfig } from '../../../learning/configs/physicsConfigs';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
 
@@ -55,6 +58,30 @@ export default function ProjectileMotionExperiment() {
     () => computeProjectileMetrics({ speed, angleDeg, launchHeight, gravity }),
     [speed, angleDeg, launchHeight, gravity]
   );
+
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (attempts >= 1) done.push(1);
+    if (angleDeg === 60 && attempts >= 2) done.push(2);
+    if (speed >= 22) done.push(3);
+    if (launchHeight >= 4) done.push(4);
+    if (hits >= 1) done.push(5);
+    return done;
+  }, [attempts, angleDeg, speed, launchHeight, hits]);
+
+  const proc = useProcedureStep({
+    procedure: projectileConfig.procedure,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    setSpeed(18);
+    setAngleDeg(45);
+    setLaunchHeight(0);
+    setGravity(9.8);
+    setTargetX(33);
+    setIsFiring(false);
+  }, []);
 
   const handleFire = () => {
     setIsFiring(true);
@@ -138,7 +165,9 @@ export default function ProjectileMotionExperiment() {
           <button
             type="button"
             onClick={handleFire}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Launch Projectile' ? 'procedure-control-active' : ''
+            }`}
             style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}
           >
             <Play className="w-3.5 h-3.5" />
@@ -181,6 +210,20 @@ export default function ProjectileMotionExperiment() {
         </div>
       </div>
 
+      <ProcedureBar
+        subject="Physics"
+        procedure={projectileConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={projectileConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+      />
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-8 aurora-card rounded-2xl overflow-hidden flex flex-col">
           <div className="relative h-[360px] w-full">
@@ -218,28 +261,28 @@ export default function ProjectileMotionExperiment() {
                 <span className="font-bold" style={{ color: 'var(--aurora-text)' }}>Launch Speed (v₀)</span>
                 <span className="font-mono font-bold" style={{ color: 'var(--accent-physics)' }}>{speed} m/s</span>
               </div>
-              <input type="range" min="8" max="28" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="w-full accent-amber-400 cursor-pointer" />
+              <input type="range" min="8" max="28" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className={`w-full accent-amber-400 cursor-pointer rounded ${proc.activeControlHint === 'Launch Speed (v₀)' ? 'procedure-control-active' : ''}`} />
             </div>
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span className="font-bold" style={{ color: 'var(--aurora-text)' }}>Launch Angle (θ)</span>
                 <span className="font-mono font-bold" style={{ color: 'var(--accent-chemistry)' }}>{angleDeg}°</span>
               </div>
-              <input type="range" min="10" max="80" value={angleDeg} onChange={(e) => setAngleDeg(Number(e.target.value))} className="w-full accent-teal-400 cursor-pointer" />
+              <input type="range" min="10" max="80" value={angleDeg} onChange={(e) => setAngleDeg(Number(e.target.value))} className={`w-full accent-teal-400 cursor-pointer rounded ${proc.activeControlHint === 'Launch Angle (θ)' ? 'procedure-control-active' : ''}`} />
             </div>
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span className="font-bold" style={{ color: 'var(--aurora-text)' }}>Platform Height (h₀)</span>
                 <span className="font-mono font-bold" style={{ color: 'var(--aurora-text)' }}>{launchHeight} m</span>
               </div>
-              <input type="range" min="0" max="10" value={launchHeight} onChange={(e) => setLaunchHeight(Number(e.target.value))} className="w-full accent-amber-400 cursor-pointer" />
+              <input type="range" min="0" max="10" value={launchHeight} onChange={(e) => setLaunchHeight(Number(e.target.value))} className={`w-full accent-amber-400 cursor-pointer rounded ${proc.activeControlHint === 'Platform Height (h₀)' ? 'procedure-control-active' : ''}`} />
             </div>
             <div>
               <div className="flex justify-between text-xs mb-1">
                 <span className="font-bold" style={{ color: 'var(--aurora-text)' }}>Target Distance</span>
                 <span className="font-mono font-bold" style={{ color: 'var(--sem-success)' }}>{targetX} m</span>
               </div>
-              <input type="range" min="10" max="55" value={targetX} onChange={(e) => setTargetX(Number(e.target.value))} className="w-full accent-emerald-400 cursor-pointer" />
+              <input type="range" min="10" max="55" value={targetX} onChange={(e) => setTargetX(Number(e.target.value))} className={`w-full accent-emerald-400 cursor-pointer rounded ${proc.activeControlHint === 'Target Distance' ? 'procedure-control-active' : ''}`} />
             </div>
           </div>
         </div>

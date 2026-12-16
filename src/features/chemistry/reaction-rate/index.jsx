@@ -27,6 +27,8 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
 
@@ -115,6 +117,29 @@ export default function ReactionRateExperiment3D() {
   }, [isAnyRunning]);
 
   const curveData = useMemo(() => buildRateCurvePoints(vesselA, vesselB), [vesselA, vesselB]);
+
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (activePresetId === 'temp' && (vesselA.elapsedTime > 0.5 || vesselB.elapsedTime > 0.5)) done.push(1);
+    if (activeCamPreset === 'particles') done.push(2);
+    if (activePresetId === 'conc' && vesselB.elapsedTime > 0.5) done.push(3);
+    if (activePresetId === 'surface' && vesselB.elapsedTime > 0.5) done.push(4);
+    if ((activePresetId === 'catalyst' || vesselB.hasCatalyst) && vesselB.elapsedTime > 0.5) done.push(5);
+    return done;
+  }, [activePresetId, activeCamPreset, vesselA.elapsedTime, vesselB.elapsedTime, vesselB.hasCatalyst]);
+
+  const proc = useProcedureStep({
+    procedure: reactionRateConfig.procedure,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    setVesselA({ ...INITIAL_VESSEL_STATE });
+    setVesselB({ ...INITIAL_VESSEL_STATE, temperature: 45, surfaceArea: 'powder' });
+    setActivePresetId('temp');
+    setActiveCamPreset('bench');
+    setPresetTrigger((t) => t + 1);
+  }, []);
 
   const handleApplyPreset = (preset) => {
     setActivePresetId(preset.id);
@@ -260,27 +285,46 @@ export default function ReactionRateExperiment3D() {
         </div>
       </div>
 
+      <ProcedureBar
+        subject="Chemistry"
+        procedure={reactionRateConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={reactionRateConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+      />
+
       {/* Investigation Presets */}
       <div className="aurora-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-chemistry)' }}>
           Investigation Presets:
         </span>
         <div className="flex flex-wrap gap-1.5">
-          {INVESTIGATION_PRESETS.map((pr) => (
-            <button
-              key={pr.id}
-              type="button"
-              onClick={() => handleApplyPreset(pr)}
-              className="px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-              style={{
-                backgroundColor: activePresetId === pr.id ? 'var(--accent-chemistry)' : 'var(--aurora-pill-bg)',
-                borderColor: 'var(--aurora-border)',
-                color: activePresetId === pr.id ? '#070B14' : 'var(--aurora-text)',
-              }}
-            >
-              {pr.title.split(':')[1] || pr.title}
-            </button>
-          ))}
+          {INVESTIGATION_PRESETS.map((pr) => {
+            const label = pr.title.split(':')[1]?.trim() || pr.title;
+            return (
+              <button
+                key={pr.id}
+                type="button"
+                onClick={() => handleApplyPreset(pr)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
+                  proc.activeControlHint === label ? 'procedure-control-active' : ''
+                }`}
+                style={{
+                  backgroundColor: activePresetId === pr.id ? 'var(--accent-chemistry)' : 'var(--aurora-pill-bg)',
+                  borderColor: 'var(--aurora-border)',
+                  color: activePresetId === pr.id ? '#070B14' : 'var(--aurora-text)',
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -302,7 +346,9 @@ export default function ReactionRateExperiment3D() {
                     setActiveCamPreset(c.id);
                     setPresetTrigger((t) => t + 1);
                   }}
-                  className="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer"
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+                    proc.activeControlHint === c.label ? 'procedure-control-active' : ''
+                  }`}
                   style={{
                     backgroundColor: activeCamPreset === c.id ? 'var(--accent-chemistry)' : 'var(--aurora-bg)',
                     borderColor: 'var(--aurora-border)',
@@ -321,7 +367,9 @@ export default function ReactionRateExperiment3D() {
                   key={id}
                   type="button"
                   onClick={() => setParticleVesselId(id)}
-                  className="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer"
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+                    proc.activeControlHint === c.label ? 'procedure-control-active' : ''
+                  }`}
                   style={{
                     backgroundColor: particleVesselId === id ? 'var(--accent-physics)' : 'var(--aurora-bg)',
                     borderColor: 'var(--aurora-border)',

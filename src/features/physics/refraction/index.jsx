@@ -10,6 +10,9 @@ import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
+import { refractionConfig } from '../../../learning/configs/physicsConfigs';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
 
@@ -59,6 +62,25 @@ export default function RefractionExperiment3D() {
   );
   const v1 = computeWaveSpeed(m1.n);
   const v2 = computeWaveSpeed(m2.n);
+
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (m2Idx >= 2) done.push(2);
+    if (m1Idx > m2Idx) done.push(3);
+    if (snell.isTIR) done.push(4);
+    return done;
+  }, [m1Idx, m2Idx, snell.isTIR]);
+
+  const proc = useProcedureStep({
+    procedure: refractionConfig.procedure,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    setM1Idx(0);
+    setM2Idx(1);
+    setIncidentAngle(45);
+  }, []);
 
   const addRecord = useCallback((title, detail, resultValue) => {
     setRecords((prev) => [
@@ -149,7 +171,9 @@ export default function RefractionExperiment3D() {
           <button
             type="button"
             onClick={() => setIsCompletionOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Report' ? 'procedure-control-active' : ''
+            }`}
             style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--sem-success)' }}
           >
             <Award className="w-3.5 h-3.5" />
@@ -171,6 +195,20 @@ export default function RefractionExperiment3D() {
         </div>
       </div>
 
+      <ProcedureBar
+        subject="Physics"
+        procedure={refractionConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={refractionConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+      />
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-8 aurora-card rounded-2xl overflow-hidden flex flex-col">
           <div className="px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2" style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)' }}>
@@ -180,7 +218,9 @@ export default function RefractionExperiment3D() {
                 <select
                   value={m1Idx}
                   onChange={(e) => setM1Idx(Number(e.target.value))}
-                  className="ml-1.5 px-2 py-1 rounded-lg border text-xs"
+                  className={`ml-1.5 px-2 py-1 rounded-lg border text-xs ${
+                    proc.activeControlHint === 'Medium 1:' ? 'procedure-control-active' : ''
+                  }`}
                   style={{ backgroundColor: 'var(--aurora-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
                 >
                   {OPTICAL_MEDIA.map((m, i) => (
@@ -193,7 +233,9 @@ export default function RefractionExperiment3D() {
                 <select
                   value={m2Idx}
                   onChange={(e) => setM2Idx(Number(e.target.value))}
-                  className="ml-1.5 px-2 py-1 rounded-lg border text-xs"
+                  className={`ml-1.5 px-2 py-1 rounded-lg border text-xs ${
+                    proc.activeControlHint === 'Medium 2:' ? 'procedure-control-active' : ''
+                  }`}
                   style={{ backgroundColor: 'var(--aurora-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
                 >
                   {OPTICAL_MEDIA.map((m, i) => (
@@ -266,7 +308,9 @@ export default function RefractionExperiment3D() {
                   res.isTIR ? 'TIR Active' : `θ₂ = ${res.refractedDeg.toFixed(1)}°`
                 );
               }}
-              className="w-full accent-amber-400 cursor-pointer"
+              className={`w-full accent-amber-400 cursor-pointer rounded ${
+                proc.activeControlHint === 'Angle of Incidence (θ₁)' ? 'procedure-control-active' : ''
+              }`}
             />
           </div>
         </div>

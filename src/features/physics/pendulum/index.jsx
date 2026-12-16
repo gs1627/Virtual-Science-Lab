@@ -30,6 +30,8 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const LegacyPendulumExperiment = lazy(() =>
@@ -210,6 +212,32 @@ export default function SimplePendulumExperiment3D() {
     });
     return { correct, total: PENDULUM_TASKS.length };
   }, [userPredictions]);
+
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (tenCycleTimer.status === 'done') done.push(2);
+    if (lengthCm >= 90) done.push(3);
+    if (initialAngleDeg >= 30) done.push(4);
+    if (gravityKey !== 'earth') done.push(5);
+    if (Object.keys(submittedTasks).length === PENDULUM_TASKS.length) done.push(6);
+    return done;
+  }, [tenCycleTimer.status, lengthCm, initialAngleDeg, gravityKey, submittedTasks]);
+
+  const proc = useProcedureStep({
+    procedure: pendulumConfig.procedure,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    setLengthCm(50);
+    setInitialAngleDeg(15);
+    setGravityKey('earth');
+    setIsRunning(true);
+    setResetSignal((s) => s + 1);
+    setTenCycleTimer({ status: 'idle', startCycles: 0, startTime: 0, measuredT10: null });
+    setActivePreset('front');
+    setPresetTrigger((t) => t + 1);
+  }, []);
 
   const executeReset = () => {
     setIsRunning(false);
@@ -394,6 +422,22 @@ export default function SimplePendulumExperiment3D() {
         </div>
       </div>
 
+      <ProcedureBar
+        subject="Physics"
+        procedure={pendulumConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={pendulumConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+        onOpenQuiz={() => document.getElementById('pendulum-tasks')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+        quizLabel="Go to Tasks"
+      />
+
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left: 3D Stage & Controls */}
@@ -415,7 +459,9 @@ export default function SimplePendulumExperiment3D() {
                     setActivePreset(key);
                     setPresetTrigger((t) => t + 1);
                   }}
-                  className="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer"
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+                    proc.activeControlHint === '1. Front View' && key === 'front' ? 'procedure-control-active' : ''
+                  }`}
                   style={{
                     backgroundColor: activePreset === key ? 'var(--accent-physics)' : 'var(--aurora-bg)',
                     borderColor: activePreset === key ? 'var(--accent-physics)' : 'var(--aurora-border)',
@@ -480,7 +526,9 @@ export default function SimplePendulumExperiment3D() {
                         measuredT10: null,
                       });
                     }}
-                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 cursor-pointer"
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 cursor-pointer ${
+                      proc.activeControlHint === 'Start 10 Cycles' ? 'procedure-control-active' : ''
+                    }`}
                     style={{ backgroundColor: 'var(--accent-physics)' }}
                   >
                     {tenCycleTimer.status === 'done' ? 'Re-time 10' : 'Start 10 Cycles'}
@@ -660,7 +708,9 @@ export default function SimplePendulumExperiment3D() {
                         measuredT10: null,
                       });
                     }}
-                    className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 cursor-pointer"
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 cursor-pointer ${
+                      proc.activeControlHint === 'Start 10 Cycles' ? 'procedure-control-active' : ''
+                    }`}
                     style={{ backgroundColor: 'var(--accent-physics)' }}
                   >
                     {tenCycleTimer.status === 'done' ? 'Re-time 10' : 'Start 10 Cycles'}
@@ -714,7 +764,9 @@ export default function SimplePendulumExperiment3D() {
                   value={lengthCm}
                   onChange={(e) => handleLengthChange(Number(e.target.value))}
                   aria-label="String length in centimeters"
-                  className="w-full accent-amber-400 cursor-pointer"
+                  className={`w-full accent-amber-400 cursor-pointer rounded ${
+                    proc.activeControlHint === 'String Length (cm)' ? 'procedure-control-active' : ''
+                  }`}
                 />
               </div>
 
@@ -736,7 +788,9 @@ export default function SimplePendulumExperiment3D() {
                   value={initialAngleDeg}
                   onChange={(e) => handleAngleChange(Number(e.target.value))}
                   aria-label="Release angle in degrees"
-                  className="w-full accent-teal-400 cursor-pointer"
+                  className={`w-full accent-teal-400 cursor-pointer rounded ${
+                    proc.activeControlHint === 'Release Angle (θ₀)' ? 'procedure-control-active' : ''
+                  }`}
                 />
               </div>
             </div>
@@ -752,7 +806,9 @@ export default function SimplePendulumExperiment3D() {
                     key={gItem.id}
                     type="button"
                     onClick={() => handleGravityChange(gItem.id)}
-                    className="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"
+                    className={`px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer ${
+                      proc.activeControlHint === 'Moon (1.62)' && gItem.id === 'moon' ? 'procedure-control-active' : ''
+                    }`}
                     style={{
                       backgroundColor: gravityKey === gItem.id ? 'var(--accent-physics)' : 'var(--aurora-pill-bg)',
                       borderColor: gravityKey === gItem.id ? 'var(--accent-physics)' : 'var(--aurora-border)',
@@ -822,7 +878,7 @@ export default function SimplePendulumExperiment3D() {
           />
 
           {/* Guided Tasks */}
-          <div className="aurora-card rounded-2xl p-4 space-y-3">
+          <div id="pendulum-tasks" className="aurora-card rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-physics)' }}>
                 Guided Tasks ({Object.keys(submittedTasks).length}/{PENDULUM_TASKS.length})
@@ -918,7 +974,9 @@ export default function SimplePendulumExperiment3D() {
                     setTimeout(() => setIsCompletionOpen(true), 800);
                   }
                 }}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 cursor-pointer"
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 cursor-pointer ${
+                  proc.activeControlHint === 'Check Answer' ? 'procedure-control-active' : ''
+                }`}
                 style={{ backgroundColor: 'var(--accent-physics)', color: '#070B14' }}
               >
                 {isSubmitted ? 'Submitted' : 'Check Answer'}

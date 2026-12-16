@@ -66,6 +66,25 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
+/* Active Procedure Control Subtle Highlight (respects reduced motion) */
+.procedure-control-active {
+  outline: 2px solid var(--accent-physics);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--aurora-warning-tint);
+  transition: box-shadow var(--dur-quick) var(--ease-out-expo);
+}
+
+[data-reduced-motion='true'] .procedure-control-active,
+[data-quality='low'] .procedure-control-active {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .procedure-control-active {
+    transition: none;
+  }
+}
+
 /* High Contrast Classroom / Projector Override across UI & 3D Overlays */
 [data-contrast='high'] .aurora-card,
 [data-contrast='high'] .aurora-glass {

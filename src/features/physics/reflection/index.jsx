@@ -28,6 +28,8 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 function LegacyReflection2DFallback({ angle, laserPower, targetHit }) {
@@ -106,6 +108,34 @@ export default function ReflectionExperiment3D() {
   const prevAngleRef = useRef(45);
   const targetAngle = 55;
   const targetHit = isReflectionTargetHit(angle, targetAngle, laserPower);
+
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (preConceptAnswer) done.push(2);
+    if (targetHit) done.push(5);
+    if (showCoplanarPlane) done.push(7);
+    if (quizCompleted) done.push(8);
+    return done;
+  }, [preConceptAnswer, targetHit, showCoplanarPlane, quizCompleted]);
+
+  const proc = useProcedureStep({
+    procedure: reflectionConfig.procedure,
+    controlledStep: currentStep,
+    onStepChange: setCurrentStep,
+    controlledMode: experimentMode,
+    onModeChange: setExperimentMode,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    setAngle(45);
+    prevAngleRef.current = 45;
+    setLaserPower(true);
+    setShowNormal(true);
+    setShowCoplanarPlane(false);
+    setActivePreset('student');
+    setPresetTrigger((t) => t + 1);
+  }, []);
 
   const showCaption = useCallback((text) => {
     setCauseCaption(text);
@@ -316,19 +346,6 @@ export default function ReflectionExperiment3D() {
 
           <button
             type="button"
-            onClick={() => setExperimentMode(experimentMode === 'guided' ? 'free' : 'guided')}
-            className="px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer"
-            style={{
-              backgroundColor: 'var(--aurora-pill-bg)',
-              borderColor: 'var(--aurora-border)',
-              color: 'var(--aurora-text)',
-            }}
-          >
-            {experimentMode === 'guided' ? 'Guided Mode' : 'Free Mode'}
-          </button>
-
-          <button
-            type="button"
             onClick={() => setIsNotebookOpen(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer"
             style={{
@@ -344,7 +361,9 @@ export default function ReflectionExperiment3D() {
           <button
             type="button"
             onClick={() => setIsCompletionOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xl border text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Report' ? 'procedure-control-active' : ''
+            }`}
             style={{
               backgroundColor: 'var(--aurora-pill-bg)',
               borderColor: 'var(--aurora-border)',
@@ -387,6 +406,25 @@ export default function ReflectionExperiment3D() {
         </div>
       </div>
 
+      <ProcedureBar
+        subject="Physics"
+        procedure={reflectionConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={reflectionConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+        onOpenQuiz={() => {
+          setExperimentMode('guided');
+          setCurrentStep(8);
+        }}
+        quizLabel="Go to Quiz"
+      />
+
       {/* Main 3-Column Grid (Guide + 3D Bench + Assistant) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         {experimentMode === 'guided' && (
@@ -428,7 +466,9 @@ export default function ReflectionExperiment3D() {
                     setActivePreset(key);
                     setPresetTrigger((t) => t + 1);
                   }}
-                  className="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer"
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+                    proc.activeControlHint === 'Student View' && key === 'student' ? 'procedure-control-active' : ''
+                  }`}
                   style={{
                     backgroundColor: activePreset === key ? 'var(--accent-physics)' : 'var(--aurora-bg)',
                     borderColor: activePreset === key ? 'var(--accent-physics)' : 'var(--aurora-border)',
@@ -473,7 +513,9 @@ export default function ReflectionExperiment3D() {
               <button
                 type="button"
                 onClick={() => setShowCoplanarPlane((v) => !v)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer"
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
+                  proc.activeControlHint === 'Coplanar' ? 'procedure-control-active' : ''
+                }`}
                 style={{
                   backgroundColor: showCoplanarPlane ? 'var(--accent-chemistry)' : 'var(--aurora-bg)',
                   borderColor: 'var(--aurora-border)',
@@ -586,7 +628,9 @@ export default function ReflectionExperiment3D() {
                 value={angle}
                 onChange={(e) => handleAngleChange(Number(e.target.value))}
                 aria-label="Angle of incidence in degrees"
-                className="w-full accent-amber-400 cursor-pointer"
+                className={`w-full accent-amber-400 cursor-pointer rounded ${
+                  proc.activeControlHint === 'Angle of Incidence (degrees from Normal)' ? 'procedure-control-active' : ''
+                }`}
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
@@ -595,7 +639,9 @@ export default function ReflectionExperiment3D() {
                       key={p}
                       type="button"
                       onClick={() => handleAngleChange(p)}
-                      className="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer"
+                      className={`px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer ${
+                        proc.activeControlHint === `${p}°` ? 'procedure-control-active' : ''
+                      }`}
                       style={{
                         backgroundColor: angle === p ? 'var(--accent-physics)' : 'var(--aurora-pill-bg)',
                         borderColor: angle === p ? 'var(--accent-physics)' : 'var(--aurora-border)',
@@ -610,7 +656,9 @@ export default function ReflectionExperiment3D() {
                   <button
                     type="button"
                     onClick={() => setShowNormal((v) => !v)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs cursor-pointer"
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs cursor-pointer ${
+                      proc.activeControlHint === 'Normal On' ? 'procedure-control-active' : ''
+                    }`}
                     style={{
                       backgroundColor: 'var(--aurora-pill-bg)',
                       borderColor: 'var(--aurora-border)',

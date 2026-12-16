@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   Flame,
   Play,
@@ -22,6 +22,8 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const LegacyChangesExperiment = lazy(() =>
@@ -162,6 +164,37 @@ export default function PhysicalChemicalChangesExperiment3D() {
     showCaption('All 4 stations reset');
   };
 
+  const classifiedCount = Object.keys(classifications).length;
+
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (classifications['melting-ice']) done.push(1);
+    if (classifications['dissolving-sugar']) done.push(2);
+    if (classifications['rusting-nail']) done.push(3);
+    if (classifications['burning-paper']) done.push(4);
+    if (classifiedCount >= CHANGE_STATIONS.length) done.push(5);
+    return done;
+  }, [classifications, classifiedCount]);
+
+  const proc = useProcedureStep({
+    procedure: changesConfig.procedure,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    if (animTimerRef.current) clearInterval(animTimerRef.current);
+    setStationProgress({
+      'melting-ice': 0.1,
+      'dissolving-sugar': 0.1,
+      'rusting-nail': 0.1,
+      'burning-paper': 0.1,
+    });
+    setClassifications({});
+    setFeedback(null);
+    setActivePreset('bench');
+    setPresetTrigger((n) => n + 1);
+  }, []);
+
   if (!canRender3D) {
     return (
       <Suspense fallback={<div className="p-8 text-center text-sm">Loading Changes Lab...</div>}>
@@ -170,7 +203,6 @@ export default function PhysicalChemicalChangesExperiment3D() {
     );
   }
 
-  const classifiedCount = Object.keys(classifications).length;
   const reportData = changesConfig.reportBuilder({
     classifiedCount,
     total: CHANGE_STATIONS.length,
@@ -224,7 +256,9 @@ export default function PhysicalChemicalChangesExperiment3D() {
           <button
             type="button"
             onClick={() => setIsCompletionOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-950 cursor-pointer"
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-950 cursor-pointer ${
+              proc.activeControlHint === 'Report' ? 'procedure-control-active' : ''
+            }`}
             style={{ backgroundColor: 'var(--accent-chemistry)' }}
           >
             <Award className="w-3.5 h-3.5" />
@@ -246,6 +280,20 @@ export default function PhysicalChemicalChangesExperiment3D() {
           </button>
         </div>
       </div>
+
+      <ProcedureBar
+        subject="Chemistry"
+        procedure={changesConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={changesConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+      />
 
       {/* Intro Beats */}
       <LessonBeatsPlayer
@@ -326,7 +374,9 @@ export default function PhysicalChemicalChangesExperiment3D() {
                     key={s.id}
                     type="button"
                     onClick={() => handleSelectStation(s.id)}
-                    className="p-2 rounded-xl border text-left text-xs transition-all cursor-pointer flex items-center justify-between"
+                    className={`p-2 rounded-xl border text-left text-xs transition-all cursor-pointer flex items-center justify-between ${
+                      proc.activeControlHint === s.name ? 'procedure-control-active' : ''
+                    }`}
                     style={{
                       backgroundColor: active ? 'var(--aurora-surface-hover)' : 'var(--aurora-pill-bg)',
                       borderColor: active ? 'var(--accent-chemistry)' : 'var(--aurora-border)',

@@ -28,6 +28,8 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useReducedMotion } from '../../../core3d/hooks/useReducedMotion';
 import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
@@ -501,12 +503,32 @@ export default function VirtualMicroscopeExperiment() {
   const slide = SLIDE_SPECIMENS.find((s) => s.id === slideId) || SLIDE_SPECIMENS[0];
 
   const isSpecimenCentered = Math.abs(stageX) <= 12 && Math.abs(stageY) <= 12;
-  const workflowChecks = [
-    { done: Math.abs(stageX) <= 22 && Math.abs(stageY) <= 22, label: '1. Find specimen at 4×' },
-    { done: isSpecimenCentered, label: '2. Center stage X/Y' },
-    { done: objectivePower >= 10 && focusMetrics.isInFocus, label: '3. Increase mag & Focus sharp' },
-    { done: sketchesSaved > 0, label: '4. Identify & Sketch to Notebook' },
-  ];
+
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (selectedPart !== null) done.push(1);
+    if (isSpecimenCentered && focusMetrics.isInFocus) done.push(2);
+    if (objectivePower >= 10 && focusMetrics.isInFocus) done.push(3);
+    if (sketchesSaved > 0) done.push(4);
+    if (slideId !== 'onion' && focusMetrics.isInFocus) done.push(5);
+    return done;
+  }, [selectedPart, isSpecimenCentered, focusMetrics.isInFocus, objectivePower, sketchesSaved, slideId]);
+
+  const proc = useProcedureStep({
+    procedure: microscopeConfig.procedure,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    setObjectivePower(4);
+    setCoarseFocus(32);
+    setFineFocus(0);
+    setStageX(-14);
+    setStageY(-10);
+    setDiaphragm(65);
+    setLightIntensity(0.8);
+    setSafeguardWarning(false);
+  }, []);
 
   const addRecord = useCallback((title, detail, resultValue) => {
     setRecords((prev) => [
@@ -623,7 +645,9 @@ export default function VirtualMicroscopeExperiment() {
                   setSlideId(s.id);
                   setCaption(`Mounted ${s.name}. Pan stage X/Y at 4× first!`);
                 }}
-                className="px-3 py-1.5 min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer"
+                className={`px-3 py-1.5 min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer ${
+                  proc.activeControlHint === s.name.split(' (')[0] ? 'procedure-control-active' : ''
+                }`}
                 style={{
                   backgroundColor: slideId === s.id ? s.accent : 'var(--aurora-pill-bg)',
                   borderColor: 'var(--aurora-border)',
@@ -648,7 +672,9 @@ export default function VirtualMicroscopeExperiment() {
               setLabelPartsMode((v) => !v);
               setSelectedPart(null);
             }}
-            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Label Parts' ? 'procedure-control-active' : ''
+            }`}
             style={{
               backgroundColor: labelPartsMode ? 'var(--accent-biology)' : 'var(--aurora-pill-bg)',
               borderColor: 'var(--accent-biology)',
@@ -661,7 +687,9 @@ export default function VirtualMicroscopeExperiment() {
           <button
             type="button"
             onClick={() => setActiveTermKey('magnification')}
-            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Label Parts' ? 'procedure-control-active' : ''
+            }`}
             style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
           >
             <BookOpen className="w-3.5 h-3.5" style={{ color: 'var(--accent-biology)' }} />
@@ -670,7 +698,9 @@ export default function VirtualMicroscopeExperiment() {
           <button
             type="button"
             onClick={() => setIsNotebookOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Label Parts' ? 'procedure-control-active' : ''
+            }`}
             style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--aurora-text)' }}
           >
             <BookMarked className="w-3.5 h-3.5" />
@@ -679,7 +709,9 @@ export default function VirtualMicroscopeExperiment() {
           <button
             type="button"
             onClick={() => setIsCompletionOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Label Parts' ? 'procedure-control-active' : ''
+            }`}
             style={{ backgroundColor: 'var(--aurora-pill-bg)', borderColor: 'var(--aurora-border)', color: 'var(--sem-success)' }}
           >
             <Award className="w-3.5 h-3.5" />
@@ -707,6 +739,20 @@ export default function VirtualMicroscopeExperiment() {
           </button>
         </div>
       </div>
+
+      <ProcedureBar
+        subject="Biology"
+        procedure={microscopeConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={microscopeConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+      />
 
       {/* Main Split View: 3D Microscope Bench vs Optical Eyepiece & Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -767,8 +813,8 @@ export default function VirtualMicroscopeExperiment() {
             </div>
           </div>
 
-          {/* Part Description (Label-the-Parts) OR Guided Microscopy Workflow Checklist */}
-          {labelPartsMode ? (
+          {/* Part Description (Label-the-Parts) */}
+          {labelPartsMode && (
             <div className="aurora-card rounded-2xl p-4 space-y-2">
               <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-biology)' }}>
                 {selectedPart ? selectedPart.name : 'Click a Part Pin in 3D'}
@@ -793,25 +839,6 @@ export default function VirtualMicroscopeExperiment() {
                   >
                     {p.name.split(' (')[0]}
                   </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="aurora-card rounded-2xl p-4 space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--accent-biology)' }}>
-                Microscopy Workflow Checklist
-              </h3>
-              <div className="space-y-1.5">
-                {workflowChecks.map((item) => (
-                  <div key={item.label} className="flex items-center gap-2 text-xs">
-                    <CheckCircle2
-                      className="w-4 h-4 shrink-0"
-                      style={{ color: item.done ? 'var(--sem-success)' : 'var(--aurora-text-muted)', opacity: item.done ? 1 : 0.45 }}
-                    />
-                    <span style={{ color: item.done ? 'var(--aurora-text)' : 'var(--aurora-text-muted)' }}>
-                      {item.label}
-                    </span>
-                  </div>
                 ))}
               </div>
             </div>
@@ -861,14 +888,14 @@ export default function VirtualMicroscopeExperiment() {
                   <span className="font-semibold">Coarse Focus</span>
                   <span className="font-mono">{coarseFocus}</span>
                 </div>
-                <input type="range" min="10" max="95" aria-label="Coarse Focus" value={coarseFocus} onChange={(e) => handleCoarseChange(Number(e.target.value))} className="w-full accent-rose-400 cursor-pointer" />
+                <input type="range" min="10" max="95" aria-label="Coarse Focus" value={coarseFocus} onChange={(e) => handleCoarseChange(Number(e.target.value))} className={`w-full accent-rose-400 cursor-pointer rounded ${proc.activeControlHint === 'Coarse Focus' ? 'procedure-control-active' : ''}`} />
               </div>
               <div>
                 <div className="flex justify-between text-[11px] mb-1">
                   <span className="font-semibold">Fine Focus</span>
                   <span className="font-mono">{fineFocus > 0 ? `+${fineFocus}` : fineFocus}</span>
                 </div>
-                <input type="range" min="-15" max="15" aria-label="Fine Focus" value={fineFocus} onChange={(e) => setFineFocus(Number(e.target.value))} className="w-full accent-amber-400 cursor-pointer" />
+                <input type="range" min="-15" max="15" aria-label="Fine Focus" value={fineFocus} onChange={(e) => setFineFocus(Number(e.target.value))} className={`w-full accent-amber-400 cursor-pointer rounded ${proc.activeControlHint === 'Fine Focus' ? 'procedure-control-active' : ''}`} />
               </div>
             </div>
 
@@ -983,7 +1010,9 @@ export default function VirtualMicroscopeExperiment() {
                   type="button"
                   disabled={!focusMetrics.isInFocus}
                   onClick={handleSaveSketch}
-                  className="px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold disabled:opacity-40 cursor-pointer shrink-0"
+                  className={`px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold disabled:opacity-40 cursor-pointer shrink-0 ${
+                    proc.activeControlHint === 'Save to Notebook' ? 'procedure-control-active' : ''
+                  }`}
                   style={{ backgroundColor: 'var(--accent-biology)', color: '#070B14' }}
                 >
                   Save to Notebook

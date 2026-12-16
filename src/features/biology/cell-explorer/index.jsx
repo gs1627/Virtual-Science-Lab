@@ -28,6 +28,8 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import ConceptLens from '../../../core3d/ConceptLens';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 import { useCameraPresetKeys } from '../../../core3d/hooks/useCameraPresetKeys';
@@ -100,6 +102,21 @@ export default function CellExplorerExperiment() {
   }, []);
 
   const organelles = useMemo(() => getOrganellesForCellType(cellType), [cellType]);
+
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (selectedOrg) done.push(1);
+    if (selectedOrg?.id === 'chloroplast' || selectedOrg?.id === 'vacuole' || !layers.wall) done.push(2);
+    if (proteinJourneyStep !== null) done.push(3);
+    if (compareMode || cellType === 'animal') done.push(4);
+    if (quizHits >= 3) done.push(5);
+    return done;
+  }, [selectedOrg, layers.wall, proteinJourneyStep, compareMode, cellType, quizHits]);
+
+  const proc = useProcedureStep({
+    procedure: cellExplorerConfig.procedure,
+    autoCompletedSteps,
+  });
 
   const addRecord = useCallback((title, detail, resultValue) => {
     setRecords((prev) => [
@@ -270,7 +287,9 @@ export default function CellExplorerExperiment() {
                 setCompareMode((c) => !c);
                 setPresetTrigger((n) => n + 1);
               }}
-              className="flex items-center gap-1 px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer"
+              className={`flex items-center gap-1 px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-bold cursor-pointer ${
+                proc.activeControlHint === 'Compare Side-by-Side' ? 'procedure-control-active' : ''
+              }`}
               style={{
                 backgroundColor: compareMode ? 'var(--accent-biology-chloroplast)' : 'transparent',
                 color: compareMode ? '#070B14' : 'var(--aurora-text)',
@@ -296,7 +315,9 @@ export default function CellExplorerExperiment() {
           <button
             type="button"
             onClick={handleStartProteinJourney}
-            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold text-slate-950 cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold text-slate-950 cursor-pointer ${
+              proc.activeControlHint === "Protein's Journey (8s)" ? 'procedure-control-active' : ''
+            }`}
             style={{ backgroundColor: 'var(--accent-chemistry)' }}
           >
             <Play className="w-3.5 h-3.5" />
@@ -313,7 +334,9 @@ export default function CellExplorerExperiment() {
               setQuizHits(0);
               setCaption(`Find Organelle: Click the ${QUIZ_TARGETS[0]}!`);
             }}
-            className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold cursor-pointer ${
+              proc.activeControlHint === 'Quiz Mode' ? 'procedure-control-active' : ''
+            }`}
             style={{
               backgroundColor: quizActive ? 'var(--accent-biology)' : 'var(--aurora-pill-bg)',
               borderColor: 'var(--accent-biology)',
@@ -356,6 +379,28 @@ export default function CellExplorerExperiment() {
           </button>
         </div>
       </div>
+
+      <ProcedureBar
+        subject="Biology"
+        procedure={cellExplorerConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleReset}
+        takeaway={cellExplorerConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+        onOpenQuiz={() => {
+          setCompareMode(false);
+          setCellType('plant');
+          setQuizActive(true);
+          setQuizIdx(0);
+          setQuizHits(0);
+        }}
+        quizLabel="Start Quiz"
+      />
 
       {/* Main Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -510,7 +555,9 @@ export default function CellExplorerExperiment() {
                 aria-label="Explode cell organelles"
                 value={Math.round(explode * 100)}
                 onChange={(e) => setExplode(Number(e.target.value) / 100)}
-                className="w-full accent-rose-400 cursor-pointer"
+                className={`w-full accent-rose-400 cursor-pointer rounded ${
+                  proc.activeControlHint === 'Explode Organelles (Leader Lines)' ? 'procedure-control-active' : ''
+                }`}
               />
             </div>
 
@@ -534,7 +581,9 @@ export default function CellExplorerExperiment() {
                       type="button"
                       disabled={disabled}
                       onClick={() => setLayers((prev) => ({ ...prev, [lyr.key]: !prev[lyr.key] }))}
-                      className="px-2.5 py-2 min-h-[40px] rounded-xl border text-[11px] font-bold cursor-pointer disabled:opacity-35"
+                      className={`px-2.5 py-2 min-h-[40px] rounded-xl border text-[11px] font-bold cursor-pointer disabled:opacity-35 ${
+                        proc.activeControlHint === lyr.label ? 'procedure-control-active' : ''
+                      }`}
                       style={{
                         backgroundColor: layers[lyr.key] ? 'var(--aurora-surface-hover)' : 'var(--aurora-pill-bg)',
                         borderColor: layers[lyr.key] ? 'var(--accent-biology)' : 'var(--aurora-border)',

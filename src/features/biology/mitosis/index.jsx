@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   Play,
   Pause,
@@ -30,6 +30,8 @@ import LessonBeatsPlayer from '../../../learning/LessonBeats/LessonBeatsPlayer';
 import CauseEffectBanner from '../../../learning/CauseEffectBanner';
 import PredictFirstPrompt from '../../../learning/PredictFirst/PredictFirstPrompt';
 import LiveReadoutRegion from '../../../learning/LiveReadoutRegion';
+import ProcedureBar from '../../../learning/ProcedureBar/ProcedureBar';
+import { useProcedureStep } from '../../../learning/ProcedureBar/useProcedureStep';
 import { useQuality } from '../../../core3d/hooks/useQuality';
 
 const MITOSIS_BEATS = [
@@ -353,6 +355,28 @@ export default function MitosisExperiment3D() {
   const { stage, dna } = stageInfo;
   const mysteryFrame = IDENTIFY_CANDIDATES[identifyIdx % IDENTIFY_CANDIDATES.length];
 
+  const autoCompletedSteps = useMemo(() => {
+    const done = [];
+    if (stage.id === 'interphase') done.push(1);
+    if (stage.id === 'metaphase') done.push(2);
+    if (stage.id === 'anaphase') done.push(3);
+    if (cellKind === 'plant' && (stage.id === 'telophase' || stage.id === 'cytokinesis')) done.push(4);
+    if (orderResult?.correct || identifyScore.correct >= 2) done.push(5);
+    return done;
+  }, [stage.id, cellKind, orderResult?.correct, identifyScore.correct]);
+
+  const proc = useProcedureStep({
+    procedure: mitosisConfig.procedure,
+    autoCompletedSteps,
+  });
+
+  const handleResetStep = useCallback(() => {
+    setIsPlaying(false);
+    setTimeline(14);
+    setActivePreset('side');
+    setPresetTrigger((n) => n + 1);
+  }, []);
+
   const handleStageSelect = (s) => {
     setIsPlaying(false);
     setTimeline(s.midpoint);
@@ -498,6 +522,25 @@ export default function MitosisExperiment3D() {
         </div>
       </div>
 
+      <ProcedureBar
+        subject="Biology"
+        procedure={mitosisConfig.procedure}
+        currentStep={proc.currentStep}
+        onStepChange={proc.setCurrentStep}
+        completedStepIds={proc.completedStepIds}
+        autoCompletedSteps={autoCompletedSteps}
+        mode={proc.mode}
+        onModeChange={proc.setMode}
+        onResetStep={handleResetStep}
+        takeaway={mitosisConfig.takeaway}
+        onOpenReport={() => setIsCompletionOpen(true)}
+        onOpenQuiz={() => {
+          setChallengeTab('order');
+          document.getElementById('mitosis-challenges')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }}
+        quizLabel="Order PMAT"
+      />
+
       {/* Intro Beats */}
       <LessonBeatsPlayer
         experimentId="mitosis-stages"
@@ -551,7 +594,9 @@ export default function MitosisExperiment3D() {
                           : 'Animal cell mode: contractile actin ring pinches a cleavage furrow inward.'
                       );
                     }}
-                    className="px-2 py-0.5 text-[11px] font-semibold cursor-pointer"
+                    className={`px-2 py-0.5 text-[11px] font-semibold cursor-pointer ${
+                      proc.activeControlHint === opt.label ? 'procedure-control-active' : ''
+                    }`}
                     style={{
                       backgroundColor: cellKind === opt.id ? 'rgba(251, 113, 133, 0.22)' : 'var(--aurora-bg)',
                       color: cellKind === opt.id ? 'var(--accent-biology)' : 'var(--aurora-text-muted)',
@@ -673,7 +718,9 @@ export default function MitosisExperiment3D() {
                     key={s.id}
                     type="button"
                     onClick={() => handleStageSelect(s)}
-                    className="p-2 rounded-xl border text-left transition-all cursor-pointer"
+                    className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                      proc.activeControlHint === s.shortName ? 'procedure-control-active' : ''
+                    }`}
                     style={{
                       backgroundColor: active ? 'var(--aurora-surface-hover)' : 'var(--aurora-pill-bg)',
                       borderColor: active ? s.color : 'var(--aurora-border)',
@@ -754,7 +801,7 @@ export default function MitosisExperiment3D() {
           </div>
 
           {/* Challenges: Identify Stage / Order PMAT */}
-          <div className="aurora-card rounded-2xl p-4 space-y-3">
+          <div id="mitosis-challenges" className="aurora-card rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="inline-flex rounded-lg border overflow-hidden" style={{ borderColor: 'var(--aurora-border)' }}>
                 {[
@@ -765,7 +812,9 @@ export default function MitosisExperiment3D() {
                     key={t.id}
                     type="button"
                     onClick={() => setChallengeTab(t.id)}
-                    className="px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+                    className={`px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                      proc.activeControlHint === t.label ? 'procedure-control-active' : ''
+                    }`}
                     style={{
                       backgroundColor: challengeTab === t.id ? 'var(--accent-biology)' : 'var(--aurora-bg)',
                       color: challengeTab === t.id ? '#0F172A' : 'var(--aurora-text-muted)',
